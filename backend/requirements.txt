@@ -1,0 +1,8 @@
+pymupdf>=1.26
+anthropic>=1.8
+python-dotenv>=1.0
+fastapi>=0.115
+uvicorn>=0.30
+python-multipart>=0.0.9
+pytest>=8
+httpx2
