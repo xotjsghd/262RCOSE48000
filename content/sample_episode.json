@@ -1,0 +1,497 @@
+{
+  "schema_version": "1.0",
+  "id": "g5s1-dungeon-001",
+  "unit": "g5s1_frac_add_sub",
+  "genre": "dungeon_adventure",
+  "title": "조각의 미궁 1화: 빛의 물약과 마법 밧줄",
+  "summary": "파이와 루트가 물약 방의 문을 열고, 구덩이 아래의 첫 번째 별 조각을 찾아 나선다.",
+  "meta": {
+    "author": "human",
+    "model": null,
+    "prompt_version": null
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_dungeon_gate",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" }
+      ],
+      "bubbles": [
+        { "speaker": "narrator", "text": "옛 대마법사가 '온전한 별'을 조각내어 숨긴 곳, 조각의 미궁." },
+        { "speaker": "hero", "text": "드디어 왔다! 첫 번째 별 조각, 내가 찾고 말 거야!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_dungeon_gate",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+        { "id": "buddy", "expression": "confused", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "buddy", "text": "파이, 진짜 들어가게? 조각 규칙을 모르면 큰일 난다고!" },
+        { "speaker": "hero", "text": "그러니까 재밌는 거지! 가 보자고!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_potion_room",
+      "characters": [
+        { "id": "hero", "expression": "surprised", "pose": "stand", "position": "left" },
+        { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "narrator", "text": "첫 번째 방, 물약 방. 안쪽에 굳게 닫힌 문이 있다." },
+        { "speaker": "buddy", "text": "저 문은 마법 솥에 물약을 부어야 열린대." }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c04",
+      "background": "bg_potion_room",
+      "characters": [
+        { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+        { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "buddy", "text": "빨간 물약 1/2병, 파란 물약 1/3병을 모두 붓고," },
+        { "speaker": "buddy", "text": "부은 양을 정확히 외쳐! 마법 도구는 외친 숫자대로 움직이거든." }
+      ],
+      "diagrams": [
+        { "type": "fraction_bar", "den": 2, "shaded": 1, "label": "빨간 물약 1/2병" },
+        { "type": "fraction_bar", "den": 3, "shaded": 1, "label": "파란 물약 1/3병" }
+      ]
+    },
+    {
+      "id": "c05",
+      "background": "bg_potion_room",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+        { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "hero", "text": "좋아, 솥에 부은 물약은 모두 {{q1}}병!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c06",
+      "background": "bg_potion_room",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" },
+        { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "narrator", "text": "솥이 빛나자 안쪽 문이 철컥 열렸다." },
+        { "speaker": "hero", "text": "물약 방 통과! 다음으로 가자!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_dungeon_hall",
+      "characters": [
+        { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" },
+        { "id": "buddy", "expression": "surprised", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "narrator", "text": "문 너머에는 깊은 구덩이가 있었다." },
+        { "speaker": "hero", "text": "저기 바닥에서 반짝이는 거, 별 조각이야!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_dungeon_hall",
+      "characters": [
+        { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+        { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "buddy", "text": "마법 밧줄은 3 1/6m. 그중 1 2/3m는 기둥에 묶어야 해." },
+        { "speaker": "buddy", "text": "남은 길이를 외치면 밧줄이 그만큼 풀릴 거야." }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c09",
+      "background": "bg_dungeon_hall",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+        { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "hero", "text": "기둥에 묶고 남은 밧줄은 {{q2}}m야!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_dungeon_hall",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "point", "position": "center" }
+      ],
+      "bubbles": [
+        { "speaker": "narrator", "text": "파이는 밧줄을 타고 구덩이 바닥까지 내려갔다." },
+        { "speaker": "hero", "text": "찾았다! 첫 번째 별 조각!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_dungeon_hall",
+      "characters": [
+        { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" },
+        { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "buddy", "text": "잘했어, 파이! 조각 규칙을 제대로 익혔네." },
+        { "speaker": "hero", "text": "다음 방도 문제없어! 가 보자고!" }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_dungeon_hall",
+      "characters": [
+        { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+        { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
+      ],
+      "bubbles": [
+        { "speaker": "narrator", "text": "온전한 별까지, 모아야 할 조각은 아직 많다." }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "fraction",
+      "operation": "add",
+      "operands": [
+        { "whole": 0, "num": 1, "den": 2 },
+        { "whole": 0, "num": 1, "den": 3 }
+      ],
+      "answer": { "whole": 0, "num": 5, "den": 6 },
+      "misconceptions": [
+        {
+          "rule": "frac.combine_num_den",
+          "value": { "whole": 0, "num": 2, "den": 5 },
+          "cuts": [
+            {
+              "id": "q1_combine_1",
+              "background": "bg_potion_room",
+              "characters": [
+                { "id": "hero", "expression": "surprised", "pose": "stand", "position": "left" },
+                { "id": "buddy", "expression": "surprised", "pose": "stand", "position": "right" }
+              ],
+              "bubbles": [
+                { "speaker": "narrator", "text": "펑! 솥에서 보라색 연기가 피어올랐다." },
+                { "speaker": "hero", "text": "콜록콜록! 왜 이렇게 된 거야?" }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q1_combine_2",
+              "background": "bg_potion_room",
+              "characters": [
+                { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+                { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+              ],
+              "bubbles": [
+                { "speaker": "buddy", "text": "2/5병은 빨간 물약 1/2병보다도 적어!" },
+                { "speaker": "buddy", "text": "분자끼리, 분모끼리 더하면 안 돼. 조각 크기부터 맞춰 봐!" }
+              ],
+              "diagrams": [
+                { "type": "fraction_bar", "den": 2, "shaded": 1, "label": "1/2" },
+                { "type": "fraction_bar", "den": 5, "shaded": 2, "label": "2/5" }
+              ]
+            }
+          ]
+        },
+        {
+          "rule": "frac.num_not_scaled",
+          "value": { "whole": 0, "num": 2, "den": 6 },
+          "cuts": [
+            {
+              "id": "q1_notscaled_1",
+              "background": "bg_potion_room",
+              "characters": [
+                { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+                { "id": "buddy", "expression": "surprised", "pose": "stand", "position": "right" }
+              ],
+              "bubbles": [
+                { "speaker": "narrator", "text": "치이익… 물약이 조금 끓다가 식어 버렸다." },
+                { "speaker": "hero", "text": "어라? 분모를 6으로 맞췄는데?" }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q1_notscaled_2",
+              "background": "bg_potion_room",
+              "characters": [
+                { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+                { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+              ],
+              "bubbles": [
+                { "speaker": "buddy", "text": "분모만 바꾸고 분자는 그대로 뒀잖아." },
+                { "speaker": "buddy", "text": "1/2을 6조각으로 나누면 몇 조각인지 세어 봐!" }
+              ],
+              "diagrams": [
+                { "type": "fraction_bar", "den": 2, "shaded": 1, "label": "1/2" },
+                { "type": "fraction_bar", "den": 6, "shaded": 1, "label": "1/6" }
+              ]
+            }
+          ]
+        }
+      ],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_potion_room",
+            "characters": [
+              { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+              { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "narrator", "text": "솥이 환하게 빛나며 '빛의 물약'이 완성됐다!" },
+              { "speaker": "buddy", "text": "딱 맞았어! 1/2병과 1/3병을 더하면 5/6병!" }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_potion_room",
+            "characters": [
+              { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+              { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "narrator", "text": "솥이 부글부글 끓다가 잠잠해졌다. 문은 그대로다." },
+              { "speaker": "hero", "text": "음… 이게 아닌가?" }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_potion_room",
+            "characters": [
+              { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+              { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "buddy", "text": "1/2과 1/3은 조각 크기가 서로 달라." },
+              { "speaker": "buddy", "text": "2로도 3으로도 나눠지는 수로 분모를 맞춰 봐!" }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_potion_room",
+            "characters": [
+              { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+              { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "buddy", "text": "분모를 6으로 맞추면 1/2은 3/6, 1/3은 2/6이야." },
+              { "speaker": "buddy", "text": "이제 같은 크기 조각끼리 더할 수 있어." }
+            ],
+            "diagrams": [
+              { "type": "fraction_bar", "den": 6, "shaded": 3, "label": "1/2 = 3/6" },
+              { "type": "fraction_bar", "den": 6, "shaded": 2, "label": "1/3 = 2/6" }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_potion_room",
+            "characters": [
+              { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+              { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "buddy", "text": "3/6 + 2/6 = 5/6. 그러니까 5/6병!" },
+              { "speaker": "hero", "text": "아하! 다시 외칠게. 5/6병!" }
+            ],
+            "diagrams": [
+              { "type": "fraction_bar", "den": 6, "shaded": 5, "label": "3/6 + 2/6 = 5/6" }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "sub",
+      "operands": [
+        { "whole": 3, "num": 1, "den": 6 },
+        { "whole": 1, "num": 2, "den": 3 }
+      ],
+      "answer": { "whole": 1, "num": 1, "den": 2 },
+      "misconceptions": [
+        {
+          "rule": "frac.borrow_as_ten",
+          "value": { "whole": 2, "num": 1, "den": 6 },
+          "cuts": [
+            {
+              "id": "q2_borrow_1",
+              "background": "bg_dungeon_hall",
+              "characters": [
+                { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" }
+              ],
+              "bubbles": [
+                { "speaker": "narrator", "text": "밧줄이 외친 길이만큼 늘어나려다 툭 풀려 버렸다!" },
+                { "speaker": "hero", "text": "으아, 슬라임 웅덩이로 떨어진다!" }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q2_borrow_2",
+              "background": "bg_dungeon_hall",
+              "characters": [
+                { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+                { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+              ],
+              "bubbles": [
+                { "speaker": "buddy", "text": "받아내린 1은 10이 아니라 6/6이야!" },
+                { "speaker": "buddy", "text": "3 1/6을 2 7/6으로 바꿔서 다시 빼 봐." }
+              ],
+              "diagrams": [
+                { "type": "fraction_bar", "den": 6, "shaded": 6, "label": "받아내린 1 = 6/6" }
+              ]
+            }
+          ]
+        },
+        {
+          "rule": "frac.num_not_scaled",
+          "value": { "whole": 1, "num": 5, "den": 6 },
+          "cuts": [
+            {
+              "id": "q2_notscaled_1",
+              "background": "bg_dungeon_hall",
+              "characters": [
+                { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" }
+              ],
+              "bubbles": [
+                { "speaker": "narrator", "text": "밧줄이 외친 길이보다 짧아서 파이는 슬라임 웅덩이에 퐁당!" },
+                { "speaker": "hero", "text": "으악, 끈적끈적해!" }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q2_notscaled_2",
+              "background": "bg_dungeon_hall",
+              "characters": [
+                { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+                { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+              ],
+              "bubbles": [
+                { "speaker": "buddy", "text": "2/3를 6조각으로 바꿀 때 분자도 바꿔야지." },
+                { "speaker": "buddy", "text": "1 2/3는 1 4/6이야. 다시 계산해 봐!" }
+              ],
+              "diagrams": [
+                { "type": "fraction_bar", "den": 3, "shaded": 2, "label": "2/3" },
+                { "type": "fraction_bar", "den": 6, "shaded": 4, "label": "4/6" }
+              ]
+            }
+          ]
+        }
+      ],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_dungeon_hall",
+            "characters": [
+              { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+              { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "narrator", "text": "밧줄이 반짝이며 구덩이 바닥까지 딱 맞게 풀렸다!" },
+              { "speaker": "buddy", "text": "1 1/2m, 정확해!" }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_dungeon_hall",
+            "characters": [
+              { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
+              { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "narrator", "text": "밧줄이 이리저리 꼬여서 매듭이 생겨 버렸다." },
+              { "speaker": "hero", "text": "어? 이게 아닌가 봐." }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_dungeon_hall",
+            "characters": [
+              { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+              { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "buddy", "text": "3 1/6에서 1 2/3를 빼야 해." },
+              { "speaker": "buddy", "text": "분모를 6으로 맞추고, 분수끼리 뺄 수 없으면 받아내림!" }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_dungeon_hall",
+            "characters": [
+              { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
+              { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "buddy", "text": "1 2/3는 1 4/6. 1/6에서 4/6는 뺄 수 없지?" },
+              { "speaker": "buddy", "text": "그래서 3 1/6을 2 7/6으로 바꿔." }
+            ],
+            "diagrams": [
+              { "type": "fraction_bar", "den": 6, "shaded": 6, "label": "받아내린 1 = 6/6" },
+              { "type": "fraction_bar", "den": 6, "shaded": 1, "label": "원래 있던 1/6" }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_dungeon_hall",
+            "characters": [
+              { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
+              { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
+            ],
+            "bubbles": [
+              { "speaker": "buddy", "text": "2 7/6 − 1 4/6 = 1 3/6, 즉 1 1/2m야!" },
+              { "speaker": "hero", "text": "알았다! 남은 밧줄은 1 1/2m!" }
+            ],
+            "diagrams": [
+              { "type": "fraction_bar", "den": 6, "shaded": 6, "label": "1" },
+              { "type": "fraction_bar", "den": 6, "shaded": 3, "label": "3/6 = 1/2" }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

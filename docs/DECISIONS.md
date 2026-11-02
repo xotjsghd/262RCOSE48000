@@ -1,0 +1,289 @@
+# MathToon Design Decisions
+
+This is the single source of truth for decisions made after the project plan.
+The episode contract itself lives in code: [`engine/src/mathtoon_engine/schema.py`](../engine/src/mathtoon_engine/schema.py).
+API details are in [API.md](API.md).
+
+**Rule:** anything passed between parts (episode JSON fields, IDs, API requests and responses)
+follows this document and `schema.py`. Anything used only inside your own part is your call.
+If you need a new shared value, add it in a PR that updates this document, then post a one-line
+note in the group chat.
+
+---
+
+## 1. Principles
+
+- Built from scratch. The ReCall code is not reused.
+- No LLM calls while students learn. Admin generates in advance → auto-check → human review → publish.
+- Numbers, answers, wrong-answer values, and fraction diagrams come from code.
+  The LLM writes only story, dialogue, and panel layout.
+- No per-episode image generation. Panels combine pre-made character and background images by ID.
+  Placeholder images for the MVP.
+
+## 2. MVP scope
+
+- Unit: Grade 5-1 "Adding & Subtracting Fractions" (`g5s1_frac_add_sub`)
+- Genre: dungeon fantasy adventure (`dungeon_adventure`)
+- 1 episode with 2 questions
+- Done when all 6 integration scenarios in §12 pass
+- Out of scope: rewards (XP, trophies), more genres, deployment
+
+## 3. Repository and conventions
+
+```
+frontend/   Next.js + TypeScript + Tailwind          owner: Can
+backend/    FastAPI + SQLAlchemy                      owner: Sangho
+engine/     Python package `mathtoon_engine`          owner: Taesun
+content/    sample_episode.json
+docs/       DECISIONS.md, API.md, schema/*.json
+```
+
+| Item | Decision |
+|---|---|
+| Python | 3.13, managed with `uv`. Each Python project has `.python-version` = `3.13` and `requires-python = ">=3.13"`; uv downloads it automatically. (3.12 on Windows fails to start a venv when the repo path contains Korean characters, e.g. `바탕 화면`) |
+| Node | 22 LTS, `pnpm` |
+| Ports | backend `8000`, frontend `3000` |
+| API prefix | `/api/v1` |
+| Frontend → backend | the browser calls `/api/*` on Next.js; Next `rewrites` forward to `BACKEND_URL` |
+| Backend → engine | `backend/pyproject.toml` depends on the engine by path: `[tool.uv.sources] mathtoon-engine = { path = "../engine", editable = true }` |
+| Env files | Python side (engine + backend) reads the repo-root `.env`. Frontend reads `frontend/.env.local`. Never commit either; keep `.env.example` current |
+| Branches | `feat/<area>-<desc>` → PR → squash merge. No direct pushes to `main` |
+| Language | code, commits, issues, docs in English. Comic content in Korean |
+| Line endings | LF (enforced by `.gitattributes`) |
+
+## 4. World and characters
+
+**World: The Fragment Labyrinth (조각의 미궁).** An ancient archmage broke the Whole Star (온전한 별)
+into fragments and hid them in an underground labyrinth. Doors, traps, potions, and treasure
+all work by the rules of fragments (fractions). Magic objects react to the number you shout:
+the right number opens the way, a wrong one causes a harmless mishap. The long-term goal is to
+collect fragments and complete the Whole Star (= 1). One episode = getting through one room.
+
+Fraction situations: mixing potions, bridge or rope length, torch fuel time, splitting treasure, lock dials.
+
+| | Pi (파이) — `hero` | Root (루트, √) — `buddy` |
+|---|---|---|
+| Who | Apprentice adventurer, the readers' age | Small lantern spirit living in the labyrinth map; floats beside Pi |
+| Personality | Curious, bold, sharp. Jumps right in | Careful, knows a lot, easily scared. Nags Pi |
+| Speech | Casual Korean (반말), webtoon/anime protagonist: "좋아, 가 보자고!", "잠깐, 이거 뭔가 수상한데?" | Casual Korean, worried: "파이, 또 그냥 막 하려고?", "잠깐! 조각 크기부터 맞춰야지!" |
+| Look | Cape, big backpack, goggles on the forehead, staff with tick marks | Palm-sized lantern with a round-eyed flame inside |
+| Role | Says the answer in the blank. The student answers for Pi | Explains situations, gives hints, delivers explanations |
+
+**Storytelling rules** (for prompts and human review)
+
+- A wrong answer is shown as Pi rushing and making a mistake; Pi figures it out on the retry.
+- Failure scenes are funny and safe: a puff of smoke, a splash into slime, a door to the wrong room.
+  No injuries, nothing scary, never mock the student.
+- A misconception scene shows what actually happens if you calculate with that misconception.
+- Hints are spoken by Root in the **last cut** of every misconception and generic scene.
+- Explanations: Root walks through the calculation with fraction bars.
+
+## 5. Episode contract
+
+Defined in `schema.py`; JSON Schema copies are in `docs/schema/` (regenerate with
+`uv run python -m mathtoon_engine.export_schema`). Example: [`content/sample_episode.json`](../content/sample_episode.json).
+
+```
+Episode
+├─ schema_version "1.0", id, unit, genre, title (≤40), summary (≤100)
+├─ meta            author: human | llm, model, prompt_version   (never sent to students)
+├─ cuts[]          main story in reading order
+└─ questions[]     in the order their blanks appear
+   ├─ id "q1", input_type, operation, operands[2], answer          (answer never sent to students)
+   ├─ misconceptions[]  rule, value (never sent to students), cuts[]
+   └─ correct / generic / explanation   { cuts[] }
+
+Cut
+├─ id               unique across the whole episode, e.g. c01, q1_combine_1
+├─ background       background ID
+├─ characters[≤3]   id, expression, pose, position  (no duplicate id or position)
+├─ bubbles[≤2]      speaker: hero | buddy | narrator, text
+└─ diagrams[≤3]     fraction_bar { den 1–24, shaded ≤ den, label ≤20 chars }
+```
+
+Blanks and placeholders
+
+- A blank is `{{qN}}` inside **Pi's** bubble text in the main story. The frontend renders an input box there.
+- Each question has exactly one blank, and blanks appear in the same order as `questions[]`.
+- At most one blank per cut. Branch scenes never contain blanks.
+- A `narrator` bubble is a caption box with no tail. Any other speaker must be in the cut's `characters`.
+
+Layout limits
+
+| Limit | Enforced by |
+|---|---|
+| ≤2 bubbles, ≤3 characters, ≤3 diagrams per cut | schema |
+| ≤40 characters per bubble (placeholders not counted) | checks |
+| 8–14 main-story cuts | checks |
+
+## 6. Assets
+
+| Kind | IDs |
+|---|---|
+| Characters | `hero` (Pi), `buddy` (Root) |
+| Expressions | `neutral`, `happy`, `surprised`, `confused` |
+| Poses | `stand`, `point` (Root may reuse one floating image for both) |
+| Positions | `left`, `center`, `right` |
+| Backgrounds | `bg_dungeon_gate` (labyrinth entrance), `bg_dungeon_hall` (corridor), `bg_potion_room` (potion room) |
+
+- Character files: `frontend/public/assets/chars/{character}_{expression}_{pose}.png`
+- Background files: `frontend/public/assets/bg/{background}.png`
+- Image sizes and aspect ratios: decided by the frontend.
+- The expression list is defined in `schema.py`. To add one (e.g. `determined`), update the enum,
+  this table, and the placeholder images in the same PR.
+
+## 7. Misconception rules
+
+Notation: `a = w1 n1/d1`, `b = w2 n2/d2`, `L = lcm(d1, d2)`, `n1' = n1·L/d1`, `n2' = n2·L/d2`.
+A rule is **not applicable** to a question when its conditions fail; it is then left out of `misconceptions`.
+
+| Rule ID | Student's thinking | Value | Not applicable when |
+|---|---|---|---|
+| `frac.combine_num_den` | Combine numerators together and denominators together | `(w1 ± w2) + (n1 ± n2)/(d1 ± d2)` | `d1 ± d2 ≤ 0`, `n1 ± n2 < 0`, or `w1 ± w2 < 0` |
+| `frac.num_not_scaled` | Rewrite both denominators as `L` but keep the numerators | `(w1 + n1/L) ± (w2 + n2/L)` | `d1 = d2`, or the result is negative |
+| `frac.borrow_as_ten` | Subtraction: the borrowed 1 becomes 10 added to the numerator | `(w1 − 1 − w2) + (n1' + 10 − n2')/L` | addition, no borrowing needed (`n1' ≥ n2'`), `w1 < 1`, or the result is negative |
+
+Examples from the sample episode:
+
+| Question | Answer | `combine_num_den` | `num_not_scaled` | `borrow_as_ten` |
+|---|---|---|---|---|
+| 1/2 + 1/3 | 5/6 | 2/5 | 2/6 | n/a (addition) |
+| 3 1/6 − 1 2/3 | 1 1/2 | n/a (`1 − 2 < 0`) | 1 5/6 | 2 1/6 |
+
+Number generation (code, not the LLM)
+
+- Results are never negative. Denominators 2–12, `L ≤ 24` (fraction bar limit).
+- Discard the numbers if any two values among {answer, applicable rule values} are equal,
+  because the student's misconception could not be identified.
+- Each question needs at least one applicable rule.
+
+## 8. Grading
+
+`grade(question, raw)` in `engine`. The backend calls it; the frontend never grades.
+
+1. Trim spaces in each box. A non-empty box with anything but digits → `invalid` / `not_a_number`.
+2. Every box empty → `invalid` / `empty`.
+3. Fraction question: `num` and `den` both empty → a whole-number answer. Exactly one of them filled →
+   `invalid` / `incomplete`. `den = 0` → `invalid` / `zero_denominator`. Empty `whole` counts as 0.
+4. Integer question: only `whole` is used; a non-empty `num` or `den` → `invalid` / `not_a_number`.
+5. Value = `whole + num/den`. Equal to the answer → `correct`. Unreduced and improper fractions count (2/4 = 1/2, 7/6 = 1 1/6).
+6. Otherwise the first misconception whose value is equal → `misconception` with its rule.
+7. Otherwise → `generic`.
+
+## 9. Learning flow
+
+Retries are decided by the backend and returned as `next`. The frontend only follows `next`.
+
+| Attempt | Result | `next` | Frontend plays |
+|---|---|---|---|
+| any | `invalid` | `null` | nothing; ask to re-enter (not counted, not stored) |
+| 1 | `correct` | `continue` | `correct` scene → main story |
+| 1 | `misconception` / `generic` | `retry` | matching misconception scene, or `generic` → back to the blank, input cleared |
+| 2 | `correct` | `continue` | `correct` scene → main story |
+| 2 | `misconception` / `generic` | `explanation` | `explanation` scene → main story |
+
+- When `next` is `continue` or `explanation`, the response includes the answer so the blank can show it.
+- Viewer: one cut at a time (buttons, ← → keys, swipe). Students can move back and forth through
+  main-story cuts already seen; typed input is kept. Moving past an unresolved blank is blocked.
+  Branch scenes are not part of the back/forward history.
+- Restarting an episode creates a new play; attempt counts start over.
+
+## 10. Content pipeline
+
+```
+admin form ─► POST /admin/generation-jobs ─► episode row (generating) + job (running)
+                     │
+                     ▼ background task
+          generate_episode(spec)  ── numbers & rule values (code)
+                                  ── outline → cuts JSON (LLM, ≤2 retries on schema failure)
+                                  ── check_episode()
+                     │
+                     ▼
+     report passed → in_review        report failed / no episode → check_failed
+                     │
+     admin preview / edit (re-check, version + 1)
+                     │
+           publish → published          reject → rejected
+```
+
+Episode status rules
+
+- `publish` only from `in_review` with a passing report.
+- `reject` from `in_review` or `check_failed`.
+- Editing is allowed in any status except `generating`. An edit re-runs the checks and moves the
+  episode to `in_review` or `check_failed` (a published episode is hidden until approved again).
+
+Engine interface used by the backend
+
+```python
+from mathtoon_engine import Episode, GenerationSpec, RawAnswer
+from mathtoon_engine.grade import grade                  # (Question, RawAnswer) -> GradeResult
+from mathtoon_engine.checks import check_episode         # (Episode) -> CheckReport
+from mathtoon_engine.generate import generate_episode    # (GenerationSpec) -> GenerationResult
+
+episode.to_student()        # -> StudentEpisode, safe to send to students
+episode.question("q1")      # -> Question
+```
+
+- `generate_episode` is synchronous and slow; run it in a background task.
+  LLM failures do not raise: it returns `episode=None` and a report with a `generation_failed` issue.
+- The backend assigns `spec.episode_id`, stores `usage`, and refuses new jobs once the total
+  `cost_usd` reaches `LLM_BUDGET_USD`.
+- `grade.py`, `checks.py`, `generate.py` are being written (see §13); the signatures above are fixed.
+
+Planned check codes (`checks.py`): errors — `answer_mismatch`, `rule_value_mismatch`, `value_collision`,
+`negative_result`, `bubble_too_long`, `main_cut_count`, `hint_missing`, `banned_expression`,
+`generation_failed`; warnings — `no_misconception`, `explanation_without_diagram`.
+
+## 11. Backend data
+
+| Table | Key fields |
+|---|---|
+| `users` | id, username, password_hash, role (`student` / `admin`) |
+| `episodes` | id, unit, genre, status, version, content (Episode JSON), check_report, created_at, updated_at |
+| `generation_jobs` | id, episode_id, status (`running` / `succeeded` / `failed`), error, created_at |
+| `llm_usage` | job_id, model, calls, input_tokens, output_tokens, cost_usd |
+| `plays` | id, student_id, episode_id, episode_version, started_at, completed_at |
+| `attempts` | id, play_id, question_id, attempt_no, raw_input (JSON), result, rule, created_at |
+
+- MVP accounts: one demo student and one admin, created by the seed script. Later, students
+  sign in with nickname + PIN only; no other personal data.
+- DB: SQLite for the MVP, Postgres on deployment.
+
+## 12. Workflow
+
+- Step 0 (done in the first commit): schema, sample episode, docs.
+- Merge small PRs at least once a day. Run your own part before opening a PR.
+- Frontend: until the API is ready, load `content/sample_episode.student.json` — exactly what
+  `GET /episodes/{id}` returns in `episode`. Types: `docs/schema/student_episode.schema.json` →
+  `json-schema-to-typescript`; switch to `openapi-typescript` once the backend is up.
+- Generated files (`docs/schema/*`, `content/sample_episode.student.json`) are rebuilt with
+  `uv run python -m mathtoon_engine.export_schema`; a test fails if they are stale.
+- Backend: the first version of the student API may return the sample episode directly.
+
+Integration scenarios (Taesun runs them on `main` once or twice a day)
+
+1. Correct answer
+2. Misconception answer → correct on retry
+3. Wrong answer matching no rule → wrong again → explanation
+4. Invalid input (not counted)
+5. Admin approves an episode → it appears in the student list
+6. Plays and attempts are stored in the DB
+
+## 13. Order of work
+
+| Step | Taesun (engine) | Sangho (backend) | Can (frontend) |
+|---|---|---|---|
+| 1 | schema + sample + docs ✅ | project skeleton | project skeleton |
+| 2 | `fraction.py`, `rules.py`, `grade.py` | DB models, seed, auth, student API | placeholder assets, cut renderer, input, viewer |
+| 3 | `checks.py` | connect `grade()` | connect to the real API |
+| 4 | `llm.py`, `generate.py`, CLI | generation jobs, admin API | admin screens |
+| 5 | all 6 integration scenarios pass → MVP done | | |
+
+## 14. Change log
+
+- **v1.0** (shared in the group chat): principles, scope, layout, episode structure, assets, pipeline, roles.
+- **v1.1** (this document): unit/genre IDs; positions `left/center/right`; `narrator` speaker;
+  hints spoken by Root in the last cut; `diagrams` is a list (≤3); whole-number answers in fraction
+  questions; precise rule formulas; answer returned once a question is resolved; background file path;
+  `GET /catalog` for unit and genre labels; Python 3.13 instead of 3.12.

@@ -1,0 +1,189 @@
+import copy
+import json
+import operator
+from pathlib import Path
+
+import pytest
+from pydantic import ValidationError
+
+from mathtoon_engine import export_schema
+from mathtoon_engine.schema import (
+    MAX_BUBBLE_CHARS,
+    MAX_MAIN_CUTS,
+    MIN_MAIN_CUTS,
+    CheckIssue,
+    CheckReport,
+    Episode,
+    Speaker,
+    strip_placeholders,
+)
+
+REPO_ROOT = Path(__file__).resolve().parents[2]
+SAMPLE_PATH = REPO_ROOT / "content" / "sample_episode.json"
+
+
+@pytest.fixture
+def sample_data() -> dict:
+    return json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
+
+
+@pytest.fixture
+def sample(sample_data) -> Episode:
+    return Episode.model_validate(sample_data)
+
+
+# --- sample episode -------------------------------------------------------
+
+
+def test_sample_is_valid(sample):
+    assert [q.id for q in sample.questions] == ["q1", "q2"]
+
+
+def test_sample_meets_layout_limits(sample):
+    assert MIN_MAIN_CUTS <= len(sample.cuts) <= MAX_MAIN_CUTS
+    for cut in sample.all_cuts():
+        for bubble in cut.bubbles:
+            text = strip_placeholders(bubble.text)
+            assert len(text) <= MAX_BUBBLE_CHARS, f"{cut.id}: {text!r} has {len(text)} chars"
+
+
+def test_sample_hints_come_from_buddy(sample):
+    for question in sample.questions:
+        hint_scenes = [m.cuts for m in question.misconceptions] + [question.generic.cuts]
+        for cuts in hint_scenes:
+            assert any(b.speaker == Speaker.BUDDY for b in cuts[-1].bubbles), cuts[-1].id
+
+
+def test_sample_math_is_right(sample):
+    ops = {"add": operator.add, "sub": operator.sub}
+    for question in sample.questions:
+        left, right = (o.to_fraction() for o in question.operands)
+        answer = question.answer.to_fraction()
+        assert ops[question.operation](left, right) == answer, question.id
+
+        values = [answer] + [m.value.to_fraction() for m in question.misconceptions]
+        assert len(values) == len(set(values)), f"{question.id}: answer values collide"
+
+
+# --- student view ---------------------------------------------------------
+
+
+def test_student_view_hides_answers(sample):
+    student = sample.to_student().model_dump(mode="json")
+    assert "meta" not in student
+    for question in student["questions"]:
+        assert "answer" not in question
+        for branch in question["misconceptions"]:
+            assert set(branch) == {"rule", "cuts"}
+
+
+def test_student_view_keeps_every_scene(sample):
+    student = sample.to_student()
+    assert len(student.cuts) == len(sample.cuts)
+    for full, stripped in zip(sample.questions, student.questions, strict=True):
+        assert [m.rule for m in stripped.misconceptions] == [m.rule for m in full.misconceptions]
+        assert stripped.explanation == full.explanation
+
+
+# --- rejected episodes ----------------------------------------------------
+
+
+def _main_bubble(data: dict, cut_id: str, index: int = 0) -> dict:
+    cut = next(c for c in data["cuts"] if c["id"] == cut_id)
+    return cut["bubbles"][index]
+
+
+def _expect_invalid(data: dict, message: str) -> None:
+    with pytest.raises(ValidationError, match=message):
+        Episode.model_validate(data)
+
+
+def test_rejects_unknown_field(sample_data):
+    sample_data["cuts"][0]["mood"] = "dark"
+    _expect_invalid(sample_data, "Extra inputs are not permitted")
+
+
+def test_rejects_unknown_asset_id(sample_data):
+    sample_data["cuts"][0]["background"] = "bg_castle"
+    _expect_invalid(sample_data, "background")
+
+
+def test_rejects_blank_in_buddy_bubble(sample_data):
+    _main_bubble(sample_data, "c04")["text"] = "답은 {{q1}}이야"
+    _expect_invalid(sample_data, "only the hero's bubble may hold a blank")
+
+
+def test_rejects_malformed_placeholder(sample_data):
+    _main_bubble(sample_data, "c05")["text"] = "모두 {{q 1}}병!"
+    _expect_invalid(sample_data, "malformed placeholder")
+
+
+def test_rejects_missing_blank(sample_data):
+    _main_bubble(sample_data, "c09")["text"] = "기둥에 묶고 남은 밧줄은 얼마지?"
+    _expect_invalid(sample_data, "exactly one blank")
+
+
+def test_rejects_blanks_out_of_order(sample_data):
+    sample_data["questions"].reverse()
+    _expect_invalid(sample_data, "in list order")
+
+
+def test_rejects_blank_in_branch(sample_data):
+    branch_cut = sample_data["questions"][0]["correct"]["cuts"][0]
+    branch_cut["bubbles"] = [{"speaker": "hero", "text": "{{q1}}"}]
+    branch_cut["characters"] = [
+        {"id": "hero", "expression": "happy", "pose": "stand", "position": "left"}
+    ]
+    _expect_invalid(sample_data, "must not hold a blank")
+
+
+def test_rejects_duplicate_cut_id(sample_data):
+    sample_data["cuts"][1]["id"] = "c01"
+    _expect_invalid(sample_data, "duplicate cut ids")
+
+
+def test_rejects_speaker_not_in_cut(sample_data):
+    _main_bubble(sample_data, "c01")["speaker"] = "buddy"
+    _expect_invalid(sample_data, "is not among the characters")
+
+
+def test_rejects_shared_position(sample_data):
+    sample_data["cuts"][1]["characters"][1]["position"] = "left"
+    _expect_invalid(sample_data, "share a position")
+
+
+def test_rejects_overfull_bar(sample_data):
+    cut = next(c for c in sample_data["cuts"] if c["id"] == "c04")
+    cut["diagrams"][0]["shaded"] = 3
+    _expect_invalid(sample_data, "shaded must not exceed den")
+
+
+def test_rejects_duplicate_rule(sample_data):
+    question = sample_data["questions"][0]
+    question["misconceptions"].append(copy.deepcopy(question["misconceptions"][0]))
+    for cut in question["misconceptions"][-1]["cuts"]:
+        cut["id"] += "_copy"
+    _expect_invalid(sample_data, "listed twice")
+
+
+def test_rejects_llm_episode_without_versions(sample_data):
+    sample_data["meta"] = {"author": "llm"}
+    _expect_invalid(sample_data, "must record model and prompt_version")
+
+
+# --- other contracts ------------------------------------------------------
+
+
+def test_check_report_passed_ignores_warnings():
+    warning = CheckIssue(code="long_text", severity="warning", message="m")
+    error = CheckIssue(code="answer_mismatch", severity="error", message="m")
+    assert CheckReport(issues=[warning]).passed
+    assert not CheckReport(issues=[warning, error]).passed
+    assert CheckReport().model_dump()["passed"] is True
+
+
+def test_generated_files_are_up_to_date():
+    for relative, text in export_schema.render().items():
+        path = REPO_ROOT / relative
+        assert path.exists(), f"run export_schema to create {relative}"
+        assert path.read_text(encoding="utf-8") == text, f"{relative} is stale; rerun export_schema"

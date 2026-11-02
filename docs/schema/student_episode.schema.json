@@ -1,0 +1,392 @@
+{
+  "$defs": {
+    "BackgroundId": {
+      "enum": [
+        "bg_dungeon_gate",
+        "bg_dungeon_hall",
+        "bg_potion_room"
+      ],
+      "title": "BackgroundId",
+      "type": "string"
+    },
+    "Bubble": {
+      "additionalProperties": false,
+      "properties": {
+        "speaker": {
+          "$ref": "#/$defs/Speaker"
+        },
+        "text": {
+          "minLength": 1,
+          "title": "Text",
+          "type": "string"
+        }
+      },
+      "required": [
+        "speaker",
+        "text"
+      ],
+      "title": "Bubble",
+      "type": "object"
+    },
+    "CharacterId": {
+      "enum": [
+        "hero",
+        "buddy"
+      ],
+      "title": "CharacterId",
+      "type": "string"
+    },
+    "CharacterPlacement": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/CharacterId"
+        },
+        "expression": {
+          "$ref": "#/$defs/Expression"
+        },
+        "pose": {
+          "$ref": "#/$defs/Pose"
+        },
+        "position": {
+          "$ref": "#/$defs/Position"
+        }
+      },
+      "required": [
+        "id",
+        "expression",
+        "pose",
+        "position"
+      ],
+      "title": "CharacterPlacement",
+      "type": "object"
+    },
+    "Cut": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9_-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "background": {
+          "$ref": "#/$defs/BackgroundId"
+        },
+        "characters": {
+          "items": {
+            "$ref": "#/$defs/CharacterPlacement"
+          },
+          "maxItems": 3,
+          "title": "Characters",
+          "type": "array"
+        },
+        "bubbles": {
+          "items": {
+            "$ref": "#/$defs/Bubble"
+          },
+          "maxItems": 2,
+          "title": "Bubbles",
+          "type": "array"
+        },
+        "diagrams": {
+          "items": {
+            "$ref": "#/$defs/FractionBar"
+          },
+          "maxItems": 3,
+          "title": "Diagrams",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "background"
+      ],
+      "title": "Cut",
+      "type": "object"
+    },
+    "Expression": {
+      "enum": [
+        "neutral",
+        "happy",
+        "surprised",
+        "confused"
+      ],
+      "title": "Expression",
+      "type": "string"
+    },
+    "FractionBar": {
+      "additionalProperties": false,
+      "description": "A bar split into `den` equal pieces with `shaded` of them filled.",
+      "properties": {
+        "type": {
+          "const": "fraction_bar",
+          "title": "Type",
+          "type": "string"
+        },
+        "den": {
+          "maximum": 24,
+          "minimum": 1,
+          "title": "Den",
+          "type": "integer"
+        },
+        "shaded": {
+          "minimum": 0,
+          "title": "Shaded",
+          "type": "integer"
+        },
+        "label": {
+          "anyOf": [
+            {
+              "maxLength": 20,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Label"
+        }
+      },
+      "required": [
+        "type",
+        "den",
+        "shaded"
+      ],
+      "title": "FractionBar",
+      "type": "object"
+    },
+    "FractionValue": {
+      "additionalProperties": false,
+      "description": "A non-negative number written as whole + num/den. Integers use num=0, den=1.",
+      "properties": {
+        "whole": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Whole",
+          "type": "integer"
+        },
+        "num": {
+          "default": 0,
+          "minimum": 0,
+          "title": "Num",
+          "type": "integer"
+        },
+        "den": {
+          "default": 1,
+          "minimum": 1,
+          "title": "Den",
+          "type": "integer"
+        }
+      },
+      "title": "FractionValue",
+      "type": "object"
+    },
+    "GenreId": {
+      "enum": [
+        "dungeon_adventure"
+      ],
+      "title": "GenreId",
+      "type": "string"
+    },
+    "InputType": {
+      "enum": [
+        "integer",
+        "fraction"
+      ],
+      "title": "InputType",
+      "type": "string"
+    },
+    "MisconceptionRuleId": {
+      "enum": [
+        "frac.combine_num_den",
+        "frac.num_not_scaled",
+        "frac.borrow_as_ten"
+      ],
+      "title": "MisconceptionRuleId",
+      "type": "string"
+    },
+    "Operation": {
+      "enum": [
+        "add",
+        "sub"
+      ],
+      "title": "Operation",
+      "type": "string"
+    },
+    "Pose": {
+      "enum": [
+        "stand",
+        "point"
+      ],
+      "title": "Pose",
+      "type": "string"
+    },
+    "Position": {
+      "enum": [
+        "left",
+        "center",
+        "right"
+      ],
+      "title": "Position",
+      "type": "string"
+    },
+    "Scene": {
+      "additionalProperties": false,
+      "properties": {
+        "cuts": {
+          "items": {
+            "$ref": "#/$defs/Cut"
+          },
+          "minItems": 1,
+          "title": "Cuts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "cuts"
+      ],
+      "title": "Scene",
+      "type": "object"
+    },
+    "Speaker": {
+      "enum": [
+        "hero",
+        "buddy",
+        "narrator"
+      ],
+      "title": "Speaker",
+      "type": "string"
+    },
+    "StudentMisconceptionBranch": {
+      "additionalProperties": false,
+      "properties": {
+        "rule": {
+          "$ref": "#/$defs/MisconceptionRuleId"
+        },
+        "cuts": {
+          "items": {
+            "$ref": "#/$defs/Cut"
+          },
+          "title": "Cuts",
+          "type": "array"
+        }
+      },
+      "required": [
+        "rule",
+        "cuts"
+      ],
+      "title": "StudentMisconceptionBranch",
+      "type": "object"
+    },
+    "StudentQuestion": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "title": "Id",
+          "type": "string"
+        },
+        "input_type": {
+          "$ref": "#/$defs/InputType"
+        },
+        "operation": {
+          "$ref": "#/$defs/Operation"
+        },
+        "operands": {
+          "items": {
+            "$ref": "#/$defs/FractionValue"
+          },
+          "title": "Operands",
+          "type": "array"
+        },
+        "misconceptions": {
+          "items": {
+            "$ref": "#/$defs/StudentMisconceptionBranch"
+          },
+          "title": "Misconceptions",
+          "type": "array"
+        },
+        "correct": {
+          "$ref": "#/$defs/Scene"
+        },
+        "generic": {
+          "$ref": "#/$defs/Scene"
+        },
+        "explanation": {
+          "$ref": "#/$defs/Scene"
+        }
+      },
+      "required": [
+        "id",
+        "input_type",
+        "operation",
+        "operands",
+        "misconceptions",
+        "correct",
+        "generic",
+        "explanation"
+      ],
+      "title": "StudentQuestion",
+      "type": "object"
+    },
+    "UnitId": {
+      "enum": [
+        "g5s1_frac_add_sub"
+      ],
+      "title": "UnitId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {
+      "const": "1.0",
+      "title": "Schema Version",
+      "type": "string"
+    },
+    "id": {
+      "title": "Id",
+      "type": "string"
+    },
+    "unit": {
+      "$ref": "#/$defs/UnitId"
+    },
+    "genre": {
+      "$ref": "#/$defs/GenreId"
+    },
+    "title": {
+      "title": "Title",
+      "type": "string"
+    },
+    "summary": {
+      "title": "Summary",
+      "type": "string"
+    },
+    "cuts": {
+      "items": {
+        "$ref": "#/$defs/Cut"
+      },
+      "title": "Cuts",
+      "type": "array"
+    },
+    "questions": {
+      "items": {
+        "$ref": "#/$defs/StudentQuestion"
+      },
+      "title": "Questions",
+      "type": "array"
+    }
+  },
+  "required": [
+    "schema_version",
+    "id",
+    "unit",
+    "genre",
+    "title",
+    "summary",
+    "cuts",
+    "questions"
+  ],
+  "title": "StudentEpisode",
+  "type": "object"
+}
