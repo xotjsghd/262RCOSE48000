@@ -1,0 +1,134 @@
+import copy
+
+import pytest
+
+from mathtoon_engine.checks import BANNED_EXPRESSIONS, check_episode
+from mathtoon_engine.schema import CheckSeverity, Episode
+
+
+def run(data: dict) -> tuple[bool, dict[str, CheckSeverity]]:
+    report = check_episode(Episode.model_validate(data))
+    return report.passed, {issue.code: issue.severity for issue in report.issues}
+
+
+def main_cut(data: dict, cut_id: str) -> dict:
+    return next(cut for cut in data["cuts"] if cut["id"] == cut_id)
+
+
+def test_sample_has_no_issues(sample):
+    report = check_episode(sample)
+    assert report.passed
+    assert report.issues == []
+
+
+# --- errors -------------------------------------------------------------------
+
+
+def test_answer_mismatch(sample_data):
+    sample_data["questions"][0]["answer"] = {"whole": 0, "num": 4, "den": 6}
+    passed, codes = run(sample_data)
+    assert not passed and codes["answer_mismatch"] == CheckSeverity.ERROR
+
+
+def test_negative_result(sample_data):
+    question = sample_data["questions"][1]
+    question["operands"].reverse()
+    passed, codes = run(sample_data)
+    assert not passed and "negative_result" in codes
+
+
+def test_rule_value_mismatch(sample_data):
+    sample_data["questions"][0]["misconceptions"][0]["value"] = {"whole": 0, "num": 3, "den": 5}
+    passed, codes = run(sample_data)
+    assert not passed and "rule_value_mismatch" in codes
+
+
+def test_rule_that_does_not_apply(sample_data):
+    branch = copy.deepcopy(sample_data["questions"][0]["misconceptions"][0])
+    branch["rule"] = "frac.borrow_as_ten"
+    for cut in branch["cuts"]:
+        cut["id"] += "_x"
+    sample_data["questions"][0]["misconceptions"].append(branch)
+    passed, codes = run(sample_data)
+    assert not passed and "rule_value_mismatch" in codes
+
+
+def test_value_collision(sample_data):
+    sample_data["questions"][0]["misconceptions"][0]["value"] = {"whole": 0, "num": 10, "den": 12}
+    passed, codes = run(sample_data)
+    assert not passed and "value_collision" in codes
+
+
+def test_bubble_too_long(sample_data):
+    main_cut(sample_data, "c01")["bubbles"][1]["text"] = "가" * 41
+    passed, codes = run(sample_data)
+    assert not passed and "bubble_too_long" in codes
+
+
+def test_bubble_length_ignores_placeholders(sample_data):
+    main_cut(sample_data, "c05")["bubbles"][0]["text"] = "가" * 40 + "{{q1}}"
+    passed, _ = run(sample_data)
+    assert passed
+
+
+@pytest.mark.parametrize("word", BANNED_EXPRESSIONS[:3])
+def test_banned_expression(sample_data, word):
+    main_cut(sample_data, "c02")["bubbles"][0]["text"] = f"너 {word}야?"
+    passed, codes = run(sample_data)
+    assert not passed and "banned_expression" in codes
+
+
+def test_banned_expression_in_title(sample_data):
+    sample_data["title"] = "바보 같은 미궁"
+    passed, codes = run(sample_data)
+    assert not passed and "banned_expression" in codes
+
+
+def test_main_cut_count(sample_data):
+    extra = copy.deepcopy(main_cut(sample_data, "c12"))
+    for index in range(13, 16):
+        sample_data["cuts"].append({**copy.deepcopy(extra), "id": f"c{index}"})
+    passed, codes = run(sample_data)
+    assert not passed and "main_cut_count" in codes
+
+
+def test_hint_missing(sample_data):
+    last = sample_data["questions"][0]["generic"]["cuts"][-1]
+    last["bubbles"] = [{"speaker": "narrator", "text": "조용해졌다."}]
+    passed, codes = run(sample_data)
+    assert not passed and "hint_missing" in codes
+
+
+# --- warnings -----------------------------------------------------------------
+
+
+def test_missing_applicable_rule_is_a_warning(sample_data):
+    sample_data["questions"][1]["misconceptions"].pop()
+    passed, codes = run(sample_data)
+    assert passed and codes == {"missing_applicable_rule": CheckSeverity.WARNING}
+
+
+def test_no_misconception_is_a_warning(sample_data):
+    sample_data["questions"][0]["misconceptions"] = []
+    passed, codes = run(sample_data)
+    assert passed and codes["no_misconception"] == CheckSeverity.WARNING
+
+
+def test_explanation_without_diagram_is_a_warning(sample_data):
+    for cut in sample_data["questions"][0]["explanation"]["cuts"]:
+        cut["diagrams"] = []
+    passed, codes = run(sample_data)
+    assert passed and codes == {"explanation_without_diagram": CheckSeverity.WARNING}
+
+
+def test_operands_not_mentioned_is_a_warning(sample_data):
+    main_cut(sample_data, "c08")["bubbles"][0]["text"] = "마법 밧줄을 기둥에 묶어야 해."
+    passed, codes = run(sample_data)
+    assert passed and codes == {"operands_not_mentioned": CheckSeverity.WARNING}
+
+
+def test_issue_paths_point_at_the_problem(sample_data):
+    sample_data["questions"][1]["misconceptions"][0]["cuts"][1]["bubbles"][0]["text"] = "가" * 41
+    report = check_episode(Episode.model_validate(sample_data))
+    (issue,) = report.issues
+    assert issue.path == "questions[1].misconceptions[0].cuts[1].bubbles[0]"

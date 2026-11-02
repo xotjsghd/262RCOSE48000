@@ -141,7 +141,7 @@ A rule is **not applicable** to a question when its conditions fail; it is then 
 |---|---|---|---|
 | `frac.combine_num_den` | Combine numerators together and denominators together | `(w1 ± w2) + (n1 ± n2)/(d1 ± d2)` | `d1 ± d2 ≤ 0`, `n1 ± n2 < 0`, or `w1 ± w2 < 0` |
 | `frac.num_not_scaled` | Rewrite both denominators as `L` but keep the numerators | `(w1 + n1/L) ± (w2 + n2/L)` | `d1 = d2`, or the result is negative |
-| `frac.borrow_as_ten` | Subtraction: the borrowed 1 becomes 10 added to the numerator | `(w1 − 1 − w2) + (n1' + 10 − n2')/L` | addition, no borrowing needed (`n1' ≥ n2'`), `w1 < 1`, or the result is negative |
+| `frac.borrow_as_ten` | Subtraction: the borrowed 1 becomes 10 added to the numerator | `(w1 − 1 − w2) + (n1' + 10 − n2')/L` | addition, no borrowing needed (`n1' ≥ n2'`), `w1 < 1`, `n1' + 10 < n2'`, or the result is negative |
 
 Examples from the sample episode:
 
@@ -152,10 +152,16 @@ Examples from the sample episode:
 
 Number generation (code, not the LLM)
 
-- Results are never negative. Denominators 2–12, `L ≤ 24` (fraction bar limit).
+- Results are never negative or zero. Denominators from {2, 3, 4, 5, 6, 8, 9, 10, 12}, two different
+  ones per problem, operands in lowest terms, `L ≤ 24` (fraction bar limit).
+- Problem kinds per question count (`rules.UNIT_PLANS`): 1 → proper + proper;
+  2 → proper + proper, mixed − mixed with borrowing; 3 → adds mixed + mixed in the middle.
 - Discard the numbers if any two values among {answer, applicable rule values} are equal,
   because the student's misconception could not be identified.
-- Each question needs at least one applicable rule.
+- Each question needs at least one applicable rule, and the rule its kind exists to catch
+  (`rules.REQUIRED_RULES`): proper + proper → `combine_num_den`, mixed + mixed → `num_not_scaled`,
+  mixed − mixed with borrowing → `borrow_as_ten`. Numbers that miss it are redrawn.
+- The same `seed` always gives the same numbers.
 
 ## 8. Grading
 
@@ -195,8 +201,9 @@ admin form ─► POST /admin/generation-jobs ─► episode row (generating) + 
                      │
                      ▼ background task
           generate_episode(spec)  ── numbers & rule values (code)
-                                  ── outline → cuts JSON (LLM, ≤2 retries on schema failure)
-                                  ── check_episode()
+                                  ── outline → cuts JSON (LLM)
+                                  ── assemble with the numbers, check_episode()
+                                     (≤2 retries per step; errors are sent back to the LLM)
                      │
                      ▼
      report passed → in_review        report failed / no episode → check_failed
@@ -217,23 +224,63 @@ Engine interface used by the backend
 
 ```python
 from mathtoon_engine import Episode, GenerationSpec, RawAnswer
-from mathtoon_engine.grade import grade                  # (Question, RawAnswer) -> GradeResult
-from mathtoon_engine.checks import check_episode         # (Episode) -> CheckReport
-from mathtoon_engine.generate import generate_episode    # (GenerationSpec) -> GenerationResult
+from mathtoon_engine import grade             # (Question, RawAnswer) -> GradeResult
+from mathtoon_engine import check_episode     # (Episode) -> CheckReport
+from mathtoon_engine import generate_episode  # (GenerationSpec) -> GenerationResult
 
 episode.to_student()        # -> StudentEpisode, safe to send to students
 episode.question("q1")      # -> Question
 ```
 
-- `generate_episode` is synchronous and slow; run it in a background task.
-  LLM failures do not raise: it returns `episode=None` and a report with a `generation_failed` issue.
+- `generate_episode` is synchronous and slow; run it in a background task. It reads the LLM
+  settings (§14) from the process environment, so load the repo-root `.env` at startup.
+- It never raises for LLM or content problems:
+  - no valid episode → `episode=None`, report with one `generation_failed` issue → `check_failed`
+  - retries used up with check errors left → the last episode with its failing report →
+    `check_failed`, and the admin can fix it by editing
 - The backend assigns `spec.episode_id`, stores `usage`, and refuses new jobs once the total
-  `cost_usd` reaches `LLM_BUDGET_USD`.
-- `grade.py`, `checks.py`, `generate.py` are being written (see §13); the signatures above are fixed.
+  `cost_usd` reaches `LLM_BUDGET_USD`. `cost_usd` is `null` when prices are not set.
+- With `LLM_PROVIDER=fake` the whole admin flow runs offline with template stories that pass
+  every check. Use it until the real provider is in place.
 
-Planned check codes (`checks.py`): errors — `answer_mismatch`, `rule_value_mismatch`, `value_collision`,
-`negative_result`, `bubble_too_long`, `main_cut_count`, `hint_missing`, `banned_expression`,
-`generation_failed`; warnings — `no_misconception`, `explanation_without_diagram`.
+Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `path` such as
+`questions[1].misconceptions[0].cuts[1].bubbles[0]` for highlighting in the admin editor.
+
+| Severity | Code | Meaning |
+|---|---|---|
+| error | `main_cut_count` | main story outside 8–14 cuts |
+| error | `bubble_too_long` | bubble over 40 characters (blanks not counted) |
+| error | `banned_expression` | title, summary, bubble, or diagram label has a banned word |
+| error | `negative_result` | the operands give a negative result |
+| error | `answer_mismatch` | `answer` differs from the operands' result |
+| error | `rule_value_mismatch` | a rule's value is wrong, or the rule does not apply |
+| error | `value_collision` | two of {answer, rule values} are equal |
+| error | `hint_missing` | last cut of a misconception or `generic` scene has no Root bubble |
+| error | `generation_failed` | set by `generate_episode` only: no episode came out |
+| warning | `missing_applicable_rule` | a rule applies but has no scene; its answers get `generic` |
+| warning | `no_misconception` | the question has no misconception scenes |
+| warning | `denominator_too_large` | common denominator over 24 |
+| warning | `explanation_without_diagram` | the explanation has no fraction bar |
+| warning | `operands_not_mentioned` | an operand is not written in the story before its blank |
+
+Engine modules and CLI
+
+| Module | Role |
+|---|---|
+| `schema.py` | episode contract |
+| `fraction.py` | input parsing, mixed-number formatting |
+| `rules.py` | rule formulas, problem generation |
+| `grade.py`, `checks.py` | grading, automatic checks |
+| `llm.py`, `fake_llm.py` | provider interface, settings, usage; offline fake provider |
+| `prompts.py`, `draft.py`, `generate.py` | prompts, LLM output format and assembly, pipeline |
+
+```bash
+cd engine
+uv run python -m mathtoon_engine problems --questions 3 --seed 1    # preview numbers
+uv run python -m mathtoon_engine generate --questions 2 --seed 1    # → engine/output/<id>.json
+uv run python -m mathtoon_engine check ../content/sample_episode.json
+uv run python -m mathtoon_engine grade ../content/sample_episode.json q1 --num 2 --den 5
+```
 
 ## 11. Backend data
 
@@ -275,15 +322,39 @@ Integration scenarios (Taesun runs them on `main` once or twice a day)
 | Step | Taesun (engine) | Sangho (backend) | Can (frontend) |
 |---|---|---|---|
 | 1 | schema + sample + docs ✅ | project skeleton | project skeleton |
-| 2 | `fraction.py`, `rules.py`, `grade.py` | DB models, seed, auth, student API | placeholder assets, cut renderer, input, viewer |
-| 3 | `checks.py` | connect `grade()` | connect to the real API |
-| 4 | `llm.py`, `generate.py`, CLI | generation jobs, admin API | admin screens |
+| 2 | `fraction.py`, `rules.py`, `grade.py` ✅ | DB models, seed, auth, student API | placeholder assets, cut renderer, input, viewer |
+| 3 | `checks.py` ✅ | connect `grade()` | connect to the real API |
+| 4 | `llm.py`, `generate.py`, CLI ✅ (KLLM call pending, §14) | generation jobs, admin API | admin screens |
 | 5 | all 6 integration scenarios pass → MVP done | | |
 
-## 14. Change log
+## 14. LLM provider (pending)
+
+Owner: Taesun. Everything else in generation is done; this decision does not block the backend
+or frontend, which use `LLM_PROVIDER=fake`.
+
+| Setting | Values |
+|---|---|
+| `LLM_PROVIDER` | `fake` (offline templates, no key) or `kllm` (school gateway) |
+| `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | required for `kllm` |
+| `LLM_PRICE_INPUT_PER_MTOK`, `LLM_PRICE_OUTPUT_PER_MTOK` | optional, USD per million tokens |
+
+To finish:
+
+1. Implement `KLLMClient.complete` in `engine/src/mathtoon_engine/llm.py`: send `system` and
+   `messages`, pass `json_schema` if the API supports structured output, return the text and
+   token counts, raise on any failure. Nothing else changes.
+2. Choose the model by running the same seeds on each candidate and comparing: first-try check
+   pass rate, retries, cost per episode, and a human read of the Korean dialogue.
+   One call writes about 11K characters of JSON for 2 questions and 15K for 3, from a prompt of
+   about 16K characters, so the model needs room for at least 16K output tokens.
+3. Put the values in `.env` (never committed) and record the chosen model here.
+
+## 15. Change log
 
 - **v1.0** (shared in the group chat): principles, scope, layout, episode structure, assets, pipeline, roles.
 - **v1.1** (this document): unit/genre IDs; positions `left/center/right`; `narrator` speaker;
   hints spoken by Root in the last cut; `diagrams` is a list (≤3); whole-number answers in fraction
   questions; precise rule formulas; answer returned once a question is resolved; background file path;
   `GET /catalog` for unit and genre labels; Python 3.13 instead of 3.12.
+- **v1.2**: engine done except the KLLM call (§14); final check codes with `path`; required rule per
+  problem kind; `LLM_PROVIDER` with an offline `fake` provider; engine CLI.

@@ -38,7 +38,15 @@ uv sync                                         # creates engine/.venv
 uv run pytest                                   # tests
 uv run ruff check . && uv run ruff format .     # lint and format
 uv run python -m mathtoon_engine.export_schema  # after changing schema.py or the sample episode
+
+uv run python -m mathtoon_engine generate --questions 2 --seed 1   # writes engine/output/<id>.json
+uv run python -m mathtoon_engine check ../content/sample_episode.json
+uv run python -m mathtoon_engine grade ../content/sample_episode.json q1 --num 2 --den 5
+uv run python -m mathtoon_engine problems --questions 3 --seed 1
 ```
+
+`generate` uses `LLM_PROVIDER` from `.env`: `fake` works offline; `kllm` is pending
+([DECISIONS.md §14](docs/DECISIONS.md#14-llm-provider-pending)).
 
 ### backend
 

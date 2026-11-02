@@ -1,9 +1,8 @@
 import copy
-import json
 import operator
-from pathlib import Path
 
 import pytest
+from conftest import REPO_ROOT
 from pydantic import ValidationError
 
 from mathtoon_engine import export_schema
@@ -17,20 +16,6 @@ from mathtoon_engine.schema import (
     Speaker,
     strip_placeholders,
 )
-
-REPO_ROOT = Path(__file__).resolve().parents[2]
-SAMPLE_PATH = REPO_ROOT / "content" / "sample_episode.json"
-
-
-@pytest.fixture
-def sample_data() -> dict:
-    return json.loads(SAMPLE_PATH.read_text(encoding="utf-8"))
-
-
-@pytest.fixture
-def sample(sample_data) -> Episode:
-    return Episode.model_validate(sample_data)
-
 
 # --- sample episode -------------------------------------------------------
 
