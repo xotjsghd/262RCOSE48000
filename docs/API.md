@@ -2,7 +2,8 @@
 
 Base path: `/api/v1`. JSON everywhere. Field types for episodes come from
 [`schema.py`](../engine/src/mathtoon_engine/schema.py); the backend's OpenAPI (`/docs`) is the
-generated reference once it exists. Behavior rules are in [DECISIONS.md](DECISIONS.md) §8–§10.
+generated reference. Behavior rules are in [DECISIONS.md](DECISIONS.md) §8–§10.
+Local startup and runtime details are in [BACKEND.md](BACKEND.md).
 
 ## Conventions
 
@@ -133,6 +134,8 @@ Every non-invalid attempt is stored with the raw input, result, rule, and attemp
 ```
 
 409 `questions_unresolved` if any question has not reached `continue` or `explanation`.
+Repeating completion returns the original timestamp. Grading uses the episode snapshot captured
+when the play started, including when an admin has since edited the episode.
 
 ### `GET /me/progress`
 
@@ -194,6 +197,8 @@ Poll every 2 seconds until `status` is not `running`.
   "check_report": { "passed": true, "issues": [] }
 }
 ```
+
+`check_report` in the detail response is `null` until generation produces a report.
 
 ### `PUT /admin/episodes/{episode_id}`
 

@@ -290,12 +290,16 @@ uv run python -m mathtoon_engine grade ../content/sample_episode.json q1 --num 2
 | `episodes` | id, unit, genre, status, version, content (Episode JSON), check_report, created_at, updated_at |
 | `generation_jobs` | id, episode_id, status (`running` / `succeeded` / `failed`), error, created_at |
 | `llm_usage` | job_id, model, calls, input_tokens, output_tokens, cost_usd |
-| `plays` | id, student_id, episode_id, episode_version, started_at, completed_at |
+| `plays` | id, student_id, episode_id, episode_version, episode_snapshot (JSON), started_at, completed_at |
 | `attempts` | id, play_id, question_id, attempt_no, raw_input (JSON), result, rule, created_at |
 
 - MVP accounts: one demo student and one admin, created by the seed script. Later, students
   sign in with nickname + PIN only; no other personal data.
 - DB: SQLite for the MVP, Postgres on deployment.
+- The backend grades against the play's captured episode snapshot, so later admin edits do not
+  alter an ongoing play. Repeating completion returns the original completion timestamp.
+- Generation uses in-process background tasks with one server worker. Interrupted jobs are
+  marked failed on restart. Runtime setup and cost-limit boundaries: [BACKEND.md](BACKEND.md).
 
 ## 12. Workflow
 

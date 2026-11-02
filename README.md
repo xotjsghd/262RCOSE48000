@@ -50,7 +50,32 @@ school gateway with your own key ([DECISIONS.md §14](docs/DECISIONS.md#14-llm-p
 
 ### backend
 
-_To be filled in by the backend owner (install, migrate, seed, run on port 8000)._
+In the repo-root `.env`, replace `AUTH_SECRET` with a random secret (at least 32 characters),
+set `SEED_STUDENT_PASSWORD` and `SEED_ADMIN_PASSWORD`, and keep `LLM_PROVIDER=fake` for offline
+development. Generate a secret with `python -c "import secrets; print(secrets.token_urlsafe(48))"`.
+Do not commit the resulting `.env`.
+
+```bash
+cd backend
+uv sync --locked
+uv run python -m mathtoon_backend init-db       # create the initial SQLite tables
+uv run python -m mathtoon_backend seed          # accounts + checked, published sample; repeatable
+uv run uvicorn mathtoon_backend.app:create_app --factory --host 0.0.0.0 --port 8000
+```
+
+The API is under `/api/v1`, interactive OpenAPI docs under `/docs`, and the schema under
+`/openapi.json`. Login as `demo_student` or `admin` with the corresponding seed password.
+Frontend rewrites should forward `/api/*` to port 8000 without removing the `/api` prefix.
+
+```bash
+uv run pytest
+uv run ruff check .
+uv run ruff format --check .
+```
+
+Run **one Uvicorn worker**: generation uses in-process background tasks. Restarting marks
+unfinished jobs as failed; the admin can submit a new job. Avoid `--reload` during generation.
+See [backend runtime details](docs/BACKEND.md) for storage, configuration, and limitations.
 
 ### frontend
 
