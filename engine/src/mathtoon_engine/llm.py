@@ -3,15 +3,19 @@
 The rest of the engine talks to `LLMClient` only. Providers:
 
 - `fake`: offline template writer (fake_llm.py). No key, no cost. For development and tests.
-- `kllm`: the school's KLLM gateway. **Not implemented yet** — `KLLMClient.complete` is the
-  one place to fill in once the API format and model are decided (DECISIONS.md §14).
+- `kllm`: the school's KLLM gateway (OpenAI-compatible `POST /chat/completions`). Any model the
+  gateway lists works by changing `LLM_MODEL` (DECISIONS.md §14).
 
 Settings come from environment variables (see .env.example).
 """
 
 from __future__ import annotations
 
+import json
 import os
+import time
+import urllib.error
+import urllib.request
 from collections.abc import Mapping
 from dataclasses import dataclass, field
 from typing import Any, Literal, Protocol
@@ -64,7 +68,8 @@ class LLMSettings:
     api_key: str | None = None
     price_input_per_mtok: float | None = None
     price_output_per_mtok: float | None = None
-    timeout_seconds: float = 300.0
+    timeout_seconds: float = 600.0
+    max_output_tokens: int = 32000
 
     @classmethod
     def from_env(cls, env: Mapping[str, str] | None = None) -> LLMSettings:
@@ -83,6 +88,15 @@ class LLMSettings:
             except ValueError:
                 raise LLMConfigError(f"{name} must be a number, got {value!r}") from None
 
+        def get_int(name: str, default: int) -> int:
+            value = get(name)
+            if value is None:
+                return default
+            try:
+                return int(value)
+            except ValueError:
+                raise LLMConfigError(f"{name} must be an integer, got {value!r}") from None
+
         provider = get("LLM_PROVIDER")
         if provider == "fake":
             return cls(
@@ -99,26 +113,95 @@ class LLMSettings:
                 api_key=get("LLM_API_KEY"),
                 price_input_per_mtok=get_float("LLM_PRICE_INPUT_PER_MTOK"),
                 price_output_per_mtok=get_float("LLM_PRICE_OUTPUT_PER_MTOK"),
+                timeout_seconds=get_float("LLM_TIMEOUT_SECONDS") or 600.0,
+                max_output_tokens=get_int("LLM_MAX_OUTPUT_TOKENS", 32000),
             )
         raise LLMConfigError(f"LLM_PROVIDER must be 'fake' or 'kllm', got {provider!r}")
 
 
+class LLMError(Exception):
+    """The provider returned an error or an unusable reply."""
+
+
+RETRY_STATUS = {408, 429, 500, 502, 503, 504}
+RETRY_DELAYS = (5.0, 20.0)  # seconds before the 2nd and 3rd try of one call
+
+
 class KLLMClient:
-    """KLLM gateway client. Fill in `complete` once the API is decided."""
+    """KLLM gateway client (OpenAI-compatible chat completions).
+
+    The output format is described in the prompt and validated by the caller, so no
+    `response_format` is sent: not every model behind the gateway supports it.
+    """
 
     def __init__(self, settings: LLMSettings) -> None:
         self.settings = settings
         self.model = settings.model
+        self.url = (settings.base_url or "").rstrip("/") + "/chat/completions"
+        # Newer OpenAI models take `max_completion_tokens`; switched on the first 400 asking for it.
+        self.token_field = "max_tokens"
+
+    def _body(self, request: LLMRequest) -> dict[str, Any]:
+        messages = [{"role": "system", "content": request.system}] + [
+            {"role": m.role, "content": m.content} for m in request.messages
+        ]
+        return {
+            "model": self.model,
+            "messages": messages,
+            self.token_field: self.settings.max_output_tokens,
+        }
+
+    def _post(self, body: dict[str, Any]) -> dict[str, Any]:
+        req = urllib.request.Request(
+            self.url,
+            data=json.dumps(body, ensure_ascii=False).encode("utf-8"),
+            headers={
+                "Authorization": f"Bearer {self.settings.api_key}",
+                "Content-Type": "application/json",
+            },
+            method="POST",
+        )
+        with urllib.request.urlopen(req, timeout=self.settings.timeout_seconds) as response:
+            return json.loads(response.read().decode("utf-8"))
 
     def complete(self, request: LLMRequest) -> LLMResponse:
-        # TODO(Taesun): decide the KLLM API format and model, then implement:
-        #   1. Send request.system and request.messages to settings.base_url with
-        #      settings.api_key, using settings.model and settings.timeout_seconds.
-        #   2. If the API supports structured output, pass request.json_schema.
-        #   3. Return the raw text and the token counts from the response.
-        # Raise any exception on failure; generate.py records it as `generation_failed`.
-        raise NotImplementedError(
-            "KLLM client is not implemented yet: fill in KLLMClient.complete in llm.py"
+        attempt = 0
+        while True:
+            try:
+                data = self._post(self._body(request))
+                break
+            except urllib.error.HTTPError as error:
+                detail = error.read().decode("utf-8", "replace")[:500]
+                if (
+                    error.code == 400
+                    and "max_completion_tokens" in detail
+                    and self.token_field == "max_tokens"
+                ):
+                    self.token_field = "max_completion_tokens"
+                    continue
+                if error.code not in RETRY_STATUS or attempt >= len(RETRY_DELAYS):
+                    raise LLMError(f"HTTP {error.code} from {self.model}: {detail}") from None
+            except (urllib.error.URLError, TimeoutError) as error:
+                if attempt >= len(RETRY_DELAYS):
+                    raise LLMError(f"cannot reach the gateway: {error}") from None
+            time.sleep(RETRY_DELAYS[attempt])
+            attempt += 1
+
+        try:
+            choice = data["choices"][0]
+            text = choice["message"]["content"] or ""
+        except (KeyError, IndexError, TypeError):
+            raise LLMError(f"unexpected reply shape: {str(data)[:500]}") from None
+        if choice.get("finish_reason") == "length":
+            raise LLMError(
+                f"{self.model} stopped at the output limit ({self.settings.max_output_tokens} "
+                "tokens); raise LLM_MAX_OUTPUT_TOKENS"
+            )
+        usage = data.get("usage") or {}
+        return LLMResponse(
+            text=text,
+            input_tokens=usage.get("prompt_tokens") or 0,
+            output_tokens=usage.get("completion_tokens") or 0,
         )
 
 

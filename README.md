@@ -45,8 +45,8 @@ uv run python -m mathtoon_engine grade ../content/sample_episode.json q1 --num 2
 uv run python -m mathtoon_engine problems --questions 3 --seed 1
 ```
 
-`generate` uses `LLM_PROVIDER` from `.env`: `fake` works offline; `kllm` is pending
-([DECISIONS.md §14](docs/DECISIONS.md#14-llm-provider-pending)).
+`generate` uses `LLM_PROVIDER` from `.env`: `fake` works offline with no key; `kllm` calls the
+school gateway with your own key ([DECISIONS.md §14](docs/DECISIONS.md#14-llm-provider)).
 
 ### backend
 

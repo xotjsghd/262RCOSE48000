@@ -3,7 +3,7 @@ import random
 
 import pytest
 
-from mathtoon_engine import prompts
+from mathtoon_engine import llm, prompts
 from mathtoon_engine.checks import check_episode
 from mathtoon_engine.draft import (
     EpisodeDraft,
@@ -216,11 +216,12 @@ def test_missing_settings_fail_cleanly(monkeypatch):
     assert issue.code == "generation_failed" and "LLM settings" in issue.message
 
 
-def test_kllm_stub_fails_cleanly():
-    settings = LLMSettings(provider="kllm", model="m", base_url="u", api_key="k")
+def test_unreachable_gateway_fails_cleanly(monkeypatch):
+    monkeypatch.setattr(llm, "RETRY_DELAYS", (0.0, 0.0))
+    settings = LLMSettings(provider="kllm", model="m", base_url="http://127.0.0.1:1", api_key="k")
     result = generate_episode(spec(), settings=settings)
     assert result.episode is None
-    assert "NotImplementedError" in result.report.issues[0].message
+    assert "LLMError: cannot reach the gateway" in result.report.issues[0].message
     assert result.usage.model == "m" and result.usage.calls == 0
 
 
@@ -272,13 +273,6 @@ def test_settings_for_kllm():
 def test_settings_errors(env, message):
     with pytest.raises(LLMConfigError, match=message):
         LLMSettings.from_env(env)
-
-
-def test_kllm_is_not_implemented_yet():
-    client = KLLMClient(LLMSettings(provider="kllm", model="m", base_url="u", api_key="k"))
-    request = LLMRequest(task="outline", system="s", messages=(), json_schema={})
-    with pytest.raises(NotImplementedError):
-        client.complete(request)
 
 
 def test_usage_cost():

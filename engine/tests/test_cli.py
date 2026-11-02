@@ -63,8 +63,9 @@ def test_generate_with_fake_provider(tmp_path, capsys, monkeypatch):
 
 
 def test_generate_failure_writes_only_the_result(tmp_path, capsys, monkeypatch):
+    monkeypatch.setattr("mathtoon_engine.llm.RETRY_DELAYS", (0.0, 0.0))
     monkeypatch.setenv("LLM_PROVIDER", "kllm")
-    monkeypatch.setenv("LLM_BASE_URL", "https://kllm.example/v1")
+    monkeypatch.setenv("LLM_BASE_URL", "http://127.0.0.1:1")
     monkeypatch.setenv("LLM_API_KEY", "test-key")
     monkeypatch.setenv("LLM_MODEL", "some-model")
     assert main(["generate", "--id", "ep-fail", "--out", str(tmp_path)]) == 1
@@ -73,3 +74,37 @@ def test_generate_failure_writes_only_the_result(tmp_path, capsys, monkeypatch):
     assert result["episode"] is None
     assert result["report"]["issues"][0]["code"] == "generation_failed"
     assert "generation_failed" in capsys.readouterr().out
+
+
+def test_compare(tmp_path, capsys, monkeypatch):
+    from mathtoon_engine import __main__ as cli
+    from mathtoon_engine.fake_llm import FakeLLM
+    from mathtoon_engine.generate import generate_episode
+
+    for name, value in {
+        "LLM_PROVIDER": "kllm",
+        "LLM_BASE_URL": "http://127.0.0.1:1",
+        "LLM_API_KEY": "k",
+        "LLM_MODEL": "m",
+    }.items():
+        monkeypatch.setenv(name, value)
+    seen = []
+
+    def offline(spec, settings):
+        seen.append(settings.model)
+        return generate_episode(spec, client=FakeLLM())
+
+    monkeypatch.setattr(cli, "generate_episode", offline)
+    assert main(["compare", "--models", "a,b", "--seeds", "2", "--out", str(tmp_path)]) == 0
+    assert sorted(seen) == ["a", "a", "b", "b"]
+    (run_dir,) = tmp_path.iterdir()
+    assert (run_dir / "a-s1.json").exists() and (run_dir / "b-s2.result.json").exists()
+    summary = (run_dir / "summary.md").read_text(encoding="utf-8")
+    assert "| a | 2/2 | 2/2 | 2.0 |" in summary and "| b | 2/2 |" in summary
+    assert "| a | 2/2" in capsys.readouterr().out
+
+
+def test_compare_needs_kllm(capsys, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "fake")
+    assert main(["compare", "--models", "a"]) == 1
+    assert "LLM_PROVIDER=kllm" in capsys.readouterr().out

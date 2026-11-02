@@ -29,7 +29,7 @@ from mathtoon_engine.schema import (
     Position,
 )
 
-PROMPT_VERSION = "gen-v1"
+PROMPT_VERSION = "gen-v2"
 
 SAMPLE_EPISODE_PATH = Path(__file__).resolve().parents[3] / "content" / "sample_episode.json"
 
@@ -60,6 +60,8 @@ STORY_RULES = """\
 - 부상, 공포, 죽음, 욕설, 학생을 놀리는 표현은 절대 쓰지 않는다.
 - 오개념 장면은 그 오개념대로 계산한 값이 이야기 속에서 실제로 일으키는 결과를 보여 준다.
   외친 값이 정답보다 크면 '너무 많아서/길어서', 작으면 '모자라서/짧아서' 생기는 일로 연출한다.
+- 같은 문항의 실패 장면(각 오개념 장면, generic)은 사건이 서로 겹치지 않게 다르게 만든다.
+  예: 하나가 '슬라임에 퐁당'이면 다른 하나는 '다리가 휘어 미끄럼틀이 됨'처럼.
 - 힌트는 정답을 직접 말하지 않고, 왜 틀렸는지 깨닫게 한다.
 - 해설은 루트가 분수 막대로 계산 과정을 보여 주고, 마지막에 정답을 말한다.
 - 초등 5학년이 읽기 쉬운 짧은 문장으로 쓴다."""

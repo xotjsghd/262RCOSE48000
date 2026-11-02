@@ -324,30 +324,38 @@ Integration scenarios (Taesun runs them on `main` once or twice a day)
 | 1 | schema + sample + docs ✅ | project skeleton | project skeleton |
 | 2 | `fraction.py`, `rules.py`, `grade.py` ✅ | DB models, seed, auth, student API | placeholder assets, cut renderer, input, viewer |
 | 3 | `checks.py` ✅ | connect `grade()` | connect to the real API |
-| 4 | `llm.py`, `generate.py`, CLI ✅ (KLLM call pending, §14) | generation jobs, admin API | admin screens |
+| 4 | `llm.py`, `generate.py`, CLI, KLLM gateway ✅ | generation jobs, admin API | admin screens |
 | 5 | all 6 integration scenarios pass → MVP done | | |
 
-## 14. LLM provider (pending)
+## 14. LLM provider
 
-Owner: Taesun. Everything else in generation is done; this decision does not block the backend
-or frontend, which use `LLM_PROVIDER=fake`.
+Owner: Taesun.
+
+- Gateway: KLLM "API Gateway" (Korea University), OpenAI-compatible
+  `POST https://api.baze.co/v1/gateway/chat/completions`, `Authorization: Bearer <key>`.
+  Each member creates their own key on the gateway page if they need real generation.
+- **Model: `claude-opus-5-5` (decided).** The LLM writes text only (story, dialogue, panel
+  layout), so it is chosen on Korean dialogue and rule-following. A 2-question episode passed
+  every check on a live run: about 4 minutes, 4 calls, 37K input / 29K output tokens.
+- Without a key, use `LLM_PROVIDER=fake`; the backend and frontend never need the real LLM to
+  develop or test.
 
 | Setting | Values |
 |---|---|
 | `LLM_PROVIDER` | `fake` (offline templates, no key) or `kllm` (school gateway) |
 | `LLM_BASE_URL`, `LLM_API_KEY`, `LLM_MODEL` | required for `kllm` |
-| `LLM_PRICE_INPUT_PER_MTOK`, `LLM_PRICE_OUTPUT_PER_MTOK` | optional, USD per million tokens |
+| `LLM_PRICE_INPUT_PER_MTOK`, `LLM_PRICE_OUTPUT_PER_MTOK` | optional, price per million tokens for `cost_usd` |
+| `LLM_MAX_OUTPUT_TOKENS`, `LLM_TIMEOUT_SECONDS` | optional, default 32000 and 600 |
 
-To finish:
+Switching models needs no code change: set `LLM_MODEL` to any chat model ID from the gateway's
+"모델" tab. To compare candidates on the same seeds:
 
-1. Implement `KLLMClient.complete` in `engine/src/mathtoon_engine/llm.py`: send `system` and
-   `messages`, pass `json_schema` if the API supports structured output, return the text and
-   token counts, raise on any failure. Nothing else changes.
-2. Choose the model by running the same seeds on each candidate and comparing: first-try check
-   pass rate, retries, cost per episode, and a human read of the Korean dialogue.
-   One call writes about 11K characters of JSON for 2 questions and 15K for 3, from a prompt of
-   about 16K characters, so the model needs room for at least 16K output tokens.
-3. Put the values in `.env` (never committed) and record the chosen model here.
+```bash
+uv run python -m mathtoon_engine compare --models claude-opus-5-5,gemini-3.1-pro-preview --seeds 5
+```
+
+It writes every episode and a `summary.md` table (pass rate, first-try passes, calls, tokens,
+cost, warnings, time) to `engine/output/compare-<timestamp>/`.
 
 ## 15. Change log
 
@@ -356,5 +364,6 @@ To finish:
   hints spoken by Root in the last cut; `diagrams` is a list (≤3); whole-number answers in fraction
   questions; precise rule formulas; answer returned once a question is resolved; background file path;
   `GET /catalog` for unit and genre labels; Python 3.13 instead of 3.12.
-- **v1.2**: engine done except the KLLM call (§14); final check codes with `path`; required rule per
-  problem kind; `LLM_PROVIDER` with an offline `fake` provider; engine CLI.
+- **v1.2**: engine done, connected to the KLLM gateway with `claude-opus-5-5` (§14); final check
+  codes with `path`; required rule per problem kind; `LLM_PROVIDER` with an offline `fake` provider;
+  engine CLI with `compare`.
