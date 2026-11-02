@@ -1,22 +1,24 @@
-
 "use client";
 
-import {
-  useEffect,
-  useState,
-  type Dispatch,
-  type SetStateAction,
-} from "react";
+import { useState } from "react";
+import AdminPanel from "./AdminPanel";
+type FractionValue = {
+  whole: number;
+  num: number;
+  den: number;
+};
 
-// =====================================
-// TYPES
-// =====================================
+type FractionInputValue = {
+  whole: string;
+  num: string;
+  den: string;
+};
 
 type Character = {
   id: string;
   expression: string;
   pose: string;
-  position: string;
+  position: "left" | "center" | "right";
 };
 
 type Bubble = {
@@ -25,7 +27,6 @@ type Bubble = {
 };
 
 type Diagram = {
-  type?: string;
   den?: number;
   shaded?: number;
   label?: string;
@@ -39,33 +40,19 @@ type Cut = {
   diagrams?: Diagram[];
 };
 
-type FractionValue = {
-  whole: number;
-  num: number;
-  den: number;
-};
-
-type FractionAnswer = {
-  whole: string;
-  num: string;
-  den: string;
-};
-
 type SceneGroup = {
-  cuts: Cut[];
-};
-
-type Misconception = {
-  rule: string;
   cuts: Cut[];
 };
 
 type Question = {
   id: string;
-  input_type: string;
-  operation: string;
+  input_type: "fraction" | "integer";
+  operation: "add" | "sub";
   operands: FractionValue[];
-  misconceptions: Misconception[];
+  misconceptions: {
+    rule: string;
+    cuts: Cut[];
+  }[];
   correct: SceneGroup;
   generic: SceneGroup;
   explanation: SceneGroup;
@@ -79,13 +66,35 @@ type Episode = {
   questions: Question[];
 };
 
-type Answers = Record<string, FractionAnswer>;
+type CatalogItem = {
+  id: string;
+  label: string;
+};
 
-type AttemptResponse = {
+type Catalog = {
+  units: CatalogItem[];
+  genres: CatalogItem[];
+};
+
+type EpisodeListItem = {
+  id: string;
+  title: string;
+  summary: string;
+  version: number;
+  completed: boolean;
+};
+
+type Progress = {
+  completed_episodes: {
+    episode_id: string;
+    completed_at: string;
+  }[];
+};
+
+type Attempt = {
   result: "correct" | "misconception" | "generic" | "invalid";
   rule: string | null;
   invalid_reason: string | null;
-  attempt_no: number;
   next: "continue" | "retry" | "explanation" | null;
   answer: FractionValue | null;
 };
@@ -93,64 +102,133 @@ type AttemptResponse = {
 type Branch = {
   cuts: Cut[];
   index: number;
-  next: "continue" | "retry" | "explanation";
-  result: string;
   questionId: string;
+  next: "continue" | "retry" | "explanation";
 };
 
-type LoginResponse = {
-  access_token: string;
-  token_type: string;
-  role: string;
-};
+type Screen =
+  | "login"
+  | "unit"
+  | "genre"
+  | "episodes"
+  | "viewer"
+  | "finished"
+  | "admin";
 
-type PlayResponse = {
-  play_id: string;
-  episode_id: string;
-  episode_version: number;
-};
-
-type ApiError = {
-  error?: {
-    code?: string;
-    message?: string;
-  };
-};
-
-const emptyAnswer: FractionAnswer = {
+const emptyAnswer: FractionInputValue = {
   whole: "",
   num: "",
   den: "",
 };
 
-// =====================================
-// CHARACTER AND SCENE SETTINGS
-// =====================================
-
-const characterNames: Record<string, string> = {
+const names: Record<string, string> = {
   hero: "파이",
   buddy: "루트",
 };
 
-function getBackground(background: string): string {
-  switch (background) {
-    case "bg_dungeon_gate":
-      return "linear-gradient(135deg, #172554, #334155)";
+const inputClass =
+  "w-16 rounded-lg border-2 border-amber-400 " +
+  "bg-white p-2 text-center text-lg font-bold " +
+  "text-slate-900 disabled:bg-slate-200";
 
-    case "bg_potion_room":
-      return "linear-gradient(135deg, #312e81, #78350f)";
+const cardClass =
+  "rounded-2xl border border-slate-700 bg-slate-900 p-5";
 
-    case "bg_dungeon_hall":
-      return "linear-gradient(135deg, #1e293b, #312e81)";
+const buttonClass =
+  "rounded-xl bg-amber-400 px-5 py-3 font-bold " +
+  "text-slate-950 hover:bg-amber-300 " +
+  "disabled:cursor-not-allowed disabled:opacity-40";
 
-    default:
-      return "linear-gradient(135deg, #1e293b, #334155)";
-  }
+// =====================================
+// ERROR TRANSLATION
+// =====================================
+
+function koreanError(code?: string): string {
+  const messages: Record<string, string> = {
+    unauthorized:
+      "로그인 정보가 올바르지 않거나 세션이 만료되었습니다.",
+    forbidden:
+      "이 작업을 수행할 권한이 없습니다.",
+    not_found:
+      "요청한 항목을 찾을 수 없습니다.",
+    bad_request:
+      "요청 내용을 확인해 주세요.",
+    validation_error:
+      "입력 형식이 올바르지 않습니다.",
+    question_already_resolved:
+      "이미 해결한 문제입니다.",
+    play_completed:
+      "이미 완료한 에피소드입니다.",
+    questions_unresolved:
+      "아직 풀지 않은 문제가 있습니다.",
+  };
+
+  return (
+    messages[code ?? ""] ??
+    "요청을 처리하지 못했습니다. 다시 시도해 주세요."
+  );
 }
 
-function getQuestionId(cut: Cut): string | null {
+// =====================================
+// API CLIENT
+// =====================================
+
+async function api<T>(
+  path: string,
+  token = "",
+  method: "GET" | "POST" = "GET",
+  body?: object
+): Promise<T> {
+  let response: Response;
+
+  try {
+    response = await fetch(`/api/v1${path}`, {
+      method,
+      headers: {
+        ...(token
+          ? { Authorization: `Bearer ${token}` }
+          : {}),
+        ...(body
+          ? { "Content-Type": "application/json" }
+          : {}),
+      },
+      ...(body
+        ? { body: JSON.stringify(body) }
+        : {}),
+      cache: "no-store",
+    });
+  } catch {
+    throw new Error(
+      "백엔드 서버에 연결할 수 없습니다."
+    );
+  }
+
+  if (!response.ok) {
+    const data = (
+      await response.json().catch(() => null)
+    ) as {
+      error?: {
+        code?: string;
+      };
+    } | null;
+
+    throw new Error(
+      koreanError(data?.error?.code)
+    );
+  }
+
+  return (await response.json()) as T;
+}
+
+// =====================================
+// HELPERS
+// =====================================
+
+function questionInCut(cut: Cut): string | null {
   for (const bubble of cut.bubbles) {
-    const match = bubble.text.match(/\{\{(q\d+)\}\}/);
+    const match = bubble.text.match(
+      /\{\{(q\d+)\}\}/
+    );
 
     if (match) {
       return match[1];
@@ -160,502 +238,690 @@ function getQuestionId(cut: Cut): string | null {
   return null;
 }
 
-function formatFraction(value: FractionValue): string {
-  const whole = value.whole ? `${value.whole} ` : "";
-
+function fractionText(
+  value: FractionValue
+): string {
   if (value.num === 0) {
     return String(value.whole);
   }
 
-  return `${whole}${value.num}/${value.den}`;
-}
-
-function answerFromValue(value: FractionValue): FractionAnswer {
-  return {
-    whole: value.whole ? String(value.whole) : "",
-    num: value.num ? String(value.num) : "",
-    den: value.num ? String(value.den) : "",
-  };
+  return (
+    `${value.whole ? `${value.whole} ` : ""}` +
+    `${value.num}/${value.den}`
+  );
 }
 
 // =====================================
-// API CONNECTION
+// FRACTION INPUT
 // =====================================
 
-async function apiRequest<T>(
-  path: string,
-  options: {
-    method?: "GET" | "POST";
-    token?: string;
-    body?: object;
-  } = {}
-): Promise<T> {
-  const headers: Record<string, string> = {};
-
-  if (options.token) {
-    headers.Authorization = `Bearer ${options.token}`;
-  }
-
-  if (options.body) {
-    headers["Content-Type"] = "application/json";
-  }
-
-  const response = await fetch(`/api/v1${path}`, {
-    method: options.method ?? "GET",
-    headers,
-    ...(options.body
-      ? { body: JSON.stringify(options.body) }
-      : {}),
-  });
-
-  const data: unknown = await response.json().catch(() => null);
-
-  if (!response.ok) {
-    const errorData = data as ApiError | null;
-
-    throw new Error(
-      errorData?.error?.message ??
-        `Backend request failed (HTTP ${response.status})`
+function FractionFields({
+  value,
+  onChange,
+  disabled,
+  integer,
+}: {
+  value: FractionInputValue;
+  onChange: (
+    field: keyof FractionInputValue,
+    value: string
+  ) => void;
+  disabled: boolean;
+  integer: boolean;
+}) {
+  function field(
+    name: keyof FractionInputValue,
+    label: string
+  ) {
+    return (
+      <input
+        aria-label={label}
+        inputMode="numeric"
+        value={value[name]}
+        disabled={disabled}
+        onChange={(event) =>
+          onChange(name, event.target.value)
+        }
+        className={inputClass}
+        placeholder="0"
+      />
     );
   }
 
-  return data as T;
-}
-
-// =====================================
-// FRACTION ANSWER INPUT
-// =====================================
-
-function FractionInput({
-  questionId,
-  answers,
-  setAnswers,
-  resolvedAnswer,
-  locked,
-}: {
-  questionId: string;
-  answers: Answers;
-  setAnswers: Dispatch<SetStateAction<Answers>>;
-  resolvedAnswer?: FractionValue | null;
-  locked: boolean;
-}) {
-  const answer = resolvedAnswer
-    ? answerFromValue(resolvedAnswer)
-    : answers[questionId] ?? emptyAnswer;
-
-  function updateAnswer(
-    field: keyof FractionAnswer,
-    value: string
-  ) {
-    if (locked) return;
-
-    if (!/^\d*$/.test(value)) return;
-
-    setAnswers((previous) => ({
-      ...previous,
-      [questionId]: {
-        ...(previous[questionId] ?? emptyAnswer),
-        [field]: value,
-      },
-    }));
-  }
-
-  const inputStyle =
-    "w-16 rounded-lg border-2 border-amber-400 " +
-    "bg-white p-2 text-center text-lg font-bold " +
-    "text-slate-900 outline-none focus:border-indigo-500 " +
-    "disabled:bg-slate-200";
-
   return (
-    <span className="mx-2 my-2 inline-flex items-center gap-3 rounded-xl bg-amber-100 p-3 align-middle">
-      <label className="flex flex-col items-center gap-2 text-xs text-slate-700">
+    <span className="mx-2 inline-flex items-center gap-2 rounded-xl bg-amber-100 p-2 align-middle text-slate-900">
+      <span className="flex flex-col items-center gap-1 text-xs">
         정수
-        <input
-          type="text"
-          inputMode="numeric"
-          aria-label={`${questionId} whole number`}
-          placeholder="0"
-          value={answer.whole}
-          disabled={locked}
-          onChange={(event) =>
-            updateAnswer("whole", event.target.value)
-          }
-          className={inputStyle}
-        />
-      </label>
-
-      <span className="flex flex-col items-center gap-2">
-        <input
-          type="text"
-          inputMode="numeric"
-          aria-label={`${questionId} numerator`}
-          placeholder="분자"
-          value={answer.num}
-          disabled={locked}
-          onChange={(event) =>
-            updateAnswer("num", event.target.value)
-          }
-          className={inputStyle}
-        />
-
-        <span className="h-0.5 w-full bg-slate-900" />
-
-        <input
-          type="text"
-          inputMode="numeric"
-          aria-label={`${questionId} denominator`}
-          placeholder="분모"
-          value={answer.den}
-          disabled={locked}
-          onChange={(event) =>
-            updateAnswer("den", event.target.value)
-          }
-          className={inputStyle}
-        />
+        {field("whole", "Whole number")}
       </span>
+
+      {!integer && (
+        <span className="flex flex-col items-center gap-1">
+          {field("num", "Numerator")}
+
+          <span className="h-0.5 w-full bg-slate-900" />
+
+          {field("den", "Denominator")}
+        </span>
+      )}
     </span>
   );
 }
 
 // =====================================
-// DIALOGUE RENDERER
+// COMIC RENDERER
 // =====================================
 
-function BubbleText({
-  text,
+function ComicPanel({
+  cut,
   answers,
-  setAnswers,
+  updateAnswer,
   resolved,
+  questions,
 }: {
-  text: string;
-  answers: Answers;
-  setAnswers: Dispatch<SetStateAction<Answers>>;
+  cut: Cut;
+  answers: Record<string, FractionInputValue>;
+  updateAnswer: (
+    id: string,
+    field: keyof FractionInputValue,
+    value: string
+  ) => void;
   resolved: Record<string, FractionValue | null>;
+  questions: Question[];
 }) {
-  const parts = text.split(/(\{\{q\d+\}\})/g);
+  const backgrounds: Record<string, string> = {
+    bg_dungeon_gate:
+      "linear-gradient(135deg,#172554,#334155)",
+
+    bg_dungeon_hall:
+      "linear-gradient(135deg,#1e293b,#312e81)",
+
+    bg_potion_room:
+      "linear-gradient(135deg,#312e81,#78350f)",
+  };
 
   return (
-    <>
-      {parts.map((part, index) => {
-        if (!/^\{\{q\d+\}\}$/.test(part)) {
-          return <span key={index}>{part}</span>;
-        }
+    <section
+      className="rounded-3xl border border-indigo-400/30 p-6 shadow-2xl"
+      style={{
+        background:
+          backgrounds[cut.background] ??
+          "#1e293b",
+      }}
+    >
+      {/* SCENE HEADER */}
 
-        const questionId = part.slice(2, -2);
+      <div className="mb-8 flex justify-between gap-2 text-sm text-amber-200">
+        <span>
+          {cut.background.replaceAll("_", " ")}
+        </span>
 
-        const locked = Object.prototype.hasOwnProperty.call(
-          resolved,
-          questionId
-        );
+        <span>{cut.id}</span>
+      </div>
 
-        return (
-          <FractionInput
-            key={index}
-            questionId={questionId}
-            answers={answers}
-            setAnswers={setAnswers}
-            resolvedAnswer={resolved[questionId]}
-            locked={locked}
-          />
-        );
-      })}
-    </>
-  );
-}
+      {/* CHARACTERS */}
 
-// =====================================
-// FRACTION DIAGRAM
-// =====================================
+      <div className="grid min-h-52 grid-cols-3 items-end gap-3">
+        {(
+          ["left", "center", "right"] as const
+        ).map((position) => {
+          const character = cut.characters.find(
+            (c) => c.position === position
+          );
 
-function FractionDiagram({ diagram }: { diagram: Diagram }) {
-  const den = diagram.den ?? 0;
-  const shaded = diagram.shaded ?? 0;
+          return (
+            <div
+              key={position}
+              className="text-center"
+            >
+              {character && (
+                <div className="rounded-2xl bg-white/10 p-4">
+                  <div className="text-6xl">
+                    {character.id === "hero"
+                      ? "🧙"
+                      : "🔥"}
+                  </div>
 
-  if (!Number.isInteger(den) || den < 1 || den > 24) {
-    return null;
-  }
+                  <p className="mt-2 font-bold text-amber-200">
+                    {names[character.id] ??
+                      character.id}
+                  </p>
 
-  return (
-    <div className="rounded-xl bg-white/90 p-4 text-slate-900">
-      {diagram.label && (
-        <p className="mb-2 text-sm font-semibold">
-          {diagram.label}
-        </p>
-      )}
+                  <p className="text-xs text-slate-300">
+                    {character.expression}
+                  </p>
+                </div>
+              )}
+            </div>
+          );
+        })}
+      </div>
 
-      <div className="flex overflow-hidden rounded border border-slate-500">
-        {Array.from({ length: den }, (_, index) => (
+      {/* DIALOGUES */}
+
+      <div className="mt-7 space-y-3">
+        {cut.bubbles.map((bubble, i) => (
           <div
-            key={index}
+            key={i}
             className={
-              "h-9 min-w-0 flex-1 border-r border-slate-400 last:border-r-0 " +
-              (index < shaded ? "bg-amber-400" : "bg-white")
+              bubble.speaker === "narrator"
+                ? "rounded-xl bg-black/50 p-4 text-center"
+                : "rounded-xl bg-white p-4 text-slate-900"
             }
-          />
+          >
+            {bubble.speaker !== "narrator" && (
+              <p className="mb-2 font-bold text-indigo-600">
+                {names[bubble.speaker] ??
+                  bubble.speaker}
+              </p>
+            )}
+
+            <p className="text-lg leading-relaxed">
+              {bubble.text
+                .split(/(\{\{q\d+\}\})/g)
+                .map((part, index) => {
+                  const match = part.match(
+                    /^\{\{(q\d+)\}\}$/
+                  );
+
+                  if (!match) {
+                    return (
+                      <span key={index}>
+                        {part}
+                      </span>
+                    );
+                  }
+
+                  const id = match[1];
+
+                  const locked =
+                    Object.prototype.hasOwnProperty.call(
+                      resolved,
+                      id
+                    );
+
+                  const saved = resolved[id];
+
+                  const value = saved
+                    ? {
+                        whole: saved.whole
+                          ? String(saved.whole)
+                          : "",
+                        num: saved.num
+                          ? String(saved.num)
+                          : "",
+                        den: saved.num
+                          ? String(saved.den)
+                          : "",
+                      }
+                    : answers[id] ?? emptyAnswer;
+
+                  return (
+                    <FractionFields
+                      key={index}
+                      value={value}
+                      disabled={locked}
+                      integer={
+                        questions.find(
+                          (q) => q.id === id
+                        )?.input_type ===
+                        "integer"
+                      }
+                      onChange={(field, v) =>
+                        updateAnswer(
+                          id,
+                          field,
+                          v
+                        )
+                      }
+                    />
+                  );
+                })}
+            </p>
+          </div>
         ))}
       </div>
-    </div>
+
+      {/* FRACTION DIAGRAMS */}
+
+      {!!cut.diagrams?.length && (
+        <div className="mt-5 space-y-3">
+          {cut.diagrams.map(
+            (diagram, i) => {
+              const den = diagram.den ?? 0;
+
+              if (den < 1 || den > 24) {
+                return null;
+              }
+
+              return (
+                <div
+                  key={i}
+                  className="rounded-xl bg-white p-3 text-slate-900"
+                >
+                  {diagram.label && (
+                    <p className="mb-2 text-sm">
+                      {diagram.label}
+                    </p>
+                  )}
+
+                  <div className="flex overflow-hidden rounded border border-slate-400">
+                    {Array.from(
+                      { length: den },
+                      (_, j) => (
+                        <span
+                          key={j}
+                          className={
+                            "h-8 flex-1 border-r border-slate-400 last:border-0 " +
+                            (j <
+                            (diagram.shaded ?? 0)
+                              ? "bg-amber-400"
+                              : "bg-white")
+                          }
+                        />
+                      )
+                    )}
+                  </div>
+                </div>
+              );
+            }
+          )}
+        </div>
+      )}
+    </section>
   );
 }
 
 // =====================================
-// MAIN APPLICATION
+// MAIN APP
 // =====================================
 
 export default function Home() {
-  const [episode, setEpisode] = useState<Episode | null>(
-    null
-  );
+  const [screen, setScreen] =
+    useState<Screen>("login");
 
-  const [currentCut, setCurrentCut] = useState(0);
+  const [username, setUsername] =
+    useState("demo_student");
 
-  const [answers, setAnswers] = useState<Answers>({});
+  const [password, setPassword] =
+    useState("");
 
-  const [resolved, setResolved] = useState<
-    Record<string, FractionValue | null>
-  >({});
+  const [token, setToken] =
+    useState("");
 
-  const [branch, setBranch] = useState<Branch | null>(null);
+  const [catalog, setCatalog] =
+    useState<Catalog>({
+      units: [],
+      genres: [],
+    });
 
-  const [mode, setMode] = useState<"preview" | "live">(
-    "preview"
-  );
+  const [unit, setUnit] =
+    useState("");
 
-  const [username, setUsername] = useState("demo_student");
-  const [password, setPassword] = useState("");
+  const [genre, setGenre] =
+    useState("");
 
-  const [token, setToken] = useState("");
-  const [playId, setPlayId] = useState("");
+  const [episodes, setEpisodes] =
+    useState<EpisodeListItem[]>([]);
 
-  const [busy, setBusy] = useState(false);
-  const [completed, setCompleted] = useState(false);
-  const [notice, setNotice] = useState("");
-  const [error, setError] = useState("");
+  const [progress, setProgress] =
+    useState<Progress>({
+      completed_episodes: [],
+    });
 
-  // LOAD LOCAL EPISODE
+  const [episode, setEpisode] =
+    useState<Episode | null>(null);
 
-  useEffect(() => {
-    fetch("/data/episode.json")
-      .then((response) => {
-        if (!response.ok) {
-          throw new Error("Episode JSON not found");
-        }
+  const [playId, setPlayId] =
+    useState("");
 
-        return response.json();
-      })
-      .then((data: Episode) => {
-        setEpisode(data);
-      })
-      .catch(() => {
-        setError("에피소드를 불러올 수 없습니다.");
-      });
-  }, []);
+  const [currentCut, setCurrentCut] =
+    useState(0);
 
-  function resetProgress() {
-    setCurrentCut(0);
-    setAnswers({});
-    setResolved({});
-    setBranch(null);
-    setCompleted(false);
-    setNotice("");
+  const [answers, setAnswers] =
+    useState<
+      Record<string, FractionInputValue>
+    >({});
+
+  const [resolved, setResolved] =
+    useState<
+      Record<string, FractionValue | null>
+    >({});
+
+  const [branch, setBranch] =
+    useState<Branch | null>(null);
+
+  const [busy, setBusy] =
+    useState(false);
+
+  const [notice, setNotice] =
+    useState("");
+
+  function report(error: unknown) {
+    setNotice(
+      error instanceof Error
+        ? error.message
+        : "오류가 발생했습니다."
+    );
   }
 
   // =====================================
-  // LOGIN AND START REAL PLAY
+  // LOGIN
   // =====================================
 
-  async function connectBackend() {
-    if (!episode || busy) return;
+  async function login() {
+    if (busy || !username || !password) {
+      return;
+    }
 
     setBusy(true);
     setNotice("");
 
     try {
-      const login = await apiRequest<LoginResponse>(
-        "/auth/login",
-        {
-          method: "POST",
-          body: {
-            username,
-            password,
-          },
-        }
-      );
-
-      const episodeResponse = await apiRequest<{
-        version: number;
-        episode: Episode;
+      const auth = await api<{
+        access_token: string;
+        role: "student" | "admin";
       }>(
-        `/episodes/${encodeURIComponent(episode.id)}`,
-        { token: login.access_token }
+        "/auth/login",
+        "",
+        "POST",
+        { username, password }
       );
 
-      const play = await apiRequest<PlayResponse>(
-        `/episodes/${encodeURIComponent(episode.id)}/plays`,
-        {
-          method: "POST",
-          token: login.access_token,
-        }
-      );
+      // Admin is routed separately
+      if (auth.role === "admin") {
+        setToken(auth.access_token);
+        setScreen("admin");
+        return;
+      }
 
-      setToken(login.access_token);
-      setPlayId(play.play_id);
-      setEpisode(episodeResponse.episode);
-      resetProgress();
-      setMode("live");
-      setNotice("백엔드 연결 성공! 게임을 시작합니다.");
-    } catch (err) {
-      setNotice(
-        err instanceof Error
-          ? `백엔드 연결 실패: ${err.message}`
-          : "백엔드 연결에 실패했습니다."
-      );
+      const [
+        nextCatalog,
+        nextProgress,
+      ] = await Promise.all([
+        api<Catalog>(
+          "/catalog",
+          auth.access_token
+        ),
+        api<Progress>(
+          "/me/progress",
+          auth.access_token
+        ),
+      ]);
+
+      setToken(auth.access_token);
+      setCatalog(nextCatalog);
+      setProgress(nextProgress);
+
+      setScreen("unit");
+      setPassword("");
+    } catch (error) {
+      report(error);
     } finally {
       setBusy(false);
     }
   }
 
   // =====================================
-  // SUBMIT ANSWER TO BACKEND
+  // GENRE AND EPISODE LIST
   // =====================================
 
-  async function submitAnswer(questionId: string) {
-    if (!episode || !token || !playId || busy || branch) {
-      return;
-    }
-
-    const question = episode.questions.find(
-      (item) => item.id === questionId
-    );
-
-    if (!question) {
-      setNotice("문제를 찾을 수 없습니다.");
-      return;
-    }
-
-    const input = answers[questionId] ?? emptyAnswer;
+  async function chooseGenre(
+    selectedGenre: string
+  ) {
+    if (busy) return;
 
     setBusy(true);
     setNotice("");
 
     try {
-      const response = await apiRequest<AttemptResponse>(
-        `/plays/${encodeURIComponent(playId)}/questions/${encodeURIComponent(questionId)}/attempts`,
+      const query = new URLSearchParams({
+        unit,
+        genre: selectedGenre,
+      });
+
+      const [
+        items,
+        latestProgress,
+      ] = await Promise.all([
+        api<EpisodeListItem[]>(
+          `/episodes?${query.toString()}`,
+          token
+        ),
+
+        api<Progress>(
+          "/me/progress",
+          token
+        ),
+      ]);
+
+      setGenre(selectedGenre);
+      setEpisodes(items);
+      setProgress(latestProgress);
+      setScreen("episodes");
+    } catch (error) {
+      report(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // =====================================
+  // START EPISODE
+  // =====================================
+
+  async function startEpisode(id: string) {
+    if (busy) return;
+
+    setBusy(true);
+    setNotice("");
+
+    try {
+      const path =
+        `/episodes/${encodeURIComponent(id)}`;
+
+      const detail = await api<{
+        version: number;
+        episode: Episode;
+      }>(path, token);
+
+      const play = await api<{
+        play_id: string;
+      }>(
+        `${path}/plays`,
+        token,
+        "POST"
+      );
+
+      setEpisode(detail.episode);
+      setPlayId(play.play_id);
+
+      setAnswers({});
+      setResolved({});
+      setCurrentCut(0);
+      setBranch(null);
+
+      setScreen("viewer");
+    } catch (error) {
+      report(error);
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  // =====================================
+  // UPDATE ANSWER
+  // =====================================
+
+  function updateAnswer(
+    id: string,
+    field: keyof FractionInputValue,
+    value: string
+  ) {
+    if (!/^\d*$/.test(value)) {
+      return;
+    }
+
+    setAnswers((old) => ({
+      ...old,
+      [id]: {
+        ...(old[id] ?? emptyAnswer),
+        [field]: value,
+      },
+    }));
+  }
+
+  // =====================================
+  // SUBMIT ANSWER
+  // =====================================
+
+  async function checkAnswer(
+    question: Question
+  ) {
+    if (
+      busy ||
+      !episode ||
+      !playId
+    ) {
+      return;
+    }
+
+    setBusy(true);
+    setNotice("");
+
+    try {
+      const result = await api<Attempt>(
+        `/plays/${encodeURIComponent(playId)}` +
+          `/questions/${encodeURIComponent(question.id)}` +
+          `/attempts`,
+        token,
+        "POST",
         {
-          method: "POST",
-          token,
-          body: { input },
+          input:
+            answers[question.id] ??
+            emptyAnswer,
         }
       );
 
-      // INVALID INPUT
-
-      if (response.result === "invalid") {
-        const reasons: Record<string, string> = {
-          empty: "답을 입력해 주세요.",
-          incomplete: "분자와 분모를 모두 입력해 주세요.",
-          not_a_number: "숫자만 입력해 주세요.",
-          zero_denominator: "분모는 0이 될 수 없습니다.",
+      // Invalid input
+      if (result.result === "invalid") {
+        const reasons: Record<
+          string,
+          string
+        > = {
+          empty:
+            "답을 입력해 주세요.",
+          incomplete:
+            "분자와 분모를 모두 입력해 주세요.",
+          not_a_number:
+            "숫자만 입력해 주세요.",
+          zero_denominator:
+            "분모는 0이 될 수 없습니다.",
         };
 
         setNotice(
-          reasons[response.invalid_reason ?? ""] ??
-            "답을 다시 확인해 주세요."
+          reasons[
+            result.invalid_reason ?? ""
+          ] ??
+            "답을 확인해 주세요."
         );
 
         return;
       }
 
-      if (!response.next) {
-        setNotice("답변 결과를 처리할 수 없습니다.");
+      if (!result.next) {
+        setNotice(
+          "채점 결과를 확인할 수 없습니다."
+        );
+
         return;
       }
 
-      // RESOLVE QUESTION ONLY WHEN BACKEND SAYS SO
-
+      // Answer resolved by backend
       if (
-        response.next === "continue" ||
-        response.next === "explanation"
+        result.next === "continue" ||
+        result.next === "explanation"
       ) {
-        setResolved((previous) => ({
-          ...previous,
-          [questionId]: response.answer,
+        setResolved((old) => ({
+          ...old,
+          [question.id]: result.answer,
         }));
       }
 
-      let scenes: Cut[] = [];
+      // Choose branch scenes
+      const scenes =
+        result.next === "continue"
+          ? question.correct.cuts
+          : result.next ===
+              "explanation"
+            ? question.explanation.cuts
+            : question.misconceptions.find(
+                  (m) =>
+                    m.rule === result.rule
+                )?.cuts ??
+              question.generic.cuts;
 
-      // CORRECT ANSWER
-
-      if (response.next === "continue") {
-        scenes = question.correct.cuts;
-        setNotice("정답입니다! 잘했어요!");
-      }
-
-      // FIRST WRONG ANSWER
-
-      if (response.next === "retry") {
-        const matchingMisconception =
-          response.result === "misconception"
-            ? question.misconceptions.find(
-                (item) => item.rule === response.rule
-              )
-            : undefined;
-
-        scenes =
-          matchingMisconception?.cuts ??
-          question.generic.cuts;
-
-        setNotice("다시 한번 생각해 볼까요?");
-      }
-
-      // SECOND WRONG ANSWER
-
-      if (response.next === "explanation") {
-        scenes = question.explanation.cuts;
-        setNotice("루트의 풀이를 확인해 보세요.");
-      }
+      setNotice(
+        result.next === "continue"
+          ? "정답입니다!"
+          : result.next === "retry"
+            ? "다시 한번 도전해 보세요!"
+            : "해설을 확인해 보세요."
+      );
 
       if (scenes.length > 0) {
         setBranch({
           cuts: scenes,
           index: 0,
-          next: response.next,
-          result: response.result,
-          questionId,
+          questionId: question.id,
+          next: result.next,
         });
+      } else if (
+        result.next === "retry"
+      ) {
+        setAnswers((old) => ({
+          ...old,
+          [question.id]: {
+            ...emptyAnswer,
+          },
+        }));
       } else {
-        // No branch scenes: finish the transition directly.
-        if (response.next === "retry") {
-          setAnswers((previous) => ({
-            ...previous,
-            [questionId]: { ...emptyAnswer },
-          }));
-        } else {
-          setCurrentCut((index) =>
-            Math.min(index + 1, episode.cuts.length - 1)
-          );
-        }
+        setCurrentCut((old) =>
+          Math.min(
+            old + 1,
+            episode.cuts.length - 1
+          )
+        );
       }
-    } catch (err) {
-      setNotice(
-        err instanceof Error
-          ? `답안 제출 실패: ${err.message}`
-          : "답안을 제출할 수 없습니다."
-      );
+    } catch (error) {
+      report(error);
     } finally {
       setBusy(false);
     }
   }
 
   // =====================================
-  // BRANCH SCENE NAVIGATION
+  // NEXT SCENE
   // =====================================
 
-  function advanceBranch() {
-    if (!branch || !episode) return;
+  function nextScene() {
+    if (!episode) return;
 
-    if (branch.index < branch.cuts.length - 1) {
+    if (!branch) {
+      setCurrentCut((old) =>
+        Math.min(
+          old + 1,
+          episode.cuts.length - 1
+        )
+      );
+
+      return;
+    }
+
+    if (
+      branch.index <
+      branch.cuts.length - 1
+    ) {
       setBranch({
         ...branch,
         index: branch.index + 1,
@@ -664,61 +930,24 @@ export default function Home() {
       return;
     }
 
-    const finishedBranch = branch;
+    const finished = branch;
+
     setBranch(null);
 
-    if (finishedBranch.next === "retry") {
-      setAnswers((previous) => ({
-        ...previous,
-        [finishedBranch.questionId]: {
+    if (finished.next === "retry") {
+      setAnswers((old) => ({
+        ...old,
+        [finished.questionId]: {
           ...emptyAnswer,
         },
       }));
-
-      setNotice("다시 답을 입력해 보세요.");
     } else {
-      setCurrentCut((index) =>
-        Math.min(index + 1, episode.cuts.length - 1)
+      setCurrentCut((old) =>
+        Math.min(
+          old + 1,
+          episode.cuts.length - 1
+        )
       );
-    }
-  }
-
-  // =====================================
-  // RESTART EPISODE
-  // =====================================
-
-  async function restartEpisode() {
-    if (!episode || busy) return;
-
-    if (mode === "preview") {
-      resetProgress();
-      return;
-    }
-
-    if (!token) return;
-
-    setBusy(true);
-
-    try {
-      const play = await apiRequest<PlayResponse>(
-        `/episodes/${encodeURIComponent(episode.id)}/plays`,
-        {
-          method: "POST",
-          token,
-        }
-      );
-
-      setPlayId(play.play_id);
-      resetProgress();
-      setNotice("새로운 게임을 시작했습니다.");
-    } catch (err) {
-      setNotice(
-        err instanceof Error
-          ? err.message
-          : "게임을 다시 시작할 수 없습니다."
-      );
-    } finally {
-      setBusy(false);
     }
   }
 
@@ -726,447 +955,609 @@ export default function Home() {
   // COMPLETE EPISODE
   // =====================================
 
-  async function completeEpisode() {
-    if (!playId || !token || busy) return;
+  async function finishEpisode() {
+    if (
+      busy ||
+      !episode ||
+      !playId
+    ) {
+      return;
+    }
 
     setBusy(true);
+    setNotice("");
 
     try {
-      await apiRequest(
+      await api(
         `/plays/${encodeURIComponent(playId)}/complete`,
-        {
-          method: "POST",
-          token,
-        }
+        token,
+        "POST"
       );
 
-      setCompleted(true);
-      setNotice("축하합니다! 에피소드를 완료했습니다!");
-    } catch (err) {
-      setNotice(
-        err instanceof Error
-          ? err.message
-          : "에피소드를 완료할 수 없습니다."
-      );
+      const latestProgress =
+        await api<Progress>(
+          "/me/progress",
+          token
+        );
+
+      setProgress(latestProgress);
+      setScreen("finished");
+    } catch (error) {
+      report(error);
     } finally {
       setBusy(false);
     }
   }
 
   // =====================================
-  // LOADING AND ERROR
+  // LOGOUT
   // =====================================
 
-  if (error) {
-    return (
-      <main className="min-h-screen bg-slate-950 p-10 text-red-400">
-        {error}
-      </main>
-    );
-  }
-
-  if (!episode) {
-    return (
-      <main className="flex min-h-screen items-center justify-center bg-slate-950 text-xl text-white">
-        Loading MathToon...
-      </main>
-    );
+  function logout() {
+    setToken("");
+    setPassword("");
+    setEpisode(null);
+    setPlayId("");
+    setNotice("");
+    setScreen("login");
   }
 
   // =====================================
   // CURRENT SCENE
   // =====================================
 
-  const mainCut = episode.cuts[currentCut];
+  const cut = episode
+    ? branch?.cuts[branch.index] ??
+      episode.cuts[currentCut]
+    : null;
 
-  const cut = branch
-    ? branch.cuts[branch.index]
-    : mainCut;
-
-  const questionId = branch
-    ? null
-    : getQuestionId(mainCut);
+  const questionId =
+    cut && !branch
+      ? questionInCut(cut)
+      : null;
 
   const question = questionId
-    ? episode.questions.find(
-        (item) => item.id === questionId
+    ? episode?.questions.find(
+        (q) => q.id === questionId
       )
     : undefined;
 
-  const questionResolved = questionId
+  const isResolved = questionId
     ? Object.prototype.hasOwnProperty.call(
         resolved,
         questionId
       )
+    : true;
+
+  const lastCut = episode
+    ? currentCut ===
+      episode.cuts.length - 1
     : false;
 
-  const blocked =
-    mode === "live" &&
-    questionId !== null &&
-    !questionResolved;
-
-  const isLastCut = currentCut === episode.cuts.length - 1;
-
-  const background = getBackground(cut.background);
+  const allResolved = episode
+    ? episode.questions.every(
+        (q) =>
+          Object.prototype.hasOwnProperty.call(
+            resolved,
+            q.id
+          )
+      )
+    : false;
 
   // =====================================
-  // RENDER
+  // PAGE
   // =====================================
 
   return (
-    <main className="min-h-screen bg-slate-950 px-5 py-10 text-white">
+    <main className="min-h-screen bg-slate-950 px-4 py-9 text-white">
       <div className="mx-auto max-w-4xl">
 
         {/* HEADER */}
 
-        <header className="mb-8 text-center">
-          <h1 className="text-5xl font-black text-amber-300">
-            MathToon
-          </h1>
+        <header className="mb-8 flex items-center justify-between gap-3">
+          <div>
+            <h1 className="text-4xl font-black text-amber-300">
+              MathToon
+            </h1>
 
-          <p className="mt-3 text-lg font-semibold">
-            {episode.title}
-          </p>
-
-          <p className="mt-2 text-sm text-slate-400">
-            수학으로 모험을 떠나자!
-          </p>
-
-          <div className="mt-4">
-            <span className="rounded-full border border-amber-400/30 bg-amber-400/10 px-4 py-2 text-xs text-amber-200">
-              {mode === "preview"
-                ? "미리보기 모드"
-                : "실제 플레이 모드"}
-            </span>
-          </div>
-        </header>
-
-        {/* BACKEND LOGIN */}
-
-        {mode === "preview" && (
-          <section className="mb-7 rounded-2xl border border-slate-700 bg-slate-900 p-5">
-            <h2 className="text-lg font-bold text-amber-300">
-              백엔드 연결
-            </h2>
-
-            <p className="mt-2 text-sm text-slate-400">
-              백엔드가 준비되면 로그인하여 정답 확인과
-              학습 기록 기능을 사용할 수 있습니다.
-              지금은 미리보기로 화면을 확인할 수 있습니다.
+            <p className="mt-1 text-sm text-slate-400">
+              수학으로 모험을 떠나자!
             </p>
+          </div>
 
-            <form
-              onSubmit={(event) => {
-                event.preventDefault();
-                void connectBackend();
-              }}
-              className="mt-4 flex flex-wrap gap-3"
+          {screen !== "login" && (
+            <button
+              onClick={logout}
+              className="rounded-lg border border-slate-600 px-3 py-2 text-sm"
             >
-              <input
-                type="text"
-                aria-label="Username"
-                placeholder="Username"
-                autoComplete="username"
-                value={username}
-                onChange={(event) =>
-                  setUsername(event.target.value)
-                }
-                className="min-w-0 flex-1 rounded-xl border border-slate-600 bg-slate-800 p-3 text-white"
-              />
-
-              <input
-                type="password"
-                aria-label="Password"
-                placeholder="Password"
-                autoComplete="current-password"
-                value={password}
-                onChange={(event) =>
-                  setPassword(event.target.value)
-                }
-                className="min-w-0 flex-1 rounded-xl border border-slate-600 bg-slate-800 p-3 text-white"
-              />
-
-              <button
-                type="submit"
-                disabled={busy || !username || !password}
-                className="rounded-xl bg-indigo-500 px-5 py-3 font-bold text-white disabled:opacity-40"
-              >
-                {busy ? "연결 중..." : "로그인"}
-              </button>
-            </form>
-          </section>
-        )}
+              로그아웃
+            </button>
+          )}
+        </header>
 
         {/* NOTICE */}
 
         {notice && (
           <div
-            role="status"
-            className="mb-5 rounded-xl border border-amber-400/30 bg-amber-400/10 p-4 text-sm text-amber-100"
+            role="alert"
+            className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-100"
           >
             {notice}
           </div>
         )}
 
-        {/* PROGRESS */}
+        {/* LOGIN */}
 
-        <div className="mb-5">
-          <div className="mb-2 flex justify-between text-sm text-slate-400">
-            <span>에피소드 진행도</span>
-
-            <span>
-              {currentCut + 1} / {episode.cuts.length}
-            </span>
-          </div>
-
-          <div className="h-3 overflow-hidden rounded-full bg-slate-700">
-            <div
-              className="h-full rounded-full bg-amber-400 transition-all duration-300"
-              style={{
-                width: `${
-                  ((currentCut + 1) /
-                    episode.cuts.length) *
-                  100
-                }%`,
-              }}
-            />
-          </div>
-        </div>
-
-        {/* GAME PANEL */}
-
-        <section
-          className="overflow-hidden rounded-3xl border border-indigo-400/30 p-6 shadow-2xl"
-          style={{ background }}
-        >
-          {/* SCENE INFO */}
-
-          <div className="mb-8 flex items-center justify-between gap-3">
-            <span className="rounded-full bg-black/40 px-4 py-2 text-xs">
-              {cut.background.replaceAll("_", " ")}
-            </span>
-
-            <span className="text-sm font-bold text-amber-200">
-              {branch
-                ? `BONUS SCENE ${branch.index + 1}/${branch.cuts.length}`
-                : `SCENE ${currentCut + 1}`}
-            </span>
-          </div>
-
-          {/* CHARACTERS */}
-
-          <div className="grid min-h-52 grid-cols-3 items-end gap-3">
-            {(["left", "center", "right"] as const).map(
-              (position) => {
-                const character = cut.characters.find(
-                  (item) => item.position === position
-                );
-
-                return (
-                  <div key={position} className="text-center">
-                    {character && (
-                      <div className="rounded-2xl border border-white/10 bg-white/10 p-4 backdrop-blur-sm">
-                        <div className="text-6xl">
-                          {character.id === "hero"
-                            ? "🧙"
-                            : "🔥"}
-                        </div>
-
-                        <p className="mt-3 font-bold text-amber-200">
-                          {characterNames[character.id] ??
-                            character.id}
-                        </p>
-
-                        <p className="mt-1 text-xs text-slate-300">
-                          {character.expression}
-                        </p>
-                      </div>
-                    )}
-                  </div>
-                );
-              }
-            )}
-          </div>
-
-          {/* DIALOGUES */}
-
-          <div className="mt-8 space-y-4">
-            {cut.bubbles.map((bubble, index) => {
-              const isNarrator =
-                bubble.speaker === "narrator";
-
-              return (
-                <div
-                  key={index}
-                  className={
-                    isNarrator
-                      ? "rounded-2xl border border-white/10 bg-black/50 p-5 text-center text-slate-100"
-                      : "rounded-2xl bg-white p-5 text-slate-900 shadow-lg"
-                  }
-                >
-                  {!isNarrator && (
-                    <p className="mb-2 font-bold text-indigo-600">
-                      {characterNames[bubble.speaker] ??
-                        bubble.speaker}
-                    </p>
-                  )}
-
-                  <p className="text-lg leading-relaxed">
-                    <BubbleText
-                      text={bubble.text}
-                      answers={answers}
-                      setAnswers={setAnswers}
-                      resolved={resolved}
-                    />
-                  </p>
-                </div>
-              );
-            })}
-          </div>
-
-          {/* FRACTION DIAGRAMS */}
-
-          {cut.diagrams && cut.diagrams.length > 0 && (
-            <div className="mt-5 space-y-3">
-              {cut.diagrams.map((diagram, index) => (
-                <FractionDiagram
-                  key={index}
-                  diagram={diagram}
-                />
-              ))}
-            </div>
-          )}
-        </section>
-
-        {/* QUESTION CONTROLS */}
-
-        {!branch && question && (
-          <section className="mt-6 rounded-2xl border border-amber-400/30 bg-slate-900 p-5">
-            <h2 className="text-xl font-bold text-amber-300">
-              수학 문제 {question.id.toUpperCase()}
+        {screen === "login" && (
+          <section className={cardClass}>
+            <h2 className="mb-2 text-2xl font-bold">
+              로그인
             </h2>
 
-            <p className="mt-3 text-2xl font-bold">
-              {question.operands
-                .map(formatFraction)
-                .join(
-                  question.operation === "add"
-                    ? " + "
-                    : " − "
-                )}
-              {" = ?"}
+            <p className="mb-5 text-sm text-slate-400">
+              학생 또는 관리자 계정으로 로그인하세요.
             </p>
 
-            {mode === "live" && !questionResolved && (
-              <button
-                onClick={() =>
-                  void submitAnswer(question.id)
-                }
-                disabled={busy}
-                className="mt-5 rounded-xl bg-amber-400 px-7 py-3 font-bold text-slate-950 hover:bg-amber-300 disabled:opacity-50"
-              >
-                {busy ? "확인 중..." : "정답 확인"}
-              </button>
-            )}
+            <form
+              onSubmit={(event) => {
+                event.preventDefault();
+                void login();
+              }}
+              className="grid gap-3"
+            >
+              <label className="text-sm">
+                아이디
 
-            {mode === "live" && questionResolved && (
-              <p className="mt-4 font-bold text-green-400">
-                문제 해결 완료!
+                <input
+                  className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3"
+                  value={username}
+                  onChange={(e) =>
+                    setUsername(
+                      e.target.value
+                    )
+                  }
+                  autoComplete="username"
+                />
+              </label>
+
+              <label className="text-sm">
+                비밀번호
+
+                <input
+                  className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3"
+                  type="password"
+                  value={password}
+                  onChange={(e) =>
+                    setPassword(
+                      e.target.value
+                    )
+                  }
+                  autoComplete="current-password"
+                />
+              </label>
+
+              <div className="flex flex-wrap gap-3">
+                <button
+                  type="submit"
+                  disabled={
+                    busy ||
+                    !username ||
+                    !password
+                  }
+                  className={buttonClass}
+                >
+                  {busy
+                    ? "로그인 중..."
+                    : "로그인"}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={() =>
+                    setUsername(
+                      "demo_student"
+                    )
+                  }
+                  className="rounded-xl border border-slate-600 px-5 py-3"
+                >
+                  데모 학생 계정
+                </button>
+              </div>
+
+              <p className="text-xs text-slate-400">
+                데모 계정의 비밀번호는 팀에서 설정한 값을 입력하세요.
               </p>
-            )}
+            </form>
+          </section>
+        )}
 
-            {mode === "preview" && (
-              <p className="mt-4 text-sm text-slate-400">
-                미리보기에서는 답을 채점하지 않습니다.
-                정답 확인은 백엔드 연결 후 가능합니다.
+        {/* UNIT SELECTION */}
+
+        {screen === "unit" && (
+          <section className={cardClass}>
+            <h2 className="mb-5 text-2xl font-bold">
+              학습 단원 선택
+            </h2>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {catalog.units.map(
+                (item) => (
+                  <button
+                    key={item.id}
+                    className="rounded-xl border border-slate-600 p-5 text-left hover:border-amber-400"
+                    onClick={() => {
+                      setUnit(item.id);
+                      setScreen(
+                        "genre"
+                      );
+                    }}
+                  >
+                    📚 {item.label}
+                  </button>
+                )
+              )}
+            </div>
+
+            {catalog.units.length ===
+              0 && (
+              <p>
+                등록된 단원이 없습니다.
               </p>
             )}
           </section>
         )}
 
-        {/* BRANCH INFO */}
+        {/* GENRE SELECTION */}
 
-        {branch && (
-          <div className="mt-5 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-4 text-center text-indigo-200">
-            {branch.next === "retry"
-              ? "오답 장면 — 다시 도전해 보세요!"
-              : branch.next === "explanation"
-                ? "풀이 장면"
-                : "정답 장면"}
-          </div>
+        {screen === "genre" && (
+          <section className={cardClass}>
+            <button
+              onClick={() =>
+                setScreen("unit")
+              }
+              className="mb-5 text-slate-300"
+            >
+              ← 단원 선택
+            </button>
+
+            <h2 className="mb-5 text-2xl font-bold">
+              이야기 장르 선택
+            </h2>
+
+            <div className="grid gap-3 sm:grid-cols-2">
+              {catalog.genres.map(
+                (item) => (
+                  <button
+                    key={item.id}
+                    disabled={busy}
+                    className="rounded-xl border border-slate-600 p-5 text-left hover:border-amber-400 disabled:opacity-50"
+                    onClick={() =>
+                      void chooseGenre(
+                        item.id
+                      )
+                    }
+                  >
+                    🏰 {item.label}
+                  </button>
+                )
+              )}
+            </div>
+          </section>
         )}
 
-        {/* NAVIGATION */}
+        {/* EPISODE LIST */}
 
-        <div className="mt-7 flex items-center justify-between gap-4">
-          <button
-            onClick={() =>
-              setCurrentCut((value) => Math.max(value - 1, 0))
-            }
-            disabled={busy || !!branch || currentCut === 0}
-            className="rounded-xl bg-slate-700 px-6 py-4 font-semibold hover:bg-slate-600 disabled:cursor-not-allowed disabled:opacity-30"
-          >
-            ← 이전
-          </button>
-
-          <span className="text-sm text-slate-400">
-            {cut.id}
-          </span>
-
-          {branch ? (
-            <button
-              onClick={advanceBranch}
-              disabled={busy}
-              className="rounded-xl bg-amber-400 px-6 py-4 font-bold text-slate-950 disabled:opacity-40"
-            >
-              다음 →
-            </button>
-          ) : !isLastCut ? (
+        {screen === "episodes" && (
+          <section className={cardClass}>
             <button
               onClick={() =>
-                setCurrentCut((value) => value + 1)
+                setScreen("genre")
               }
-              disabled={busy || blocked}
-              className="rounded-xl bg-amber-400 px-6 py-4 font-bold text-slate-950 hover:bg-amber-300 disabled:cursor-not-allowed disabled:opacity-30"
+              className="mb-5 text-slate-300"
             >
-              다음 →
+              ← 장르 선택
             </button>
-          ) : mode === "live" ? (
-            <button
-              onClick={() =>
-                void completeEpisode()
-              }
-              disabled={busy || completed}
-              className="rounded-xl bg-green-500 px-6 py-4 font-bold text-white disabled:opacity-40"
-            >
-              {completed ? "완료!" : "에피소드 완료"}
-            </button>
-          ) : (
-            <span className="text-sm text-amber-300">
-              미리보기 끝!
-            </span>
+
+            <h2 className="mb-5 text-2xl font-bold">
+              에피소드 선택
+            </h2>
+
+            <div className="space-y-3">
+              {episodes.map(
+                (item) => {
+                  const done =
+                    item.completed ||
+                    progress.completed_episodes.some(
+                      (p) =>
+                        p.episode_id ===
+                        item.id
+                    );
+
+                  return (
+                    <button
+                      key={item.id}
+                      disabled={busy}
+                      onClick={() =>
+                        void startEpisode(
+                          item.id
+                        )
+                      }
+                      className="block w-full rounded-xl border border-slate-600 p-5 text-left hover:border-amber-400 disabled:opacity-50"
+                    >
+                      <div className="flex justify-between gap-2">
+                        <strong>
+                          {item.title}
+                        </strong>
+
+                        <span className="text-sm text-amber-300">
+                          {done
+                            ? "완료 ✓"
+                            : "시작 →"}
+                        </span>
+                      </div>
+
+                      <p className="mt-2 text-sm text-slate-400">
+                        {item.summary}
+                      </p>
+
+                      <p className="mt-2 text-xs text-slate-500">
+                        Version{" "}
+                        {item.version}
+                      </p>
+                    </button>
+                  );
+                }
+              )}
+
+              {episodes.length ===
+                0 && (
+                <p className="text-slate-300">
+                  아직 공개된 에피소드가 없습니다.
+                  관리자의 승인을 기다려 주세요.
+                </p>
+              )}
+            </div>
+          </section>
+        )}
+
+        {/* GAME VIEWER */}
+
+        {screen === "viewer" &&
+          episode &&
+          cut && (
+            <>
+              <button
+                onClick={() => {
+                  setBranch(null);
+                  setScreen(
+                    "episodes"
+                  );
+                }}
+                className="mb-4 text-sm text-slate-300"
+              >
+                ← 에피소드 목록
+              </button>
+
+              <h2 className="mb-5 text-xl font-bold">
+                {episode.title}
+              </h2>
+
+              {/* PROGRESS */}
+
+              <div className="mb-5">
+                <div className="mb-2 flex justify-between text-sm text-slate-400">
+                  <span>
+                    에피소드 진행도
+                  </span>
+
+                  <span>
+                    {currentCut + 1} /{" "}
+                    {episode.cuts.length}
+                  </span>
+                </div>
+
+                <div className="h-3 overflow-hidden rounded-full bg-slate-700">
+                  <div
+                    className="h-full bg-amber-400"
+                    style={{
+                      width: `${
+                        ((currentCut +
+                          1) *
+                          100) /
+                        episode.cuts
+                          .length
+                      }%`,
+                    }}
+                  />
+                </div>
+              </div>
+
+              {/* COMIC */}
+
+              <ComicPanel
+                cut={cut}
+                answers={answers}
+                updateAnswer={
+                  updateAnswer
+                }
+                resolved={resolved}
+                questions={
+                  episode.questions
+                }
+              />
+
+              {/* QUESTION */}
+
+              {question && (
+                <section
+                  className={`${cardClass} mt-5`}
+                >
+                  <h3 className="text-xl font-bold text-amber-300">
+                    수학 문제{" "}
+                    {question.id.toUpperCase()}
+                  </h3>
+
+                  <p className="my-3 text-xl">
+                    {question.operands
+                      .map(
+                        fractionText
+                      )
+                      .join(
+                        question.operation ===
+                          "add"
+                          ? " + "
+                          : " − "
+                      )}{" "}
+                    = ?
+                  </p>
+
+                  {!isResolved ? (
+                    <button
+                      onClick={() =>
+                        void checkAnswer(
+                          question
+                        )
+                      }
+                      disabled={busy}
+                      className={
+                        buttonClass
+                      }
+                    >
+                      {busy
+                        ? "확인 중..."
+                        : "정답 확인"}
+                    </button>
+                  ) : (
+                    <p className="text-green-300">
+                      문제 해결 완료!
+                    </p>
+                  )}
+                </section>
+              )}
+
+              {/* BRANCH SCENE */}
+
+              {branch && (
+                <p className="mt-4 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-3 text-center">
+                  {branch.next ===
+                  "retry"
+                    ? "오답 장면"
+                    : branch.next ===
+                        "continue"
+                      ? "정답 장면"
+                      : "풀이 장면"}
+
+                  {` · ${
+                    branch.index +
+                    1
+                  }/${
+                    branch.cuts
+                      .length
+                  }`}
+                </p>
+              )}
+
+              {/* NAVIGATION */}
+
+              <div className="mt-6 flex items-center justify-between gap-3">
+                <button
+                  className="rounded-xl bg-slate-700 px-5 py-3 disabled:opacity-30"
+                  disabled={
+                    busy ||
+                    !!branch ||
+                    currentCut ===
+                      0
+                  }
+                  onClick={() =>
+                    setCurrentCut(
+                      (old) =>
+                        Math.max(
+                          0,
+                          old - 1
+                        )
+                    )
+                  }
+                >
+                  ← 이전
+                </button>
+
+                {lastCut &&
+                !branch ? (
+                  <button
+                    className={
+                      buttonClass
+                    }
+                    disabled={
+                      busy ||
+                      !allResolved ||
+                      !isResolved
+                    }
+                    onClick={() =>
+                      void finishEpisode()
+                    }
+                  >
+                    에피소드 완료
+                  </button>
+                ) : (
+                  <button
+                    className={
+                      buttonClass
+                    }
+                    disabled={
+                      busy ||
+                      (!branch &&
+                        !isResolved)
+                    }
+                    onClick={
+                      nextScene
+                    }
+                  >
+                    다음 →
+                  </button>
+                )}
+              </div>
+            </>
           )}
-        </div>
 
-        {/* RESTART */}
+        {/* COMPLETION */}
 
-        <div className="mt-8 text-center">
-          <button
-            onClick={() =>
-              void restartEpisode()
-            }
-            disabled={busy}
-            className="rounded-xl border border-slate-700 px-5 py-3 text-sm text-slate-300 hover:bg-slate-800 disabled:opacity-40"
+        {screen === "finished" && (
+          <section
+            className={`${cardClass} text-center`}
           >
-            ↻ 처음부터 다시 시작
-          </button>
-        </div>
+            <div className="mb-4 text-6xl">
+              🏆
+            </div>
 
-        {/* FOOTER */}
+            <h2 className="text-3xl font-bold text-amber-300">
+              에피소드 완료!
+            </h2>
 
-        <footer className="mt-10 text-center text-xs text-slate-500">
-          MathToon • Capstone Design Project
-        </footer>
+            <p className="my-5 text-slate-300">
+              모든 문제를 해결했습니다.
+              축하합니다!
+            </p>
+
+            <button
+              className={
+                buttonClass
+              }
+              onClick={() =>
+                setScreen(
+                  "episodes"
+                )
+              }
+            >
+              에피소드 목록으로
+            </button>
+          </section>
+        )}
+
+        {/* ADMIN PANEL */}
+
+{screen === "admin" && (
+  <AdminPanel token={token} />
+)}
       </div>
     </main>
   );
