@@ -6,7 +6,7 @@ API details are in [API.md](API.md).
 
 **Rule:** anything passed between parts (episode JSON fields, IDs, API requests and responses)
 follows this document and `schema.py`. Anything used only inside your own part is your call.
-If you need a new shared value, add it in a PR that updates this document, then post a one-line
+If you need a new shared value, update this document in the same commit, then post a one-line
 note in the group chat.
 
 ---
@@ -47,7 +47,7 @@ docs/       DECISIONS.md, API.md, schema/*.json
 | Frontend → backend | the browser calls `/api/*` on Next.js; Next `rewrites` forward to `BACKEND_URL` |
 | Backend → engine | `backend/pyproject.toml` depends on the engine by path: `[tool.uv.sources] mathtoon-engine = { path = "../engine", editable = true }` |
 | Env files | Python side (engine + backend) reads the repo-root `.env`. Frontend reads `frontend/.env.local`. Never commit either; keep `.env.example` current |
-| Branches | `feat/<area>-<desc>` → PR → squash merge. No direct pushes to `main` |
+| Branches | Everyone pushes to `main` directly. Run `git pull` before every push. Each person works only in their own folder (`engine/`, `backend/`, `frontend/`) |
 | Language | code, commits, issues, docs in English. Comic content in Korean |
 | Line endings | LF (enforced by `.gitattributes`) |
 
@@ -130,7 +130,7 @@ Layout limits
 - Background files: `frontend/public/assets/bg/{background}.png`
 - Image sizes and aspect ratios: decided by the frontend.
 - The expression list is defined in `schema.py`. To add one (e.g. `determined`), update the enum,
-  this table, and the placeholder images in the same PR.
+  this table, and the placeholder images in the same commit.
 
 ## 7. Misconception rules
 
@@ -300,7 +300,8 @@ uv run python -m mathtoon_engine grade ../content/sample_episode.json q1 --num 2
 ## 12. Workflow
 
 - Step 0 (done in the first commit): schema, sample episode, docs.
-- Merge small PRs at least once a day. Run your own part before opening a PR.
+- Push small commits to `main` at least once a day: `git pull` → run your own part → `git push`.
+  Never push code that does not start; the other two pull it right away.
 - Frontend: until the API is ready, load `content/sample_episode.student.json` — exactly what
   `GET /episodes/{id}` returns in `episode`. Types: `docs/schema/student_episode.schema.json` →
   `json-schema-to-typescript`; switch to `openapi-typescript` once the backend is up.
@@ -366,4 +367,4 @@ cost, warnings, time) to `engine/output/compare-<timestamp>/`.
   `GET /catalog` for unit and genre labels; Python 3.13 instead of 3.12.
 - **v1.2**: engine done, connected to the KLLM gateway with `claude-opus-5-5` (§14); final check
   codes with `path`; required rule per problem kind; `LLM_PROVIDER` with an offline `fake` provider;
-  engine CLI with `compare`.
+  engine CLI with `compare`; everyone pushes to `main` directly (`git pull` first) instead of PRs.

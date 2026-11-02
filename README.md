@@ -58,6 +58,6 @@ _To be filled in by the frontend owner (install, `frontend/.env.local`, run on p
 
 ## Workflow
 
-`feat/<area>-<desc>` branch → PR → squash merge. No direct pushes to `main`.
-If you change anything shared (schema, IDs, API), update `docs/` in the same PR and post a note
-in the group chat. Details: [docs/DECISIONS.md §12](docs/DECISIONS.md#12-workflow).
+Push to `main` directly, and run `git pull` before every push. Work only in your own folder.
+If you change anything shared (schema, IDs, API), update `docs/` in the same commit and post a
+note in the group chat. Details: [docs/DECISIONS.md §12](docs/DECISIONS.md#12-workflow).
