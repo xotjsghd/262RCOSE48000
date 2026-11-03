@@ -1,7 +1,7 @@
 
 "use client";
 
-import { useCallback, useEffect, useState } from "react";
+import { useEffect, useState } from "react";
 
 type Episode = {
   id: string;
@@ -68,25 +68,32 @@ export default function AdminPanel({
   const [job, setJob] = useState<Job | null>(null);
   const [busy, setBusy] = useState(false);
   const [message, setMessage] = useState("");
+  const [reloadKey, setReloadKey] = useState(0);
 
-  const refresh = useCallback(async () => {
-    try {
-      const data = await api<Episode[]>(
-        `/admin/episodes?status=${filter}`,
-        token
-      );
-
-      setEpisodes(data);
-    } catch (error) {
-      setMessage(
-        error instanceof Error ? error.message : "목록 조회 실패"
-      );
-    }
-  }, [token, filter]);
-
+  // Load the list whenever the filter changes or a reload is requested
   useEffect(() => {
-    void refresh();
-  }, [refresh]);
+    let cancelled = false;
+
+    api<Episode[]>(`/admin/episodes?status=${filter}`, token)
+      .then((data) => {
+        if (!cancelled) setEpisodes(data);
+      })
+      .catch((error) => {
+        if (!cancelled) {
+          setMessage(
+            error instanceof Error ? error.message : "목록 조회 실패"
+          );
+        }
+      });
+
+    return () => {
+      cancelled = true;
+    };
+  }, [token, filter, reloadKey]);
+
+  function refresh() {
+    setReloadKey((key) => key + 1);
+  }
 
   // Check generation status every 2 seconds
   useEffect(() => {
@@ -115,7 +122,7 @@ export default function AdminPanel({
           if (result.status === "succeeded") {
             setMessage("에피소드 생성이 완료되었습니다!");
             setFilter("in_review");
-            void refresh();
+            setReloadKey((key) => key + 1);
           } else {
             setMessage(result.error ?? "에피소드 생성 실패");
           }
@@ -139,7 +146,7 @@ export default function AdminPanel({
       cancelled = true;
       clearInterval(timer);
     };
-  }, [jobId, token, refresh]);
+  }, [jobId, token]);
 
   async function generateEpisode() {
     if (busy || jobId) return;
@@ -187,9 +194,7 @@ export default function AdminPanel({
 
       setMessage("에피소드가 게시되었습니다!");
       setFilter("published");
-      if (filter === "published") {
-        await refresh();
-      }
+      refresh();
     } catch (error) {
       setMessage(
         error instanceof Error ? error.message : "게시 실패"
@@ -268,7 +273,7 @@ export default function AdminPanel({
           </select>
 
           <button
-            onClick={() => void refresh()}
+            onClick={refresh}
             className="rounded-xl border border-slate-600 px-5 py-3"
           >
             목록 새로고침

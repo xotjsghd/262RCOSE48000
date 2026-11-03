@@ -283,7 +283,6 @@ function FractionFields({
           onChange(name, event.target.value)
         }
         className={inputClass}
-        placeholder="0"
       />
     );
   }
@@ -291,7 +290,7 @@ function FractionFields({
   return (
     <span className="mx-2 inline-flex items-center gap-2 rounded-xl bg-amber-100 p-2 align-middle text-slate-900">
       <span className="flex flex-col items-center gap-1 text-xs">
-        정수
+        자연수
         {field("whole", "Whole number")}
       </span>
 
@@ -558,9 +557,6 @@ export default function Home() {
   const [unit, setUnit] =
     useState("");
 
-  const [genre, setGenre] =
-    useState("");
-
   const [episodes, setEpisodes] =
     useState<EpisodeListItem[]>([]);
 
@@ -695,7 +691,6 @@ export default function Home() {
         ),
       ]);
 
-      setGenre(selectedGenre);
       setEpisodes(items);
       setProgress(latestProgress);
       setScreen("episodes");
