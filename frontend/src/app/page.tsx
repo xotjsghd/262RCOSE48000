@@ -35,6 +35,7 @@ type Diagram = {
 type Cut = {
   id: string;
   background: string;
+  props?: string[];
   characters: Character[];
   bubbles: Bubble[];
   diagrams?: Diagram[];
@@ -357,6 +358,16 @@ function ComicPanel({
 
         <span>{cut.id}</span>
       </div>
+
+      {/* PROPS (emoji objects in the scene) */}
+
+      {!!cut.props?.length && (
+        <div className="mb-4 flex justify-center gap-6 text-5xl">
+          {cut.props.map((prop, i) => (
+            <span key={i}>{prop}</span>
+          ))}
+        </div>
+      )}
 
       {/* CHARACTERS */}
 

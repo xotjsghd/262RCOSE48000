@@ -17,6 +17,7 @@ from mathtoon_engine.schema import (
     MAX_CHARACTERS_PER_CUT,
     MAX_DIAGRAMS_PER_CUT,
     MAX_MAIN_CUTS,
+    MAX_PROPS_PER_CUT,
     MIN_MAIN_CUTS,
     UNIT_LABELS,
     BackgroundId,
@@ -29,7 +30,7 @@ from mathtoon_engine.schema import (
     Position,
 )
 
-PROMPT_VERSION = "gen-v2"
+PROMPT_VERSION = "gen-v3"
 
 SAMPLE_EPISODE_PATH = Path(__file__).resolve().parents[3] / "content" / "sample_episode.json"
 
@@ -176,6 +177,8 @@ def _format_rules(problems: list[Problem]) -> str:
 - explanation에는 분수 막대(diagrams)를 넣는다.
 - 빈칸 다음 본편 컷은 정답을 맞힌 경우와 해설을 본 경우 모두에 자연스럽게 이어져야 한다.
 - diagrams: {{"type": "fraction_bar", "den": 1~24, "shaded": den 이하, "label": 20자 이하 또는 null}}
+- props: 컷에 보이는 사물·동물·효과를 이모지로 0~{MAX_PROPS_PER_CUT}개. 예) ["🧪", "✨"]
+  항목 하나에 이모지 하나만 (글자, 숫자, 이모지 여러 개 금지). 파이와 루트는 props로 넣지 않는다.
 - 쓸 수 있는 ID
 {_id_lists()}"""
 
@@ -217,7 +220,7 @@ def episode_prompt(spec: GenerationSpec, problems: list[Problem], outline: Outli
      "explanation": {{"cuts": [Cut, ...]}}}}
   ]
 }}
-Cut = {{"id": "c01", "background": "...",
+Cut = {{"id": "c01", "background": "...", "props": ["이모지", ...],
        "characters": [{{"id": "hero", "expression": "...", "pose": "...", "position": "..."}}],
        "bubbles": [{{"speaker": "...", "text": "..."}}],
        "diagrams": [...]}}

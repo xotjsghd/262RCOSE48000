@@ -72,6 +72,14 @@
         "background": {
           "$ref": "#/$defs/BackgroundId"
         },
+        "props": {
+          "items": {
+            "type": "string"
+          },
+          "maxItems": 3,
+          "title": "Props",
+          "type": "array"
+        },
         "characters": {
           "items": {
             "$ref": "#/$defs/CharacterPlacement"

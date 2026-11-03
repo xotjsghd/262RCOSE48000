@@ -9,11 +9,13 @@ from mathtoon_engine import export_schema
 from mathtoon_engine.schema import (
     MAX_BUBBLE_CHARS,
     MAX_MAIN_CUTS,
+    MAX_PROPS_PER_CUT,
     MIN_MAIN_CUTS,
     CheckIssue,
     CheckReport,
     Episode,
     Speaker,
+    is_single_emoji,
     strip_placeholders,
 )
 
@@ -64,10 +66,32 @@ def test_student_view_hides_answers(sample):
 
 def test_student_view_keeps_every_scene(sample):
     student = sample.to_student()
-    assert len(student.cuts) == len(sample.cuts)
+    assert student.cuts == sample.cuts  # emoji props included
     for full, stripped in zip(sample.questions, student.questions, strict=True):
         assert [m.rule for m in stripped.misconceptions] == [m.rule for m in full.misconceptions]
         assert stripped.explanation == full.explanation
+
+
+# --- emoji props ----------------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    "emoji",
+    ["🧪", "✨", "❤️", "❤", "👍🏽", "👨‍👩‍👧", "🇰🇷", "1️⃣", "🏴󠁧󠁢󠁳󠁣󠁴󠁿", "🫩"],
+)
+def test_accepts_any_single_emoji(emoji):
+    assert is_single_emoji(emoji)
+
+
+@pytest.mark.parametrize("text", ["", "물약", "a", "1", "🧪🪢", " 🧪", "🧪‍", "🇰"])
+def test_rejects_text_or_several_emoji(text):
+    assert not is_single_emoji(text)
+
+
+def test_props_are_optional(sample_data):
+    for cut in sample_data["cuts"]:
+        cut.pop("props", None)
+    Episode.model_validate(sample_data)
 
 
 # --- rejected episodes ----------------------------------------------------
@@ -141,6 +165,16 @@ def test_rejects_overfull_bar(sample_data):
     cut = next(c for c in sample_data["cuts"] if c["id"] == "c04")
     cut["diagrams"][0]["shaded"] = 3
     _expect_invalid(sample_data, "shaded must not exceed den")
+
+
+def test_rejects_text_prop(sample_data):
+    sample_data["cuts"][0]["props"] = ["물약"]
+    _expect_invalid(sample_data, "must be a single emoji")
+
+
+def test_rejects_too_many_props(sample_data):
+    sample_data["cuts"][0]["props"] = ["🧪"] * (MAX_PROPS_PER_CUT + 1)
+    _expect_invalid(sample_data, f"at most {MAX_PROPS_PER_CUT} items")
 
 
 def test_rejects_duplicate_rule(sample_data):

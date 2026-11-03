@@ -9,6 +9,10 @@
     {
       "id": "c01",
       "background": "bg_dungeon_gate",
+      "props": [
+        "🚪",
+        "✨"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -32,6 +36,9 @@
     {
       "id": "c02",
       "background": "bg_dungeon_gate",
+      "props": [
+        "🗺️"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -61,6 +68,10 @@
     {
       "id": "c03",
       "background": "bg_potion_room",
+      "props": [
+        "🚪",
+        "🔒"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -90,6 +101,10 @@
     {
       "id": "c04",
       "background": "bg_potion_room",
+      "props": [
+        "🧪",
+        "🧪"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -132,6 +147,7 @@
     {
       "id": "c05",
       "background": "bg_potion_room",
+      "props": [],
       "characters": [
         {
           "id": "hero",
@@ -157,6 +173,10 @@
     {
       "id": "c06",
       "background": "bg_potion_room",
+      "props": [
+        "🔓",
+        "✨"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -186,6 +206,10 @@
     {
       "id": "c07",
       "background": "bg_dungeon_hall",
+      "props": [
+        "🕳️",
+        "⭐"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -215,6 +239,9 @@
     {
       "id": "c08",
       "background": "bg_dungeon_hall",
+      "props": [
+        "🪢"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -244,6 +271,7 @@
     {
       "id": "c09",
       "background": "bg_dungeon_hall",
+      "props": [],
       "characters": [
         {
           "id": "hero",
@@ -269,6 +297,10 @@
     {
       "id": "c10",
       "background": "bg_dungeon_hall",
+      "props": [
+        "🪢",
+        "⭐"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -292,6 +324,9 @@
     {
       "id": "c11",
       "background": "bg_dungeon_hall",
+      "props": [
+        "🎉"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -321,6 +356,9 @@
     {
       "id": "c12",
       "background": "bg_dungeon_hall",
+      "props": [
+        "🌟"
+      ],
       "characters": [
         {
           "id": "hero",
@@ -368,6 +406,9 @@
             {
               "id": "q1_combine_1",
               "background": "bg_potion_room",
+              "props": [
+                "💨"
+              ],
               "characters": [
                 {
                   "id": "hero",
@@ -397,6 +438,7 @@
             {
               "id": "q1_combine_2",
               "background": "bg_potion_room",
+              "props": [],
               "characters": [
                 {
                   "id": "hero",
@@ -444,6 +486,9 @@
             {
               "id": "q1_notscaled_1",
               "background": "bg_potion_room",
+              "props": [
+                "♨️"
+              ],
               "characters": [
                 {
                   "id": "hero",
@@ -473,6 +518,7 @@
             {
               "id": "q1_notscaled_2",
               "background": "bg_potion_room",
+              "props": [],
               "characters": [
                 {
                   "id": "hero",
@@ -520,6 +566,10 @@
           {
             "id": "q1_correct_1",
             "background": "bg_potion_room",
+            "props": [
+              "🧪",
+              "✨"
+            ],
             "characters": [
               {
                 "id": "hero",
@@ -553,6 +603,9 @@
           {
             "id": "q1_generic_1",
             "background": "bg_potion_room",
+            "props": [
+              "🫧"
+            ],
             "characters": [
               {
                 "id": "hero",
@@ -582,6 +635,7 @@
           {
             "id": "q1_generic_2",
             "background": "bg_potion_room",
+            "props": [],
             "characters": [
               {
                 "id": "hero",
@@ -615,6 +669,7 @@
           {
             "id": "q1_explain_1",
             "background": "bg_potion_room",
+            "props": [],
             "characters": [
               {
                 "id": "hero",
@@ -657,6 +712,7 @@
           {
             "id": "q1_explain_2",
             "background": "bg_potion_room",
+            "props": [],
             "characters": [
               {
                 "id": "hero",
@@ -716,6 +772,10 @@
             {
               "id": "q2_borrow_1",
               "background": "bg_dungeon_hall",
+              "props": [
+                "🪢",
+                "💦"
+              ],
               "characters": [
                 {
                   "id": "hero",
@@ -739,6 +799,7 @@
             {
               "id": "q2_borrow_2",
               "background": "bg_dungeon_hall",
+              "props": [],
               "characters": [
                 {
                   "id": "hero",
@@ -780,6 +841,10 @@
             {
               "id": "q2_notscaled_1",
               "background": "bg_dungeon_hall",
+              "props": [
+                "🟢",
+                "💦"
+              ],
               "characters": [
                 {
                   "id": "hero",
@@ -803,6 +868,7 @@
             {
               "id": "q2_notscaled_2",
               "background": "bg_dungeon_hall",
+              "props": [],
               "characters": [
                 {
                   "id": "hero",
@@ -850,6 +916,10 @@
           {
             "id": "q2_correct_1",
             "background": "bg_dungeon_hall",
+            "props": [
+              "🪢",
+              "✨"
+            ],
             "characters": [
               {
                 "id": "hero",
@@ -883,6 +953,10 @@
           {
             "id": "q2_generic_1",
             "background": "bg_dungeon_hall",
+            "props": [
+              "🪢",
+              "🌀"
+            ],
             "characters": [
               {
                 "id": "hero",
@@ -912,6 +986,7 @@
           {
             "id": "q2_generic_2",
             "background": "bg_dungeon_hall",
+            "props": [],
             "characters": [
               {
                 "id": "hero",
@@ -945,6 +1020,7 @@
           {
             "id": "q2_explain_1",
             "background": "bg_dungeon_hall",
+            "props": [],
             "characters": [
               {
                 "id": "hero",
@@ -987,6 +1063,7 @@
           {
             "id": "q2_explain_2",
             "background": "bg_dungeon_hall",
+            "props": [],
             "characters": [
               {
                 "id": "hero",

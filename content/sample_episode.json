@@ -14,6 +14,7 @@
     {
       "id": "c01",
       "background": "bg_dungeon_gate",
+      "props": ["🚪", "✨"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" }
       ],
@@ -26,6 +27,7 @@
     {
       "id": "c02",
       "background": "bg_dungeon_gate",
+      "props": ["🗺️"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
         { "id": "buddy", "expression": "confused", "pose": "stand", "position": "right" }
@@ -39,6 +41,7 @@
     {
       "id": "c03",
       "background": "bg_potion_room",
+      "props": ["🚪", "🔒"],
       "characters": [
         { "id": "hero", "expression": "surprised", "pose": "stand", "position": "left" },
         { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
@@ -52,6 +55,7 @@
     {
       "id": "c04",
       "background": "bg_potion_room",
+      "props": ["🧪", "🧪"],
       "characters": [
         { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
         { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
@@ -80,6 +84,7 @@
     {
       "id": "c06",
       "background": "bg_potion_room",
+      "props": ["🔓", "✨"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" },
         { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
@@ -93,6 +98,7 @@
     {
       "id": "c07",
       "background": "bg_dungeon_hall",
+      "props": ["🕳️", "⭐"],
       "characters": [
         { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" },
         { "id": "buddy", "expression": "surprised", "pose": "stand", "position": "right" }
@@ -106,6 +112,7 @@
     {
       "id": "c08",
       "background": "bg_dungeon_hall",
+      "props": ["🪢"],
       "characters": [
         { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
         { "id": "buddy", "expression": "neutral", "pose": "point", "position": "right" }
@@ -131,6 +138,7 @@
     {
       "id": "c10",
       "background": "bg_dungeon_hall",
+      "props": ["🪢", "⭐"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "point", "position": "center" }
       ],
@@ -143,6 +151,7 @@
     {
       "id": "c11",
       "background": "bg_dungeon_hall",
+      "props": ["🎉"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" },
         { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
@@ -156,6 +165,7 @@
     {
       "id": "c12",
       "background": "bg_dungeon_hall",
+      "props": ["🌟"],
       "characters": [
         { "id": "hero", "expression": "neutral", "pose": "stand", "position": "left" },
         { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
@@ -184,6 +194,7 @@
             {
               "id": "q1_combine_1",
               "background": "bg_potion_room",
+              "props": ["💨"],
               "characters": [
                 { "id": "hero", "expression": "surprised", "pose": "stand", "position": "left" },
                 { "id": "buddy", "expression": "surprised", "pose": "stand", "position": "right" }
@@ -219,6 +230,7 @@
             {
               "id": "q1_notscaled_1",
               "background": "bg_potion_room",
+              "props": ["♨️"],
               "characters": [
                 { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
                 { "id": "buddy", "expression": "surprised", "pose": "stand", "position": "right" }
@@ -253,6 +265,7 @@
           {
             "id": "q1_correct_1",
             "background": "bg_potion_room",
+            "props": ["🧪", "✨"],
             "characters": [
               { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
               { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
@@ -270,6 +283,7 @@
           {
             "id": "q1_generic_1",
             "background": "bg_potion_room",
+            "props": ["🫧"],
             "characters": [
               { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
               { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }
@@ -348,6 +362,7 @@
             {
               "id": "q2_borrow_1",
               "background": "bg_dungeon_hall",
+              "props": ["🪢", "💦"],
               "characters": [
                 { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" }
               ],
@@ -381,6 +396,7 @@
             {
               "id": "q2_notscaled_1",
               "background": "bg_dungeon_hall",
+              "props": ["🟢", "💦"],
               "characters": [
                 { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" }
               ],
@@ -414,6 +430,7 @@
           {
             "id": "q2_correct_1",
             "background": "bg_dungeon_hall",
+            "props": ["🪢", "✨"],
             "characters": [
               { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
               { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
@@ -431,6 +448,7 @@
           {
             "id": "q2_generic_1",
             "background": "bg_dungeon_hall",
+            "props": ["🪢", "🌀"],
             "characters": [
               { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
               { "id": "buddy", "expression": "neutral", "pose": "stand", "position": "right" }

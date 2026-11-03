@@ -28,10 +28,12 @@ def _cut(
     characters: list[dict[str, str]],
     bubbles: list[tuple[str, str]],
     diagrams: list[dict[str, Any]] | None = None,
+    props: list[str] | None = None,
 ) -> dict[str, Any]:
     return {
         "id": cut_id,
         "background": background,
+        "props": props or [],
         "characters": characters,
         "bubbles": [{"speaker": speaker, "text": text} for speaker, text in bubbles],
         "diagrams": diagrams or [],
@@ -54,6 +56,8 @@ _SETTINGS = {
         "success": "솥이 환하게 빛났다! 딱 맞는 양이야.",
         "mishap": "펑! 솥에서 보라색 연기가 피어올랐다.",
         "generic": "솥이 부글부글 끓다가 잠잠해졌다.",
+        "props": ["🧪", "🧪"],
+        "mishap_props": ["💨"],
     },
     Operation.SUB: {
         "background": "bg_dungeon_hall",
@@ -64,6 +68,8 @@ _SETTINGS = {
         "success": "밧줄이 딱 맞는 길이로 풀렸다!",
         "mishap": "밧줄이 엉뚱하게 늘어나다 툭 풀렸다!",
         "generic": "밧줄이 이리저리 꼬여 버렸다.",
+        "props": ["🪢"],
+        "mishap_props": ["🪢", "💦"],
     },
 }
 
@@ -117,6 +123,7 @@ def _question_scenes(qid: str, problem: Problem) -> dict[str, Any]:
                         bg,
                         [_char(_HERO, "surprised", "point", "left")],
                         [("narrator", setting["mishap"]), (_HERO, "으악! 왜 이렇게 된 거야?")],
+                        props=setting["mishap_props"],
                     ),
                     _cut(
                         f"{qid}_{key}_2",
@@ -145,6 +152,7 @@ def _question_scenes(qid: str, problem: Problem) -> dict[str, Any]:
                         _char(_BUDDY, "happy", "stand", "right"),
                     ],
                     [("narrator", setting["success"]), (_BUDDY, f"정확해! 답은 {answer}!")],
+                    props=["✨"],
                 )
             ]
         },
@@ -204,6 +212,7 @@ def _draft(problems: list[Problem], outline: Outline) -> dict[str, Any]:
                 ("narrator", "조각의 미궁, 새로운 방 앞에 섰다."),
                 (_HERO, "좋아, 이번 방도 가 보자고!"),
             ],
+            props=["🚪"],
         ),
         _cut(
             "c02",
@@ -238,6 +247,7 @@ def _draft(problems: list[Problem], outline: Outline) -> dict[str, Any]:
                     (_BUDDY, setting["rule"]),
                 ],
                 diagrams,
+                props=setting["props"],
             ),
             _cut(
                 f"c{number + 1:02d}",
@@ -262,6 +272,7 @@ def _draft(problems: list[Problem], outline: Outline) -> dict[str, Any]:
             "bg_dungeon_hall",
             [_char(_HERO, "happy", "point", "center")],
             [("narrator", "방 깊은 곳에서 별 조각이 반짝였다."), (_HERO, "찾았다! 별 조각!")],
+            props=["⭐"],
         ),
         _cut(
             f"c{number + 1:02d}",

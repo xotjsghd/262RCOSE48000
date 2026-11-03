@@ -9,6 +9,7 @@ only through a PR, update docs/ in the same PR, and re-run
 from __future__ import annotations
 
 import re
+import unicodedata
 from collections.abc import Iterator
 from enum import StrEnum
 from fractions import Fraction
@@ -21,11 +22,12 @@ SCHEMA_VERSION = "1.0"
 ID_PATTERN = r"^[a-z0-9][a-z0-9_-]*$"
 QUESTION_ID_PATTERN = r"^q[1-9][0-9]*$"
 
-# Layout limits. The renderer depends on the first three, so the schema enforces them.
+# Layout limits. The renderer depends on the first four, so the schema enforces them.
 # The rest are content rules enforced by checks.py.
 MAX_CHARACTERS_PER_CUT = 3
 MAX_BUBBLES_PER_CUT = 2
 MAX_DIAGRAMS_PER_CUT = 3
+MAX_PROPS_PER_CUT = 3
 MAX_BUBBLE_CHARS = 40  # counted with {{q}} placeholders removed
 MIN_MAIN_CUTS = 8
 MAX_MAIN_CUTS = 14
@@ -185,9 +187,74 @@ def strip_placeholders(text: str) -> str:
     return PLACEHOLDER_RE.sub("", text)
 
 
+# Emoji props. Any emoji is allowed; the check only keeps text out and one emoji per item.
+_MAX_EMOJI_CODEPOINTS = 16  # the longest standard sequences (families, flags) are about 10
+_ZWJ = 0x200D
+_KEYCAP_BASES = set("0123456789#*")
+# Emoji whose code point is not in the "So" (other symbol) category, e.g. ‼ ℹ ↔ ◼ 〰.
+_EMOJI_OUTSIDE_SO = {
+    0x203C, 0x2049, 0x2139, 0x2194, 0x25FB, 0x25FC, 0x25FD, 0x25FE, 0x2934, 0x2935, 0x3030, 0x303D,
+}  # fmt: skip
+
+
+def _is_regional_indicator(cp: int) -> bool:
+    return 0x1F1E6 <= cp <= 0x1F1FF
+
+
+def _is_pictograph(cp: int) -> bool:
+    category = unicodedata.category(chr(cp))
+    # Emoji newer than Python's Unicode tables show up as unassigned (Cn).
+    return (
+        category == "So"
+        or cp in _EMOJI_OUTSIDE_SO
+        or 0x1F3FB <= cp <= 0x1F3FF  # a skin tone on its own is a color swatch
+        or (category == "Cn" and 0x1F000 <= cp <= 0x1FAFF)
+    )
+
+
+def _is_emoji_modifier(cp: int) -> bool:
+    return (
+        cp in (0xFE0E, 0xFE0F, 0x20E3)  # text/emoji style, keycap
+        or 0x1F3FB <= cp <= 0x1F3FF  # skin tones
+        or 0xE0020 <= cp <= 0xE007F  # tags (subdivision flags)
+    )
+
+
+def is_single_emoji(text: str) -> bool:
+    """True when `text` is exactly one emoji, including ZWJ sequences, flags, and keycaps."""
+    cps = [ord(ch) for ch in text]
+    if not cps or len(cps) > _MAX_EMOJI_CODEPOINTS:
+        return False
+    i, n = 0, len(cps)
+    while True:
+        if _is_regional_indicator(cps[i]):  # flags are a pair of regional indicators
+            if i + 1 == n or not _is_regional_indicator(cps[i + 1]):
+                return False
+            i += 2
+        elif text[i] in _KEYCAP_BASES:  # 1️⃣ = digit + optional FE0F + 20E3
+            i += 1
+            if i < n and cps[i] == 0xFE0F:
+                i += 1
+            if i == n or cps[i] != 0x20E3:
+                return False
+            i += 1
+        elif _is_pictograph(cps[i]):
+            i += 1
+        else:
+            return False
+        while i < n and _is_emoji_modifier(cps[i]):
+            i += 1
+        if i == n:
+            return True
+        if cps[i] != _ZWJ or i + 1 == n:
+            return False
+        i += 1
+
+
 class Cut(_Model):
     id: str = Field(pattern=ID_PATTERN)
     background: BackgroundId
+    props: list[str] = Field(default_factory=list, max_length=MAX_PROPS_PER_CUT)  # emoji
     characters: list[CharacterPlacement] = Field(
         default_factory=list, max_length=MAX_CHARACTERS_PER_CUT
     )
@@ -196,6 +263,10 @@ class Cut(_Model):
 
     @model_validator(mode="after")
     def _check_cut(self) -> Cut:
+        for prop in self.props:
+            if not is_single_emoji(prop):
+                raise ValueError(f"cut {self.id}: prop '{prop}' must be a single emoji")
+
         ids = [c.id for c in self.characters]
         if len(ids) != len(set(ids)):
             raise ValueError(f"cut {self.id}: a character appears twice")

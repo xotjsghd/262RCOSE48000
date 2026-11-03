@@ -96,6 +96,7 @@ Episode
 Cut
 ├─ id               unique across the whole episode, e.g. c01, q1_combine_1
 ├─ background       background ID
+├─ props[≤3]        emoji objects in the scene, one emoji per item (e.g. 🧪, ✨)
 ├─ characters[≤3]   id, expression, pose, position  (no duplicate id or position)
 ├─ bubbles[≤2]      speaker: hero | buddy | narrator, text
 └─ diagrams[≤3]     fraction_bar { den 1–24, shaded ≤ den, label ≤20 chars }
@@ -112,7 +113,7 @@ Layout limits
 
 | Limit | Enforced by |
 |---|---|
-| ≤2 bubbles, ≤3 characters, ≤3 diagrams per cut | schema |
+| ≤2 bubbles, ≤3 characters, ≤3 diagrams, ≤3 props per cut | schema |
 | ≤40 characters per bubble (placeholders not counted) | checks |
 | 8–14 main-story cuts | checks |
 
@@ -129,6 +130,9 @@ Layout limits
 - Character files: `frontend/public/assets/chars/{character}_{expression}_{pose}.png`
 - Background files: `frontend/public/assets/bg/{background}.png`
 - Image sizes and aspect ratios: decided by the frontend.
+- Props (`cut.props`) are emoji drawn with the device's emoji font, so they need no files.
+  Any single emoji is allowed (no banned list); the schema rejects letters, numbers, and several
+  emoji in one item. The look differs slightly between Windows, macOS, and phones.
 - The expression list is defined in `schema.py`. To add one (e.g. `determined`), update the enum,
   this table, and the placeholder images in the same commit.
 
@@ -372,3 +376,5 @@ cost, warnings, time) to `engine/output/compare-<timestamp>/`.
 - **v1.2**: engine done, connected to the KLLM gateway with `claude-opus-5-5` (§14); final check
   codes with `path`; required rule per problem kind; `LLM_PROVIDER` with an offline `fake` provider;
   engine CLI with `compare`; everyone pushes to `main` directly (`git pull` first) instead of PRs.
+- **v1.3**: emoji `props` on cuts (≤3, optional) so stories can show objects that have no image;
+  prompt `gen-v3`.
