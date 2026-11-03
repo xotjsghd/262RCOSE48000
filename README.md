@@ -79,7 +79,22 @@ See [backend runtime details](docs/BACKEND.md) for storage, configuration, and l
 
 ### frontend
 
-_To be filled in by the frontend owner (install, `frontend/.env.local`, run on port 3000)._
+Start the backend first.
+
+```bash
+cd frontend
+pnpm install --frozen-lockfile
+pnpm lint
+pnpm build                    # production build
+pnpm start                    # http://localhost:3000
+pnpm dev                      # or: development server with reload on save, same port
+```
+
+The browser only talks to port 3000. Requests to `/api/*` are forwarded to `BACKEND_URL`
+(default `http://localhost:8000`). The value is fixed when `pnpm build` or `pnpm dev` starts, so
+to use another backend, set it and build again: `BACKEND_URL=http://192.168.0.10:8000 pnpm build`.
+Without a global pnpm, run each command as `npx --yes pnpm@10.34.9 <command>`.
+Screens and known gaps: [frontend/README.md](frontend/README.md).
 
 ## Workflow
 
