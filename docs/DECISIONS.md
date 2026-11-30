@@ -29,7 +29,7 @@ note in the group chat.
 - Out of scope: rewards (XP, trophies), more genres, deployment
 
 After the MVP (v1.4): two more genres (§4), cut effects, sound effects, and bubble styles (§5),
-and up to 20 main-story cuts.
+and up to 20 main-story cuts. v1.5: a gag-tone prompt and one demo episode per genre (§10).
 
 ## 3. Repository and conventions
 
@@ -37,8 +37,8 @@ and up to 20 main-story cuts.
 frontend/   Next.js + TypeScript + Tailwind          owner: Can
 backend/    FastAPI + SQLAlchemy                      owner: Sangho
 engine/     Python package `mathtoon_engine`          owner: Taesun
-content/    sample_episode.json
-docs/       DECISIONS.md, API.md, schema/*.json
+content/    sample_episode.json, episodes/<id>.json (demo episodes)
+docs/       DECISIONS.md, API.md, CURRICULUM.md, schema/*.json
 ```
 
 | Item | Decision |
@@ -280,6 +280,35 @@ episode.question("q1")      # -> Question
 - With `LLM_PROVIDER=fake` the whole admin flow runs offline with template stories that pass
   every check. Use it until the real provider is in place.
 
+Prompt and tone (`prompts.py`, `gen-v5`)
+
+- System prompt = genre world + characters + story rules + **tone guide** + **gag example scenes**
+  + number rules. The episode prompt also shows the sample episode as the format example, so the
+  sample is written in the same tone.
+- The tone guide lists comic techniques found by studying the previews of a published science
+  learning-comic series: an explanation cut followed by a reaction cut, sound effects on every
+  eventful cut, boast → pratfall → deadpan one-liner (Pi boasts, Root answers), fuss → calm
+  correction (Root panics, Pi stays calm), a "그건 바로…" cliffhanger revealed with `flash` in the
+  next cut, objects that react (narration + sfx), harmless slapstick in failure scenes, a silent
+  sfx-only cut for suspense, and thought bubbles for small asides.
+- Only techniques are taken. No text, lines, characters, settings, or art from any book go into
+  prompts, content, or assets.
+- The gag examples are our own Pi/Root cuts (`GAG_EXAMPLES`). Tests keep them valid cuts with no
+  blanks, no numbers (so nothing can be copied into the math), no banned words, and every bubble
+  within 40 characters.
+- The prompt asks for 2–4 techniques per episode and forbids reusing any example or sample line.
+  The first live runs copied lines word for word, so the check `copied_example_line` now flags
+  them in LLM episodes for the reviewer.
+
+Demo episodes (`content/episodes/<id>.json`)
+
+- One per genre, made with the real LLM, reviewed and edited by Taesun:
+  `g5s1-dungeon-002`, `g5s1-shop-001`, `g5s1-school-001`.
+- An engine test keeps each file valid, named after its ID with the genre prefix
+  (`g5s1-dungeon-`, `g5s1-shop-`, `g5s1-school-`), and free of check issues (no errors, no warnings).
+- The backend seed loads them as `published`, only if the checks pass, and skips IDs that
+  already exist.
+
 Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `path` such as
 `questions[1].misconceptions[0].cuts[1].bubbles[0]` for highlighting in the admin editor.
 
@@ -300,6 +329,7 @@ Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `
 | warning | `denominator_too_large` | common denominator over 24 |
 | warning | `explanation_without_diagram` | the explanation has no fraction bar |
 | warning | `operands_not_mentioned` | an operand is not written in the story before its blank |
+| warning | `copied_example_line` | LLM episodes only: a bubble repeats a line from the prompt examples or the sample (spacing and punctuation ignored, 5+ letters) |
 
 Engine modules and CLI
 
@@ -415,3 +445,6 @@ cost, warnings, time) to `engine/output/compare-<timestamp>/`.
 - **v1.4**: genres `magic_shop` and `school_mischief` with three backgrounds each; optional cut
   `effect` and `sfx` and bubble `style`; up to 20 main-story cuts; check `background_outside_genre`;
   the fake provider writes each genre's backgrounds and uses the new fields; prompt `gen-v4`.
+- **v1.5**: prompt `gen-v5` with a tone guide and gag example scenes (§10); warning
+  `copied_example_line`; sample dialogue rewritten in that tone (same cuts, numbers, and blanks);
+  demo episodes in `content/episodes/`; curriculum map in [CURRICULUM.md](CURRICULUM.md).

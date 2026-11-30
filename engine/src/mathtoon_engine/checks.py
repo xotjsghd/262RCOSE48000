@@ -8,6 +8,7 @@ from __future__ import annotations
 from collections.abc import Iterator
 
 from mathtoon_engine.fraction import format_value
+from mathtoon_engine.prompts import example_lines
 from mathtoon_engine.rules import (
     MAX_COMMON_DEN,
     applicable_rules,
@@ -53,6 +54,8 @@ BANNED_EXPRESSIONS: tuple[str, ...] = (
 )
 # Ordinary words that contain a banned substring (반죽이 → 죽이). They are removed before matching.
 SAFE_WORDS: tuple[str, ...] = ("반죽",)
+# Lines this short ("가 보자고!") are common phrases, not copies of the prompt examples.
+MIN_COPY_CHARS = 5
 
 ERROR = CheckSeverity.ERROR
 WARNING = CheckSeverity.WARNING
@@ -63,6 +66,7 @@ def check_episode(episode: Episode) -> CheckReport:
     issues += _check_main_story(episode)
     issues += _check_backgrounds(episode)
     issues += _check_text(episode)
+    issues += _check_copies(episode)
     for index, question in enumerate(episode.questions):
         issues += _check_math(question, f"questions[{index}]")
         issues += _check_scenes(episode, question, f"questions[{index}]")
@@ -138,13 +142,41 @@ def _check_text(episode: Episode) -> list[CheckIssue]:
             texts.append((f"{path}.sfx[{si}]", word))
 
     for path, text in texts:
-        searched = text
-        for safe in SAFE_WORDS:
-            searched = searched.replace(safe, " ")
-        for word in BANNED_EXPRESSIONS:
-            if word in searched:
-                issues.append(_issue("banned_expression", ERROR, f"'{word}' in: {text}", path))
+        for word in banned_words(text):
+            issues.append(_issue("banned_expression", ERROR, f"'{word}' in: {text}", path))
     return issues
+
+
+def _letters(text: str) -> str:
+    return "".join(ch for ch in text if ch.isalnum())
+
+
+def _check_copies(episode: Episode) -> list[CheckIssue]:
+    """LLM episodes should write their own lines, not reuse the ones the prompts show."""
+    if episode.meta.author != "llm":
+        return []
+    shown = {_letters(line) for line in example_lines()}
+    issues = []
+    for path, cut in _cuts_with_paths(episode):
+        for bi, bubble in enumerate(cut.bubbles):
+            letters = _letters(bubble.text)
+            if len(letters) >= MIN_COPY_CHARS and letters in shown:
+                issues.append(
+                    _issue(
+                        "copied_example_line",
+                        WARNING,
+                        f"{cut.id}: same line as a prompt example: {bubble.text}",
+                        f"{path}.bubbles[{bi}]",
+                    )
+                )
+    return issues
+
+
+def banned_words(text: str) -> list[str]:
+    """The banned expressions found in `text`, ignoring the ordinary words in SAFE_WORDS."""
+    for safe in SAFE_WORDS:
+        text = text.replace(safe, " ")
+    return [word for word in BANNED_EXPRESSIONS if word in text]
 
 
 def _check_math(question: Question, path: str) -> list[CheckIssue]:

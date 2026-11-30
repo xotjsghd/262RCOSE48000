@@ -4,7 +4,7 @@ import random
 import pytest
 
 from mathtoon_engine import llm, prompts
-from mathtoon_engine.checks import check_episode
+from mathtoon_engine.checks import banned_words, check_episode
 from mathtoon_engine.draft import (
     EpisodeDraft,
     Outline,
@@ -26,6 +26,7 @@ from mathtoon_engine.llm import (
 from mathtoon_engine.rules import UNIT_PLANS, generate_problems, make_problem
 from mathtoon_engine.schema import (
     GENRE_BACKGROUNDS,
+    MAX_BUBBLE_CHARS,
     MAX_MAIN_CUTS,
     BackgroundId,
     BubbleStyle,
@@ -382,11 +383,62 @@ def test_outline_may_have_a_beat_per_main_cut():
     Outline.model_validate({"title": "t", "summary": "s", "beats": beats, "questions": [question]})
 
 
+def test_outline_asks_for_a_laugh_in_the_beats():
+    problems = generate_problems(UnitId.G5S1_FRAC_ADD_SUB, 2, random.Random(5))
+    assert "웃음 포인트" in prompts.outline_prompt(spec(), problems)
+
+
+# --- gag tone ---------------------------------------------------------------------
+
+
+def _gag_cuts():
+    return [cut for _, cuts in prompts.GAG_EXAMPLES for cut in cuts]
+
+
+@pytest.mark.parametrize("genre", list(GenreId))
+def test_system_prompt_teaches_the_gag_tone(genre):
+    system = prompts.system_prompt(genre)
+    assert prompts.TONE_GUIDE in system
+    for title, cuts in prompts.GAG_EXAMPLES:
+        assert title in system
+        for cut in cuts:
+            for text in [bubble.text for bubble in cut.bubbles] + cut.sfx:
+                assert text in system, text
+
+
+def test_prompts_ask_for_new_lines_and_a_few_techniques():
+    system = prompts.system_prompt(GenreId.DUNGEON_ADVENTURE)
+    assert "한 줄도 그대로 쓰지 않는다" in system
+    assert "2~4개만" in system
+
+
+def test_gag_examples_cover_the_techniques():
+    cuts = _gag_cuts()
+    assert len(prompts.GAG_EXAMPLES) >= 5
+    assert {cut.effect for cut in cuts} >= set(Effect)
+    assert {bubble.style for cut in cuts for bubble in cut.bubbles} == set(BubbleStyle)
+    assert any(not cut.bubbles for cut in cuts)  # a silent sound-effect cut
+    assert sum(bool(cut.sfx) for cut in cuts) >= len(cuts) * 3 // 4
+
+
+def test_gag_examples_follow_the_content_rules():
+    for cut in _gag_cuts():
+        assert not cut.question_ids(), cut.id
+        for bubble in cut.bubbles:
+            assert len(bubble.text) <= MAX_BUBBLE_CHARS, bubble.text
+        for text in [bubble.text for bubble in cut.bubbles] + cut.sfx:
+            assert banned_words(text) == [], text
+            # Numbers come from the problem only, so the examples show none to copy.
+            assert not any(ch.isdigit() for ch in text), text
+
+
 def test_sample_draft_reassembles(sample):
     problems = [make_problem(q.operation, *q.operands) for q in sample.questions]
     draft = EpisodeDraft.model_validate(episode_to_draft(sample))
     episode = assemble_episode(spec(), problems, draft, model="m", prompt_version="v")
-    assert check_episode(episode).issues == []
+    # Labelled as LLM output, every sample line now counts as a copy of the prompt example.
+    issues = check_episode(episode).issues
+    assert {issue.code for issue in issues} == {"copied_example_line"}
     assert sorted(c.id for c in episode.all_cuts()) == sorted(c.id for c in sample.all_cuts())
 
 

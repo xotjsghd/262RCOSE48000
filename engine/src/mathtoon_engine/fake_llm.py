@@ -85,7 +85,7 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "blank": "솥에 부은 물약은 모두 {{{{{qid}}}}}병!",
             "after": "솥이 빛나며 다음 문이 열렸다.",
             "success": "솥이 환하게 빛났다! 딱 맞는 양이야.",
-            "mishap": "펑! 솥에서 보라색 연기가 피어올랐다.",
+            "mishap": "펑! 솥에서 보라색 연기가 뭉게뭉게 솟았다.",
             "generic": "솥이 부글부글 끓다가 잠잠해졌다.",
             "props": ["🧪", "🧪"],
             "mishap_props": ["💨"],
@@ -234,7 +234,7 @@ def _hint(rule: MisconceptionRuleId, problem: Problem) -> str:
     return {
         MisconceptionRuleId.COMBINE_NUM_DEN: f"분자끼리, 분모끼리 {verb} 안 돼. 분모부터 맞춰 봐!",
         MisconceptionRuleId.NUM_NOT_SCALED: "분모를 바꾸면 분자에도 같은 수를 곱해야 해!",
-        MisconceptionRuleId.BORROW_AS_TEN: f"받아내린 1은 10이 아니라 {big_l}/{big_l}이야!",
+        MisconceptionRuleId.BORROW_AS_TEN: f"받아내린 1은 {big_l}/{big_l}이야. 10이 아니야!",
     }[rule]
 
 
@@ -316,7 +316,7 @@ def _question_scenes(genre: GenreId, qid: str, problem: Problem) -> dict[str, An
                     f"{qid}_generic_1",
                     bg,
                     [hero_left, _char(_BUDDY, "neutral", "stand", "right")],
-                    [("narrator", setting["generic"]), (_HERO, "어? 이게 아닌가 봐.", "thought")],
+                    [("narrator", setting["generic"]), (_HERO, "어라? 뭔가 이상한데?", "thought")],
                     effect="shake",
                     sfx=setting["generic_sfx"],
                 ),

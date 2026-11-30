@@ -2,7 +2,7 @@ import copy
 
 import pytest
 
-from mathtoon_engine.checks import BANNED_EXPRESSIONS, check_episode
+from mathtoon_engine.checks import BANNED_EXPRESSIONS, banned_words, check_episode
 from mathtoon_engine.schema import MAX_MAIN_CUTS, CheckSeverity, Episode
 
 
@@ -97,6 +97,11 @@ def test_banned_word_next_to_dough_is_still_caught(sample_data):
     assert not passed and "banned_expression" in codes
 
 
+def test_banned_words_lists_every_match():
+    assert banned_words("바보 같은 반죽을 때려") == ["바보", "때려"]
+    assert banned_words("반죽이 부풀었다") == []
+
+
 def test_banned_expression_in_sfx(sample_data):
     main_cut(sample_data, "c01")["sfx"] = ["바보"]
     report = check_episode(Episode.model_validate(sample_data))
@@ -111,6 +116,38 @@ def test_background_outside_genre(sample_data):
     assert [(i.code, i.path) for i in report.issues] == [
         ("background_outside_genre", "questions[0].correct.cuts[0].background")
     ]
+
+
+def _as_llm(data: dict) -> None:
+    data["meta"] = {"author": "llm", "model": "m", "prompt_version": "v"}
+
+
+def _copied_paths(data: dict) -> set[str]:
+    report = check_episode(Episode.model_validate(data))
+    assert report.passed
+    return {issue.path for issue in report.issues if issue.code == "copied_example_line"}
+
+
+def test_llm_episode_reusing_a_sample_line_is_a_warning(sample_data):
+    _as_llm(sample_data)
+    assert "cuts[0].bubbles[1]" in _copied_paths(sample_data)
+
+
+def test_copied_example_line_ignores_spacing_and_punctuation(sample_data):
+    _as_llm(sample_data)
+    main_cut(sample_data, "c02")["bubbles"][0]["text"] = "또  시작이네..."  # example: 또 시작이네…
+    assert "cuts[1].bubbles[0]" in _copied_paths(sample_data)
+
+
+def test_short_common_lines_are_not_copies(sample_data):
+    _as_llm(sample_data)
+    main_cut(sample_data, "c02")["bubbles"][0]["text"] = "가 보자고!"
+    assert "cuts[1].bubbles[0]" not in _copied_paths(sample_data)
+
+
+def test_human_episodes_may_reuse_lines(sample_data):
+    main_cut(sample_data, "c02")["bubbles"][0]["text"] = "또 시작이네…"
+    assert _copied_paths(sample_data) == set()
 
 
 def _pad_main_story(data: dict, total: int) -> None:

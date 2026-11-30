@@ -5,6 +5,7 @@ Generation runs in two steps: an outline, then the full episode draft.
 
 from __future__ import annotations
 
+from functools import cache
 from pathlib import Path
 
 from mathtoon_engine.draft import Outline, dumps, episode_to_draft
@@ -23,6 +24,8 @@ from mathtoon_engine.schema import (
     MAX_SFX_PER_CUT,
     MIN_MAIN_CUTS,
     UNIT_LABELS,
+    BackgroundId,
+    Cut,
     Episode,
     Expression,
     GenerationSpec,
@@ -32,7 +35,7 @@ from mathtoon_engine.schema import (
     Position,
 )
 
-PROMPT_VERSION = "gen-v4"
+PROMPT_VERSION = "gen-v5"
 
 SAMPLE_EPISODE_PATH = Path(__file__).resolve().parents[3] / "content" / "sample_episode.json"
 
@@ -86,6 +89,219 @@ STORY_RULES = """\
 - 해설은 루트가 분수 막대로 계산 과정을 보여 주고, 마지막에 정답을 말한다.
 - 초등 5학년이 읽기 쉬운 짧은 문장으로 쓴다."""
 
+TONE_GUIDE = """\
+## 개그 톤 (초등 학습만화 연출 기법)
+- 리듬: 설명 한 컷 → 반응 한 컷. 설명만 두 컷 넘게 이어지지 않게, 사이사이 표정·효과음·한마디로 웃음을 넣는다.
+- 효과음: 사건·감정·움직임이 있는 컷에는 sfx를 넣는다 (펑, 쿵, 다다다, 부들부들, 덜덜, 두근두근, 슬금슬금).
+  대사 없이 효과음만 있는 컷은 긴장이나 반전을 만들 때 쓴다.
+- 허세 → 몸개그 → 한마디: 파이가 자신만만하게 나섰다가 엉뚱하게 실패하고, 루트가 짧고 무심한 한마디로 받는다.
+- 호들갑 → 태연: 루트가 별일 아닌 것에 크게 겁먹으면 파이가 태연하게 정정한다.
+- 뜸 들이기: "그건 바로…"에서 컷을 끊고, 다음 컷에서 두둥(flash)으로 공개한다. 학생이 다음 컷을 넘기고 싶게 만든다.
+- 사물의 반응: 문이 삐지고, 상자가 슬금슬금 따라오고, 그릇이 트림한다. 나레이션과 효과음으로 보여 준다.
+- 실패 장면: 다치지 않는 몸개그(거품 범벅, 머리 위 냄비, 엉덩방아, 둘둘 감김)와 웃긴 대사 한 줄.
+  실패한 사람을 놀리지 않는다. 다시 풀기 전에 루트가 방법을 한 단계만 짚어 준다.
+- 정답 장면: 환호(sparkle, bounce, 짠)와 캐릭터다운 한마디. 파이는 으쓱, 루트는 현실적인 한마디.
+- 속마음(thought) 말풍선으로 작은 혼잣말 개그를 넣는다.
+- 캐릭터 버릇을 반복 개그로 쓴다: 파이의 "가 보자고!", 루트의 잔소리와 겁.
+- 말풍선 하나에는 한 가지 말만, 짧게.
+- 기법은 에피소드마다 2~4개만 골라 이 에피소드의 상황에 맞게 쓴다. 아래 예시 장면을 순서대로 다 넣지 않는다.
+- 다툼은 귀여운 티격태격까지만. 조롱, 남 탓, 무서운 장면, 다치는 장면은 쓰지 않는다."""
+
+_GAG_SPOTS = {"hero": "left", "buddy": "right"}
+
+
+def _gag_cut(
+    cut_id: str,
+    faces: dict[str, str],
+    bubbles: list[tuple[str, str, str]],
+    effect: str | None = None,
+    sfx: tuple[str, ...] = (),
+) -> Cut:
+    """One cut of a gag example. faces: {"hero": expression}; bubbles: (speaker, style, text)."""
+    return Cut.model_validate(
+        {
+            "id": cut_id,
+            "background": BackgroundId.DUNGEON_HALL,  # not shown in the prompt
+            "effect": effect,
+            "sfx": list(sfx),
+            "characters": [
+                {"id": who, "expression": face, "pose": "stand", "position": _GAG_SPOTS[who]}
+                for who, face in faces.items()
+            ],
+            "bubbles": [{"speaker": s, "style": st, "text": t} for s, st, t in bubbles],
+        }
+    )
+
+
+# Our own example scenes with Pi and Root, one per technique in TONE_GUIDE.
+# They carry no numbers so the model has nothing to copy into the math.
+GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
+    (
+        "허세 → 몸개그 → 한마디",
+        (
+            _gag_cut(
+                "boast_1",
+                {"hero": "happy", "buddy": "confused"},
+                [
+                    ("hero", "shout", "이런 문쯤은 한 번에 열지! 내가 누구야?"),
+                    ("buddy", "thought", "또 시작이네…"),
+                ],
+                effect="bounce",
+                sfx=("척",),
+            ),
+            _gag_cut(
+                "boast_2",
+                {"hero": "surprised"},
+                [
+                    ("narrator", "normal", "파이가 힘껏 민 문은 꿈쩍도 하지 않았다."),
+                    ("hero", "normal", "…오늘은 문이 좀 수줍은가 봐."),
+                ],
+                effect="shake",
+                sfx=("쿵", "띠용"),
+            ),
+            _gag_cut(
+                "boast_3",
+                {"hero": "confused", "buddy": "neutral"},
+                [("buddy", "normal", "이 문은 힘이 아니라 숫자로 여는 거야.")],
+                sfx=("휘잉",),
+            ),
+        ),
+    ),
+    (
+        "호들갑 → 태연한 정정",
+        (
+            _gag_cut(
+                "fuss_1",
+                {"hero": "neutral", "buddy": "surprised"},
+                [
+                    ("buddy", "shout", "으아아! 저기 괴물이 숨어 있어!"),
+                    ("hero", "normal", "루트, 저건 내 배낭 그림자야."),
+                ],
+                effect="shake",
+                sfx=("덜덜",),
+            ),
+            _gag_cut(
+                "fuss_2",
+                {"hero": "happy", "buddy": "confused"},
+                [
+                    ("buddy", "normal", "…알아. 네가 겁먹나 시험해 본 거야."),
+                    ("hero", "thought", "목소리가 아직 떨리는데…"),
+                ],
+                sfx=("흠흠",),
+            ),
+        ),
+    ),
+    (
+        "뜸 들이기 → 두둥 공개",
+        (
+            _gag_cut(
+                "reveal_1",
+                {"hero": "surprised", "buddy": "happy"},
+                [("buddy", "normal", "이 문을 여는 방법은 딱 하나. 그건 바로…")],
+                sfx=("두근두근",),
+            ),
+            _gag_cut(
+                "reveal_2",
+                {"hero": "confused", "buddy": "happy"},
+                [
+                    ("buddy", "shout", "정확한 수를 외치는 거야!"),
+                    ("hero", "thought", "그거 아까도 들은 것 같은데…"),
+                ],
+                effect="flash",
+                sfx=("두둥",),
+            ),
+        ),
+    ),
+    (
+        "실패 장면: 다치지 않는 몸개그 → 방법 한 단계 짚기",
+        (
+            _gag_cut(
+                "mishap_1",
+                {"hero": "surprised"},
+                [
+                    ("narrator", "normal", "펑! 무지갯빛 거품이 사방으로 쏟아졌다."),
+                    ("hero", "shout", "푸흡! 거품이 입에… 어, 딸기 맛이네?"),
+                ],
+                effect="boom",
+                sfx=("펑", "퐁퐁"),
+            ),
+            _gag_cut(
+                "mishap_2",
+                {"hero": "confused", "buddy": "neutral"},
+                [
+                    ("buddy", "normal", "맛은 나중에! 조각 크기부터 같은지 봐."),
+                    ("hero", "thought", "조각 크기… 그걸 깜빡했네."),
+                ],
+                sfx=("뽀득",),
+            ),
+        ),
+    ),
+    (
+        "대사 없는 효과음 컷 → 반전",
+        (
+            _gag_cut("silent_1", {"hero": "neutral"}, [], sfx=("슬금슬금",)),
+            _gag_cut(
+                "silent_2",
+                {"hero": "surprised", "buddy": "surprised"},
+                [
+                    ("narrator", "normal", "보물 상자가 몰래 파이를 따라오고 있었다."),
+                    ("hero", "shout", "방금… 상자가 걸어온 거야?!"),
+                ],
+                effect="shake",
+                sfx=("움찔",),
+            ),
+        ),
+    ),
+    (
+        "정답 장면: 환호 → 캐릭터다운 한마디",
+        (
+            _gag_cut(
+                "cheer_1",
+                {"hero": "happy", "buddy": "happy"},
+                [
+                    ("hero", "shout", "봤지? 역시 나야, 나!"),
+                    ("buddy", "thought", "아까 손 떨던 건 못 본 걸로 할게."),
+                ],
+                effect="sparkle",
+                sfx=("짠", "반짝"),
+            ),
+        ),
+    ),
+)
+
+_SPEAKER_NAMES = {"hero": "파이", "buddy": "루트", "narrator": "나레이션"}
+_CHARACTER_NAMES = {"hero": "파이", "buddy": "루트"}
+
+
+def _gag_line(cut: Cut) -> str:
+    staging = []
+    if cut.effect:
+        staging.append(f"effect {cut.effect.value}")
+    if cut.sfx:
+        staging.append("sfx " + "·".join(cut.sfx))
+    faces = ", ".join(
+        f"{_CHARACTER_NAMES[c.id.value]} {c.expression.value}" for c in cut.characters
+    )
+    talk = " / ".join(
+        f'{_SPEAKER_NAMES[b.speaker.value]}({b.style.value}): "{b.text}"' for b in cut.bubbles
+    )
+    return f"- [{' | '.join(staging) or '연출 없음'}] [표정: {faces}] {talk or '(대사 없음)'}"
+
+
+def _gag_examples() -> str:
+    lines = [
+        "## 개그 예시 장면 (우리 캐릭터로 만든 예시)",
+        "- 기법만 참고한다. 예시와 샘플 에피소드의 대사는 한 줄도 그대로 쓰지 않는다 "
+        "(같은 문장은 검사에서 걸린다).",
+        "- 예시의 상황과 소품(밀어도 안 열리는 문, 괴물로 착각한 그림자, 몰래 따라오는 상자, "
+        "거품 범벅)도 다시 쓰지 않는다.",
+    ]
+    for title, cuts in GAG_EXAMPLES:
+        lines.append(f"### {title}")
+        lines.extend(_gag_line(cut) for cut in cuts)
+    return "\n".join(lines)
+
+
 MATH_RULES = """\
 ## 숫자 규칙
 - 숫자는 주어진 문항의 값만 쓴다. 새로운 수를 만들거나 계산 결과를 바꾸지 않는다.
@@ -101,6 +317,8 @@ def system_prompt(genre: GenreId) -> str:
             GENRE_WORLDS[genre],
             CHARACTERS,
             STORY_RULES,
+            TONE_GUIDE,
+            _gag_examples(),
             MATH_RULES,
         ]
     )
@@ -162,6 +380,7 @@ def outline_prompt(spec: GenerationSpec, problems: list[Problem]) -> str:
   ]
 }}
 questions의 id는 {ids} 순서 그대로 쓴다.
+beats에는 장면마다 웃음 포인트(위 개그 기법 중 하나)를 함께 적는다. 예) "파이가 허세 부리며 문을 밀지만 꿈쩍도 안 함"
 샘플과 같은 상황(물약 섞기, 밧줄)은 운영자 요청이 없으면 피한다."""
 
 
@@ -209,14 +428,31 @@ def _format_rules(problems: list[Problem], genre: GenreId) -> str:
 {_id_lists(genre)}"""
 
 
-def _example() -> str:
+@cache
+def _sample() -> Episode | None:
     try:
-        sample = Episode.model_validate_json(SAMPLE_EPISODE_PATH.read_text(encoding="utf-8"))
+        return Episode.model_validate_json(SAMPLE_EPISODE_PATH.read_text(encoding="utf-8"))
     except OSError:
+        return None
+
+
+@cache
+def example_lines() -> tuple[str, ...]:
+    """Every bubble line the prompts show (gag examples and the sample episode)."""
+    cuts = [cut for _, scene in GAG_EXAMPLES for cut in scene]
+    sample = _sample()
+    if sample is not None:
+        cuts += list(sample.all_cuts())
+    return tuple(bubble.text for cut in cuts for bubble in cut.bubbles)
+
+
+def _example() -> str:
+    sample = _sample()
+    if sample is None:
         return ""
     return (
-        "\n\n## 예시 (형식과 문체 참고용. 상황, 대사, 배경은 이 에피소드에 맞게 새로 쓴다)\n"
-        + dumps(episode_to_draft(sample))
+        "\n\n## 예시 (형식과 문체 참고용. 상황, 대사, 배경은 이 에피소드에 맞게 새로 쓰고, "
+        "대사는 한 줄도 그대로 쓰지 않는다)\n" + dumps(episode_to_draft(sample))
     )
 
 

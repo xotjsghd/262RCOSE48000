@@ -79,7 +79,9 @@
       "id": "c03",
       "background": "bg_potion_room",
       "effect": null,
-      "sfx": [],
+      "sfx": [
+        "끄응"
+      ],
       "props": [
         "🚪",
         "🔒"
@@ -93,21 +95,21 @@
         },
         {
           "id": "buddy",
-          "expression": "neutral",
-          "pose": "point",
+          "expression": "confused",
+          "pose": "stand",
           "position": "right"
         }
       ],
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "첫 번째 방, 물약 방. 안쪽에 굳게 닫힌 문이 있다.",
+          "text": "첫 번째 방, 물약 방. 파이가 안쪽 문을 힘껏 밀었다.",
           "style": "normal"
         },
         {
-          "speaker": "buddy",
-          "text": "저 문은 마법 솥에 물약을 부어야 열린대.",
-          "style": "normal"
+          "speaker": "hero",
+          "text": "끄응… 이 문, 꿈쩍도 안 하잖아?",
+          "style": "shout"
         }
       ],
       "diagrams": []
@@ -138,7 +140,7 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "빨간 물약 1/2병, 파란 물약 1/3병을 모두 붓고,",
+          "text": "힘으론 안 열려. 솥에 빨간 물약 1/2병, 파란 물약 1/3병!",
           "style": "normal"
         },
         {
@@ -218,14 +220,14 @@
       ],
       "bubbles": [
         {
-          "speaker": "narrator",
-          "text": "솥이 빛나자 안쪽 문이 철컥 열렸다.",
-          "style": "normal"
+          "speaker": "hero",
+          "text": "봤지? 문은 힘이 아니라 머리로 여는 거라고!",
+          "style": "shout"
         },
         {
-          "speaker": "hero",
-          "text": "물약 방 통과! 다음으로 가자!",
-          "style": "normal"
+          "speaker": "buddy",
+          "text": "아까 힘으로 밀던 건 누구더라…",
+          "style": "thought"
         }
       ],
       "diagrams": []
@@ -234,7 +236,9 @@
       "id": "c07",
       "background": "bg_dungeon_hall",
       "effect": null,
-      "sfx": [],
+      "sfx": [
+        "덜덜"
+      ],
       "props": [
         "🕳️",
         "⭐"
@@ -242,8 +246,8 @@
       "characters": [
         {
           "id": "hero",
-          "expression": "surprised",
-          "pose": "point",
+          "expression": "neutral",
+          "pose": "stand",
           "position": "left"
         },
         {
@@ -255,13 +259,13 @@
       ],
       "bubbles": [
         {
-          "speaker": "narrator",
-          "text": "문 너머에는 깊은 구덩이가 있었다.",
-          "style": "normal"
+          "speaker": "buddy",
+          "text": "으아아, 구덩이가 너무 깊어! 난 높은 데 무서워!",
+          "style": "shout"
         },
         {
           "speaker": "hero",
-          "text": "저기 바닥에서 반짝이는 거, 별 조각이야!",
+          "text": "루트, 넌 날 수 있잖아.",
           "style": "normal"
         }
       ],
@@ -292,12 +296,12 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "마법 밧줄은 3 1/6m. 그중 1 2/3m는 기둥에 묶어야 해.",
+          "text": "…아무튼! 밧줄은 3 1/6m. 그중 1 2/3m는 기둥에 묶어야 해.",
           "style": "normal"
         },
         {
           "speaker": "buddy",
-          "text": "남은 길이를 외치면 밧줄이 그만큼 풀릴 거야.",
+          "text": "남은 길이를 외치면 바닥의 별 조각까지 밧줄이 풀려.",
           "style": "normal"
         }
       ],
@@ -369,7 +373,9 @@
       "id": "c11",
       "background": "bg_dungeon_hall",
       "effect": "bounce",
-      "sfx": [],
+      "sfx": [
+        "짠"
+      ],
       "props": [
         "🎉"
       ],
@@ -389,14 +395,14 @@
       ],
       "bubbles": [
         {
-          "speaker": "buddy",
-          "text": "잘했어, 파이! 조각 규칙을 제대로 익혔네.",
-          "style": "normal"
+          "speaker": "hero",
+          "text": "별 조각 획득! 이 몸의 활약 봤지?",
+          "style": "shout"
         },
         {
-          "speaker": "hero",
-          "text": "다음 방도 문제없어! 가 보자고!",
-          "style": "normal"
+          "speaker": "buddy",
+          "text": "올라갈 방법은 생각해 뒀으려나…",
+          "style": "thought"
         }
       ],
       "diagrams": []
@@ -487,7 +493,7 @@
                 },
                 {
                   "speaker": "hero",
-                  "text": "콜록콜록! 왜 이렇게 된 거야?",
+                  "text": "콜록! 내 머리가 보라색 솜사탕이 됐어!",
                   "style": "shout"
                 }
               ],
@@ -550,7 +556,7 @@
               "background": "bg_potion_room",
               "effect": null,
               "sfx": [
-                "치이익"
+                "꺼억"
               ],
               "props": [
                 "♨️"
@@ -572,7 +578,7 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "치이익… 물약이 조금 끓다가 식어 버렸다.",
+                  "text": "솥이 '꺼억' 하고 작은 트림만 했다.",
                   "style": "normal"
                 },
                 {
@@ -683,7 +689,8 @@
             "background": "bg_potion_room",
             "effect": null,
             "sfx": [
-              "부글부글"
+              "부글부글",
+              "퐁퐁"
             ],
             "props": [
               "🫧"
@@ -705,7 +712,7 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "솥이 부글부글 끓다가 잠잠해졌다. 문은 그대로다.",
+                "text": "솥이 부글부글 끓더니 비눗방울만 퐁퐁 나왔다.",
                 "style": "normal"
               },
               {
@@ -870,7 +877,7 @@
               "background": "bg_dungeon_hall",
               "effect": "shake",
               "sfx": [
-                "툭"
+                "둘둘"
               ],
               "props": [
                 "🪢",
@@ -887,12 +894,12 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "밧줄이 외친 길이만큼 늘어나려다 툭 풀려 버렸다!",
+                  "text": "밧줄이 너무 길게 풀려서 파이를 둘둘 감아 버렸다!",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "으아, 슬라임 웅덩이로 떨어진다!",
+                  "text": "으읍! 나 지금 김밥 된 거야?",
                   "style": "shout"
                 }
               ],
@@ -966,7 +973,7 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "밧줄이 외친 길이보다 짧아서 파이는 슬라임 웅덩이에 퐁당!",
+                  "text": "밧줄이 너무 길게 풀려서 파이는 바닥 슬라임에 퐁당!",
                   "style": "normal"
                 },
                 {
@@ -1100,7 +1107,7 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "밧줄이 이리저리 꼬여서 매듭이 생겨 버렸다.",
+                "text": "밧줄이 제멋대로 꼬이더니 커다란 리본이 됐다.",
                 "style": "normal"
               },
               {

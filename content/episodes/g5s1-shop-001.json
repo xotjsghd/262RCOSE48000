@@ -1,0 +1,1865 @@
+{
+  "schema_version": "1.0",
+  "id": "g5s1-shop-001",
+  "unit": "g5s1_frac_add_sub",
+  "genre": "magic_shop",
+  "title": "고양이 손님과 생선 파이 대작전",
+  "summary": "말하는 고양이 손님이 생일 생선 파이를 주문한다. 파이와 루트는 반죽 무게를 맞추고 리본 길이를 계산해 포장까지 끝내야 한다.",
+  "meta": {
+    "author": "llm",
+    "model": "claude-opus-5-5",
+    "prompt_version": "gen-v5"
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_shop_front",
+      "effect": "shake",
+      "sfx": [
+        "딸랑",
+        "덜덜"
+      ],
+      "props": [
+        "🚪",
+        "🔔"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "으아아! 문을 긁는 수상한 소리가 나!",
+          "style": "shout"
+        },
+        {
+          "speaker": "hero",
+          "text": "루트, 손님이 앞발로 노크하는 거야.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [
+        "폴짝"
+      ],
+      "props": [
+        "🐱",
+        "📜"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "고양이 손님이 계산대에 폴짝 올라와 주문서를 내밀었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "\"내 생일 생선 파이를 만들어 줘냥!\"",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_shop_front",
+      "effect": "bounce",
+      "sfx": [
+        "척"
+      ],
+      "props": [
+        "🐱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "파이는 내 전문이지! 이름부터 파이잖아. 가 보자고!",
+          "style": "shout"
+        },
+        {
+          "speaker": "buddy",
+          "text": "벌써부터 불안한데…",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c04",
+      "background": "bg_shop_kitchen",
+      "effect": "shake",
+      "sfx": [
+        "쿵",
+        "풀썩"
+      ],
+      "props": [
+        "🌾",
+        "💨"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "주방으로 달려간 파이가 밀가루 포대에 엉덩방아를 찧었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "이름이 같다고 실력도 같은 건 아니야.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c05",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [
+        "꺼억",
+        "들썩"
+      ],
+      "props": [
+        "⚖️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "마법 저울이 트림하듯 뚜껑을 들썩였다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "흰 반죽 1/2kg과 노란 반죽 3/4kg을 합친 만큼만 받겠대.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "흰 반죽 1/2kg"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "노란 반죽 3/4kg"
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [
+        "두근두근"
+      ],
+      "props": [
+        "⚖️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "저울은 외친 무게만큼만 반죽을 오븐에 넘겨.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "그러니까 외칠 무게는 바로…",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_shop_kitchen",
+      "effect": "flash",
+      "sfx": [
+        "두둥"
+      ],
+      "props": [
+        "⚖️",
+        "✨"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "두 반죽을 더한 무게야!",
+          "style": "shout"
+        },
+        {
+          "speaker": "hero",
+          "text": "그건 나도 알거든?",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "⚖️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "좋아, 저울아! 반죽은 모두 {{q1}}kg!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c09",
+      "background": "bg_shop_kitchen",
+      "effect": "sparkle",
+      "sfx": [
+        "흐음",
+        "반짝"
+      ],
+      "props": [
+        "🔥",
+        "🎵"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "들었지? 오븐도 내 실력에 콧노래를 부르잖아!",
+          "style": "shout"
+        },
+        {
+          "speaker": "buddy",
+          "text": "아직 포장이 남았어.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [
+        "땡",
+        "꿀꺽"
+      ],
+      "props": [
+        "🥧",
+        "🐱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        }
+      ],
+      "bubbles": [],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_shop_kitchen",
+      "effect": "shake",
+      "sfx": [
+        "움찔"
+      ],
+      "props": [
+        "🐱",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "고양이 손님이 파이 상자에 코를 박으려 했다!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "손님, 잠깐! 포장부터 해야 해요!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_shop_storage",
+      "effect": null,
+      "sfx": [
+        "살금살금"
+      ],
+      "props": [
+        "🐾"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        }
+      ],
+      "bubbles": [],
+      "diagrams": []
+    },
+    {
+      "id": "c13",
+      "background": "bg_shop_storage",
+      "effect": "shake",
+      "sfx": [
+        "움찔"
+      ],
+      "props": [
+        "🐾",
+        "🐱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "으악! 바닥에 수상한 발자국이!",
+          "style": "shout"
+        },
+        {
+          "speaker": "hero",
+          "text": "손님, 창고는 출입 금지예요~",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c14",
+      "background": "bg_shop_storage",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🎀",
+        "⚙️",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "리본 기계에 리본이 2 5/12m 감겨 있어.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "상자에 1 2/3m를 쓰고, 남은 길이를 외치면 나비 리본이 돼.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c15",
+      "background": "bg_shop_storage",
+      "effect": "bounce",
+      "sfx": [
+        "덜컹"
+      ],
+      "props": [
+        "⚙️",
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "리본 기계가 삐진 듯 덜컹거렸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "걱정 마! 리본 묶기는 눈 감고도 하지!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c16",
+      "background": "bg_shop_storage",
+      "effect": "shake",
+      "sfx": [
+        "콩",
+        "띠용"
+      ],
+      "props": [
+        "⚙️",
+        "💫"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "진짜로 눈을 감은 파이가 기계 손잡이에 머리를 콩!",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "눈은 뜨고 계산하자.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c17",
+      "background": "bg_shop_storage",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "리본 기계야, 남은 리본은 {{q2}}m야!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c18",
+      "background": "bg_shop_storage",
+      "effect": "sparkle",
+      "sfx": [
+        "슈르륵",
+        "짠"
+      ],
+      "props": [
+        "🎀",
+        "📦",
+        "✨"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "예쁜 나비 리본 완성! 역시 내 손은 금손!",
+          "style": "shout"
+        },
+        {
+          "speaker": "buddy",
+          "text": "기계 손이 묶었거든.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c19",
+      "background": "bg_shop_front",
+      "effect": "bounce",
+      "sfx": [
+        "톡",
+        "반짝"
+      ],
+      "props": [
+        "🐱",
+        "⭐",
+        "🎂"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "\"최고의 생일이다냥!\" 손님이 꼬리로 별 조각을 톡 건넸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "별 조각 획득! 다음 주문도 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c20",
+      "background": "bg_shop_front",
+      "effect": "shake",
+      "sfx": [
+        "냐옹",
+        "덜덜"
+      ],
+      "props": [
+        "🐱",
+        "🐈",
+        "🐟"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "생선 파이 냄새를 맡은 고양이들이 가게 앞에 줄을 섰다!",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "파이, 오늘 야근이야…",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "fraction",
+      "operation": "add",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 1,
+          "den": 2
+        },
+        {
+          "whole": 0,
+          "num": 3,
+          "den": 4
+        }
+      ],
+      "answer": {
+        "whole": 1,
+        "num": 1,
+        "den": 4
+      },
+      "misconceptions": [
+        {
+          "rule": "frac.combine_num_den",
+          "value": {
+            "whole": 0,
+            "num": 4,
+            "den": 6
+          },
+          "cuts": [
+            {
+              "id": "q1_combine_1",
+              "background": "bg_shop_kitchen",
+              "effect": "shake",
+              "sfx": [
+                "띵",
+                "꿀꺽"
+              ],
+              "props": [
+                "🐟",
+                "🐱"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "surprised",
+                  "pose": "point",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "narrator",
+                  "text": "반죽이 모자라 손톱만 한 멸치 파이가 나왔다.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "hero",
+                  "text": "어? 손님이 한입에 꿀꺽했어!",
+                  "style": "shout"
+                }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q1_combine_2",
+              "background": "bg_shop_kitchen",
+              "effect": null,
+              "sfx": [
+                "흠흠"
+              ],
+              "props": [
+                "⚖️"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "point",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "buddy",
+                  "text": "4/6kg은 노란 반죽 3/4kg보다도 적어!",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "buddy",
+                  "text": "분자끼리, 분모끼리 더하면 안 돼. 조각 크기부터 맞춰!",
+                  "style": "normal"
+                }
+              ],
+              "diagrams": [
+                {
+                  "type": "fraction_bar",
+                  "den": 4,
+                  "shaded": 3,
+                  "label": "3/4"
+                },
+                {
+                  "type": "fraction_bar",
+                  "den": 6,
+                  "shaded": 4,
+                  "label": "4/6"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rule": "frac.num_not_scaled",
+          "value": {
+            "whole": 1,
+            "num": 0,
+            "den": 4
+          },
+          "cuts": [
+            {
+              "id": "q1_notscaled_1",
+              "background": "bg_shop_kitchen",
+              "effect": "boom",
+              "sfx": [
+                "퐁",
+                "철퍼덕"
+              ],
+              "props": [
+                "🐟",
+                "🥧"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "narrator",
+                  "text": "꼬리 없는 생선 파이가 나오고, 반죽이 퐁 튀었다.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "hero",
+                  "text": "으악, 반죽이 내 머리에 철퍼덕! 모자 같아…",
+                  "style": "shout"
+                }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q1_notscaled_2",
+              "background": "bg_shop_kitchen",
+              "effect": null,
+              "sfx": [
+                "뽀득"
+              ],
+              "props": [],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "point",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "buddy",
+                  "text": "분모만 4로 바꾸고 분자는 그대로 뒀지?",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "buddy",
+                  "text": "1/2을 4조각으로 나누면 몇 조각인지 세어 봐!",
+                  "style": "normal"
+                }
+              ],
+              "diagrams": [
+                {
+                  "type": "fraction_bar",
+                  "den": 2,
+                  "shaded": 1,
+                  "label": "1/2"
+                },
+                {
+                  "type": "fraction_bar",
+                  "den": 4,
+                  "shaded": 1,
+                  "label": "1/4"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_shop_kitchen",
+            "effect": "sparkle",
+            "sfx": [
+              "반짝",
+              "짠"
+            ],
+            "props": [
+              "⚖️",
+              "✨"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "저울이 반짝이며 두 반죽을 모두 오븐으로 넘겼다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "딱 맞았어! 1/2kg + 3/4kg = 1 1/4kg!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_shop_kitchen",
+            "effect": "boom",
+            "sfx": [
+              "펑",
+              "콜록"
+            ],
+            "props": [
+              "⛄",
+              "💨"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "헷갈린 저울이 밀가루를 펑 뿜었다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "콜록! 나 눈사람 됐어!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [
+              "털썩"
+            ],
+            "props": [
+              "⚖️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/2과 3/4은 조각 크기가 서로 달라.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "분모를 4로 맞춘 다음 더해 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/2의 분모와 분자에 2를 곱하면 2/4야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "오, 조각 크기가 3/4이랑 같아졌다!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "1/2"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 2,
+                "label": "1/2 = 2/4"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2/4 + 3/4 = 5/4. 조각이 5개야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "4조각이 모이면 1이니까, 5/4는 1 1/4!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 2,
+                "label": "흰 반죽 2/4"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "노란 반죽 3/4"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_3",
+            "background": "bg_shop_kitchen",
+            "effect": "flash",
+            "sfx": [
+              "번쩍"
+            ],
+            "props": [
+              "⚖️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "그러니까 두 반죽은 모두 1 1/4kg이야!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 저울아, 1 1/4kg!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 4,
+                "label": "1"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 1,
+                "label": "1/4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "sub",
+      "operands": [
+        {
+          "whole": 2,
+          "num": 5,
+          "den": 12
+        },
+        {
+          "whole": 1,
+          "num": 2,
+          "den": 3
+        }
+      ],
+      "answer": {
+        "whole": 0,
+        "num": 3,
+        "den": 4
+      },
+      "misconceptions": [
+        {
+          "rule": "frac.combine_num_den",
+          "value": {
+            "whole": 1,
+            "num": 3,
+            "den": 9
+          },
+          "cuts": [
+            {
+              "id": "q2_combine_1",
+              "background": "bg_shop_storage",
+              "effect": "shake",
+              "sfx": [
+                "슈르륵",
+                "둘둘"
+              ],
+              "props": [
+                "🎀",
+                "🎁"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "narrator",
+                  "text": "리본이 너무 길게 나와 창고 선반을 선물처럼 감았다!",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "hero",
+                  "text": "오늘 선반 생일이었어?!",
+                  "style": "shout"
+                }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q2_combine_2",
+              "background": "bg_shop_storage",
+              "effect": null,
+              "sfx": [
+                "끙차"
+              ],
+              "props": [
+                "🎀"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "point",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "buddy",
+                  "text": "분모 12에서 3을 빼서 9가 됐지? 분모는 빼는 게 아니야.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "buddy",
+                  "text": "5/12와 2/3, 조각 크기부터 같게 맞춰 봐!",
+                  "style": "normal"
+                }
+              ],
+              "diagrams": [
+                {
+                  "type": "fraction_bar",
+                  "den": 12,
+                  "shaded": 5,
+                  "label": "5/12"
+                },
+                {
+                  "type": "fraction_bar",
+                  "den": 3,
+                  "shaded": 2,
+                  "label": "2/3"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rule": "frac.num_not_scaled",
+          "value": {
+            "whole": 1,
+            "num": 3,
+            "den": 12
+          },
+          "cuts": [
+            {
+              "id": "q2_notscaled_1",
+              "background": "bg_shop_storage",
+              "effect": "shake",
+              "sfx": [
+                "줄줄",
+                "다다다"
+              ],
+              "props": [
+                "🎀",
+                "🐱"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "surprised",
+                  "pose": "point",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "narrator",
+                  "text": "긴 리본이 선반을 따라 줄줄 풀리고, 손님이 끝을 쫓아갔다!",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "hero",
+                  "text": "손님, 리본 끝은 장난감이 아니에요!",
+                  "style": "shout"
+                }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q2_notscaled_2",
+              "background": "bg_shop_storage",
+              "effect": null,
+              "sfx": [
+                "헥헥"
+              ],
+              "props": [],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "point",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "buddy",
+                  "text": "2/3을 2/12로 바꿨지? 분자도 바꿔야 해.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "buddy",
+                  "text": "2/3을 12조각으로 나누면 몇 조각인지 세어 봐!",
+                  "style": "normal"
+                }
+              ],
+              "diagrams": [
+                {
+                  "type": "fraction_bar",
+                  "den": 3,
+                  "shaded": 2,
+                  "label": "2/3"
+                },
+                {
+                  "type": "fraction_bar",
+                  "den": 12,
+                  "shaded": 2,
+                  "label": "2/12"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rule": "frac.borrow_as_ten",
+          "value": {
+            "whole": 0,
+            "num": 7,
+            "den": 12
+          },
+          "cuts": [
+            {
+              "id": "q2_borrow_1",
+              "background": "bg_shop_storage",
+              "effect": "shake",
+              "sfx": [
+                "쪼르르",
+                "뾰로통"
+              ],
+              "props": [
+                "🎀",
+                "📦"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "surprised",
+                  "pose": "point",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "narrator",
+                  "text": "리본이 짧아 꼬마 나비 리본이 되더니 상자 밑에 숨었다.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "hero",
+                  "text": "리본아, 삐지지 말고 나와 봐!",
+                  "style": "shout"
+                }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q2_borrow_2",
+              "background": "bg_shop_storage",
+              "effect": null,
+              "sfx": [
+                "흠흠"
+              ],
+              "props": [],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "point",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "buddy",
+                  "text": "받아내린 1은 10이 아니라 12/12야!",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "buddy",
+                  "text": "5/12에 12/12를 더한 뒤 다시 빼 봐.",
+                  "style": "normal"
+                }
+              ],
+              "diagrams": [
+                {
+                  "type": "fraction_bar",
+                  "den": 12,
+                  "shaded": 12,
+                  "label": "받아내린 1 = 12/12"
+                }
+              ]
+            }
+          ]
+        }
+      ],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_shop_storage",
+            "effect": "sparkle",
+            "sfx": [
+              "슈르륵",
+              "반짝"
+            ],
+            "props": [
+              "🎀",
+              "📦",
+              "✨"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "리본 기계가 딱 맞는 길이로 리본을 뽑아냈다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "3/4m, 정확해! 상자도 뿌듯해서 반짝이네.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_shop_storage",
+            "effect": "boom",
+            "sfx": [
+              "펑",
+              "에취"
+            ],
+            "props": [
+              "🌸",
+              "🌼"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "리본 기계가 꽃가루를 펑 뿜었다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "에취! 창고에 봄이 왔어!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_shop_storage",
+            "effect": null,
+            "sfx": [
+              "킁킁"
+            ],
+            "props": [
+              "⚙️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2 5/12에서 1 2/3을 빼야 해.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "분모를 12로 맞추고, 모자라면 받아내림!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_shop_storage",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2/3은 8/12야. 그러니까 1 2/3은 1 8/12!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "근데 5/12에서 8/12는 못 빼잖아?",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 2,
+                "label": "2/3"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 8,
+                "label": "2/3 = 8/12"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_shop_storage",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "그래서 1을 12/12로 받아내려. 2 5/12는 1 17/12!",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1 17/12 − 1 8/12 = 9/12야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 12,
+                "label": "받아내린 1 = 12/12"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 5,
+                "label": "원래 있던 5/12"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 9,
+                "label": "17/12 − 8/12 = 9/12"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_3",
+            "background": "bg_shop_storage",
+            "effect": "flash",
+            "sfx": [
+              "번쩍"
+            ],
+            "props": [
+              "🎀"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "9/12를 약분하면 3/4. 남은 리본은 3/4m야!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 리본 기계야, 3/4m!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 9,
+                "label": "9/12"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "9/12 = 3/4"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}
