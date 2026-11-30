@@ -9,6 +9,10 @@
     {
       "id": "c01",
       "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [
+        "두둥"
+      ],
       "props": [
         "🚪",
         "✨"
@@ -24,11 +28,13 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "옛 대마법사가 '온전한 별'을 조각내어 숨긴 곳, 조각의 미궁."
+          "text": "옛 대마법사가 '온전한 별'을 조각내어 숨긴 곳, 조각의 미궁.",
+          "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "드디어 왔다! 첫 번째 별 조각, 내가 찾고 말 거야!"
+          "text": "드디어 왔다! 첫 번째 별 조각, 내가 찾고 말 거야!",
+          "style": "shout"
         }
       ],
       "diagrams": []
@@ -36,6 +42,8 @@
     {
       "id": "c02",
       "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
       "props": [
         "🗺️"
       ],
@@ -56,11 +64,13 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "파이, 진짜 들어가게? 조각 규칙을 모르면 큰일 난다고!"
+          "text": "파이, 진짜 들어가게? 조각 규칙을 모르면 큰일 난다고!",
+          "style": "shout"
         },
         {
           "speaker": "hero",
-          "text": "그러니까 재밌는 거지! 가 보자고!"
+          "text": "그러니까 재밌는 거지! 가 보자고!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -68,6 +78,8 @@
     {
       "id": "c03",
       "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
       "props": [
         "🚪",
         "🔒"
@@ -89,11 +101,13 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "첫 번째 방, 물약 방. 안쪽에 굳게 닫힌 문이 있다."
+          "text": "첫 번째 방, 물약 방. 안쪽에 굳게 닫힌 문이 있다.",
+          "style": "normal"
         },
         {
           "speaker": "buddy",
-          "text": "저 문은 마법 솥에 물약을 부어야 열린대."
+          "text": "저 문은 마법 솥에 물약을 부어야 열린대.",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -101,6 +115,8 @@
     {
       "id": "c04",
       "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
       "props": [
         "🧪",
         "🧪"
@@ -122,11 +138,13 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "빨간 물약 1/2병, 파란 물약 1/3병을 모두 붓고,"
+          "text": "빨간 물약 1/2병, 파란 물약 1/3병을 모두 붓고,",
+          "style": "normal"
         },
         {
           "speaker": "buddy",
-          "text": "부은 양을 정확히 외쳐! 마법 도구는 외친 숫자대로 움직이거든."
+          "text": "부은 양을 정확히 외쳐! 마법 도구는 외친 숫자대로 움직이거든.",
+          "style": "normal"
         }
       ],
       "diagrams": [
@@ -147,6 +165,8 @@
     {
       "id": "c05",
       "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
       "props": [],
       "characters": [
         {
@@ -165,7 +185,8 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "좋아, 솥에 부은 물약은 모두 {{q1}}병!"
+          "text": "좋아, 솥에 부은 물약은 모두 {{q1}}병!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -173,6 +194,10 @@
     {
       "id": "c06",
       "background": "bg_potion_room",
+      "effect": "flash",
+      "sfx": [
+        "철컥"
+      ],
       "props": [
         "🔓",
         "✨"
@@ -194,11 +219,13 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "솥이 빛나자 안쪽 문이 철컥 열렸다."
+          "text": "솥이 빛나자 안쪽 문이 철컥 열렸다.",
+          "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "물약 방 통과! 다음으로 가자!"
+          "text": "물약 방 통과! 다음으로 가자!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -206,6 +233,8 @@
     {
       "id": "c07",
       "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
       "props": [
         "🕳️",
         "⭐"
@@ -227,11 +256,13 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "문 너머에는 깊은 구덩이가 있었다."
+          "text": "문 너머에는 깊은 구덩이가 있었다.",
+          "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "저기 바닥에서 반짝이는 거, 별 조각이야!"
+          "text": "저기 바닥에서 반짝이는 거, 별 조각이야!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -239,6 +270,8 @@
     {
       "id": "c08",
       "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
       "props": [
         "🪢"
       ],
@@ -259,11 +292,13 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "마법 밧줄은 3 1/6m. 그중 1 2/3m는 기둥에 묶어야 해."
+          "text": "마법 밧줄은 3 1/6m. 그중 1 2/3m는 기둥에 묶어야 해.",
+          "style": "normal"
         },
         {
           "speaker": "buddy",
-          "text": "남은 길이를 외치면 밧줄이 그만큼 풀릴 거야."
+          "text": "남은 길이를 외치면 밧줄이 그만큼 풀릴 거야.",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -271,6 +306,8 @@
     {
       "id": "c09",
       "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
       "props": [],
       "characters": [
         {
@@ -289,7 +326,8 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "기둥에 묶고 남은 밧줄은 {{q2}}m야!"
+          "text": "기둥에 묶고 남은 밧줄은 {{q2}}m야!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -297,6 +335,10 @@
     {
       "id": "c10",
       "background": "bg_dungeon_hall",
+      "effect": "sparkle",
+      "sfx": [
+        "반짝"
+      ],
       "props": [
         "🪢",
         "⭐"
@@ -312,11 +354,13 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "파이는 밧줄을 타고 구덩이 바닥까지 내려갔다."
+          "text": "파이는 밧줄을 타고 구덩이 바닥까지 내려갔다.",
+          "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "찾았다! 첫 번째 별 조각!"
+          "text": "찾았다! 첫 번째 별 조각!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -324,6 +368,8 @@
     {
       "id": "c11",
       "background": "bg_dungeon_hall",
+      "effect": "bounce",
+      "sfx": [],
       "props": [
         "🎉"
       ],
@@ -344,11 +390,13 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "잘했어, 파이! 조각 규칙을 제대로 익혔네."
+          "text": "잘했어, 파이! 조각 규칙을 제대로 익혔네.",
+          "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "다음 방도 문제없어! 가 보자고!"
+          "text": "다음 방도 문제없어! 가 보자고!",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -356,6 +404,8 @@
     {
       "id": "c12",
       "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
       "props": [
         "🌟"
       ],
@@ -376,7 +426,8 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "온전한 별까지, 모아야 할 조각은 아직 많다."
+          "text": "온전한 별까지, 모아야 할 조각은 아직 많다.",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -406,6 +457,11 @@
             {
               "id": "q1_combine_1",
               "background": "bg_potion_room",
+              "effect": "boom",
+              "sfx": [
+                "펑",
+                "콜록"
+              ],
               "props": [
                 "💨"
               ],
@@ -426,11 +482,13 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "펑! 솥에서 보라색 연기가 피어올랐다."
+                  "text": "펑! 솥에서 보라색 연기가 피어올랐다.",
+                  "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "콜록콜록! 왜 이렇게 된 거야?"
+                  "text": "콜록콜록! 왜 이렇게 된 거야?",
+                  "style": "shout"
                 }
               ],
               "diagrams": []
@@ -438,6 +496,8 @@
             {
               "id": "q1_combine_2",
               "background": "bg_potion_room",
+              "effect": null,
+              "sfx": [],
               "props": [],
               "characters": [
                 {
@@ -456,11 +516,13 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "2/5병은 빨간 물약 1/2병보다도 적어!"
+                  "text": "2/5병은 빨간 물약 1/2병보다도 적어!",
+                  "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "분자끼리, 분모끼리 더하면 안 돼. 조각 크기부터 맞춰 봐!"
+                  "text": "분자끼리, 분모끼리 더하면 안 돼. 조각 크기부터 맞춰 봐!",
+                  "style": "normal"
                 }
               ],
               "diagrams": [
@@ -486,6 +548,10 @@
             {
               "id": "q1_notscaled_1",
               "background": "bg_potion_room",
+              "effect": null,
+              "sfx": [
+                "치이익"
+              ],
               "props": [
                 "♨️"
               ],
@@ -506,11 +572,13 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "치이익… 물약이 조금 끓다가 식어 버렸다."
+                  "text": "치이익… 물약이 조금 끓다가 식어 버렸다.",
+                  "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "어라? 분모를 6으로 맞췄는데?"
+                  "text": "어라? 분모를 6으로 맞췄는데?",
+                  "style": "thought"
                 }
               ],
               "diagrams": []
@@ -518,6 +586,8 @@
             {
               "id": "q1_notscaled_2",
               "background": "bg_potion_room",
+              "effect": null,
+              "sfx": [],
               "props": [],
               "characters": [
                 {
@@ -536,11 +606,13 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "분모만 바꾸고 분자는 그대로 뒀잖아."
+                  "text": "분모만 바꾸고 분자는 그대로 뒀잖아.",
+                  "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1/2을 6조각으로 나누면 몇 조각인지 세어 봐!"
+                  "text": "1/2을 6조각으로 나누면 몇 조각인지 세어 봐!",
+                  "style": "normal"
                 }
               ],
               "diagrams": [
@@ -566,6 +638,10 @@
           {
             "id": "q1_correct_1",
             "background": "bg_potion_room",
+            "effect": "sparkle",
+            "sfx": [
+              "반짝"
+            ],
             "props": [
               "🧪",
               "✨"
@@ -587,11 +663,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "솥이 환하게 빛나며 '빛의 물약'이 완성됐다!"
+                "text": "솥이 환하게 빛나며 '빛의 물약'이 완성됐다!",
+                "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "딱 맞았어! 1/2병과 1/3병을 더하면 5/6병!"
+                "text": "딱 맞았어! 1/2병과 1/3병을 더하면 5/6병!",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -603,6 +681,10 @@
           {
             "id": "q1_generic_1",
             "background": "bg_potion_room",
+            "effect": null,
+            "sfx": [
+              "부글부글"
+            ],
             "props": [
               "🫧"
             ],
@@ -623,11 +705,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "솥이 부글부글 끓다가 잠잠해졌다. 문은 그대로다."
+                "text": "솥이 부글부글 끓다가 잠잠해졌다. 문은 그대로다.",
+                "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "음… 이게 아닌가?"
+                "text": "음… 이게 아닌가?",
+                "style": "thought"
               }
             ],
             "diagrams": []
@@ -635,6 +719,8 @@
           {
             "id": "q1_generic_2",
             "background": "bg_potion_room",
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -653,11 +739,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "1/2과 1/3은 조각 크기가 서로 달라."
+                "text": "1/2과 1/3은 조각 크기가 서로 달라.",
+                "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "2로도 3으로도 나눠지는 수로 분모를 맞춰 봐!"
+                "text": "2로도 3으로도 나눠지는 수로 분모를 맞춰 봐!",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -669,6 +757,8 @@
           {
             "id": "q1_explain_1",
             "background": "bg_potion_room",
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -687,11 +777,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "분모를 6으로 맞추면 1/2은 3/6, 1/3은 2/6이야."
+                "text": "분모를 6으로 맞추면 1/2은 3/6, 1/3은 2/6이야.",
+                "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "이제 같은 크기 조각끼리 더할 수 있어."
+                "text": "이제 같은 크기 조각끼리 더할 수 있어.",
+                "style": "normal"
               }
             ],
             "diagrams": [
@@ -712,6 +804,8 @@
           {
             "id": "q1_explain_2",
             "background": "bg_potion_room",
+            "effect": "flash",
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -730,11 +824,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "3/6 + 2/6 = 5/6. 그러니까 5/6병!"
+                "text": "3/6 + 2/6 = 5/6. 그러니까 5/6병!",
+                "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "아하! 다시 외칠게. 5/6병!"
+                "text": "아하! 다시 외칠게. 5/6병!",
+                "style": "normal"
               }
             ],
             "diagrams": [
@@ -772,6 +868,10 @@
             {
               "id": "q2_borrow_1",
               "background": "bg_dungeon_hall",
+              "effect": "shake",
+              "sfx": [
+                "툭"
+              ],
               "props": [
                 "🪢",
                 "💦"
@@ -787,11 +887,13 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "밧줄이 외친 길이만큼 늘어나려다 툭 풀려 버렸다!"
+                  "text": "밧줄이 외친 길이만큼 늘어나려다 툭 풀려 버렸다!",
+                  "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "으아, 슬라임 웅덩이로 떨어진다!"
+                  "text": "으아, 슬라임 웅덩이로 떨어진다!",
+                  "style": "shout"
                 }
               ],
               "diagrams": []
@@ -799,6 +901,8 @@
             {
               "id": "q2_borrow_2",
               "background": "bg_dungeon_hall",
+              "effect": null,
+              "sfx": [],
               "props": [],
               "characters": [
                 {
@@ -817,11 +921,13 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "받아내린 1은 10이 아니라 6/6이야!"
+                  "text": "받아내린 1은 10이 아니라 6/6이야!",
+                  "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "3 1/6을 2 7/6으로 바꿔서 다시 빼 봐."
+                  "text": "3 1/6을 2 7/6으로 바꿔서 다시 빼 봐.",
+                  "style": "normal"
                 }
               ],
               "diagrams": [
@@ -841,6 +947,10 @@
             {
               "id": "q2_notscaled_1",
               "background": "bg_dungeon_hall",
+              "effect": "shake",
+              "sfx": [
+                "퐁당"
+              ],
               "props": [
                 "🟢",
                 "💦"
@@ -856,11 +966,13 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "밧줄이 외친 길이보다 짧아서 파이는 슬라임 웅덩이에 퐁당!"
+                  "text": "밧줄이 외친 길이보다 짧아서 파이는 슬라임 웅덩이에 퐁당!",
+                  "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "으악, 끈적끈적해!"
+                  "text": "으악, 끈적끈적해!",
+                  "style": "shout"
                 }
               ],
               "diagrams": []
@@ -868,6 +980,8 @@
             {
               "id": "q2_notscaled_2",
               "background": "bg_dungeon_hall",
+              "effect": null,
+              "sfx": [],
               "props": [],
               "characters": [
                 {
@@ -886,11 +1000,13 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "2/3를 6조각으로 바꿀 때 분자도 바꿔야지."
+                  "text": "2/3를 6조각으로 바꿀 때 분자도 바꿔야지.",
+                  "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1 2/3는 1 4/6이야. 다시 계산해 봐!"
+                  "text": "1 2/3는 1 4/6이야. 다시 계산해 봐!",
+                  "style": "normal"
                 }
               ],
               "diagrams": [
@@ -916,6 +1032,10 @@
           {
             "id": "q2_correct_1",
             "background": "bg_dungeon_hall",
+            "effect": "sparkle",
+            "sfx": [
+              "스르륵"
+            ],
             "props": [
               "🪢",
               "✨"
@@ -937,11 +1057,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "밧줄이 반짝이며 구덩이 바닥까지 딱 맞게 풀렸다!"
+                "text": "밧줄이 반짝이며 구덩이 바닥까지 딱 맞게 풀렸다!",
+                "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "1 1/2m, 정확해!"
+                "text": "1 1/2m, 정확해!",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -953,6 +1075,10 @@
           {
             "id": "q2_generic_1",
             "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [
+              "뱅글뱅글"
+            ],
             "props": [
               "🪢",
               "🌀"
@@ -974,11 +1100,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "밧줄이 이리저리 꼬여서 매듭이 생겨 버렸다."
+                "text": "밧줄이 이리저리 꼬여서 매듭이 생겨 버렸다.",
+                "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "어? 이게 아닌가 봐."
+                "text": "어? 이게 아닌가 봐.",
+                "style": "thought"
               }
             ],
             "diagrams": []
@@ -986,6 +1114,8 @@
           {
             "id": "q2_generic_2",
             "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1004,11 +1134,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "3 1/6에서 1 2/3를 빼야 해."
+                "text": "3 1/6에서 1 2/3를 빼야 해.",
+                "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "분모를 6으로 맞추고, 분수끼리 뺄 수 없으면 받아내림!"
+                "text": "분모를 6으로 맞추고, 분수끼리 뺄 수 없으면 받아내림!",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -1020,6 +1152,8 @@
           {
             "id": "q2_explain_1",
             "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1038,11 +1172,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "1 2/3는 1 4/6. 1/6에서 4/6는 뺄 수 없지?"
+                "text": "1 2/3는 1 4/6. 1/6에서 4/6는 뺄 수 없지?",
+                "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "그래서 3 1/6을 2 7/6으로 바꿔."
+                "text": "그래서 3 1/6을 2 7/6으로 바꿔.",
+                "style": "normal"
               }
             ],
             "diagrams": [
@@ -1063,6 +1199,8 @@
           {
             "id": "q2_explain_2",
             "background": "bg_dungeon_hall",
+            "effect": "flash",
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1081,11 +1219,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "2 7/6 − 1 4/6 = 1 3/6, 즉 1 1/2m야!"
+                "text": "2 7/6 − 1 4/6 = 1 3/6, 즉 1 1/2m야!",
+                "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "알았다! 남은 밧줄은 1 1/2m!"
+                "text": "알았다! 남은 밧줄은 1 1/2m!",
+                "style": "normal"
               }
             ],
             "diagrams": [

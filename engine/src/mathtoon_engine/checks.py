@@ -16,6 +16,7 @@ from mathtoon_engine.rules import (
     rule_answer,
 )
 from mathtoon_engine.schema import (
+    GENRE_BACKGROUNDS,
     MAX_BUBBLE_CHARS,
     MAX_MAIN_CUTS,
     MIN_MAIN_CUTS,
@@ -50,6 +51,8 @@ BANNED_EXPRESSIONS: tuple[str, ...] = (
     "피투성이",
     "때려",
 )
+# Ordinary words that contain a banned substring (반죽이 → 죽이). They are removed before matching.
+SAFE_WORDS: tuple[str, ...] = ("반죽",)
 
 ERROR = CheckSeverity.ERROR
 WARNING = CheckSeverity.WARNING
@@ -58,6 +61,7 @@ WARNING = CheckSeverity.WARNING
 def check_episode(episode: Episode) -> CheckReport:
     issues: list[CheckIssue] = []
     issues += _check_main_story(episode)
+    issues += _check_backgrounds(episode)
     issues += _check_text(episode)
     for index, question in enumerate(episode.questions):
         issues += _check_math(question, f"questions[{index}]")
@@ -96,6 +100,20 @@ def _check_main_story(episode: Episode) -> list[CheckIssue]:
     ]
 
 
+def _check_backgrounds(episode: Episode) -> list[CheckIssue]:
+    allowed = GENRE_BACKGROUNDS[episode.genre]
+    return [
+        _issue(
+            "background_outside_genre",
+            ERROR,
+            f"{cut.id}: {cut.background.value} is not a {episode.genre.value} background",
+            f"{path}.background",
+        )
+        for path, cut in _cuts_with_paths(episode)
+        if cut.background not in allowed
+    ]
+
+
 def _check_text(episode: Episode) -> list[CheckIssue]:
     issues = []
     texts = [("title", episode.title), ("summary", episode.summary)]
@@ -116,10 +134,15 @@ def _check_text(episode: Episode) -> list[CheckIssue]:
         for di, diagram in enumerate(cut.diagrams):
             if diagram.label:
                 texts.append((f"{path}.diagrams[{di}].label", diagram.label))
+        for si, word in enumerate(cut.sfx):
+            texts.append((f"{path}.sfx[{si}]", word))
 
     for path, text in texts:
+        searched = text
+        for safe in SAFE_WORDS:
+            searched = searched.replace(safe, " ")
         for word in BANNED_EXPRESSIONS:
-            if word in text:
+            if word in searched:
                 issues.append(_issue("banned_expression", ERROR, f"'{word}' in: {text}", path))
     return issues
 

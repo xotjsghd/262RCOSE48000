@@ -24,14 +24,28 @@ from mathtoon_engine.llm import (
     create_client,
 )
 from mathtoon_engine.rules import UNIT_PLANS, generate_problems, make_problem
-from mathtoon_engine.schema import GenerationSpec, GenreId, UnitId
+from mathtoon_engine.schema import (
+    GENRE_BACKGROUNDS,
+    MAX_MAIN_CUTS,
+    BackgroundId,
+    BubbleStyle,
+    Effect,
+    GenerationSpec,
+    GenreId,
+    UnitId,
+)
 
 
-def spec(count: int = 2, seed: int | None = 1, notes: str | None = None) -> GenerationSpec:
+def spec(
+    count: int = 2,
+    seed: int | None = 1,
+    notes: str | None = None,
+    genre: GenreId = GenreId.DUNGEON_ADVENTURE,
+) -> GenerationSpec:
     return GenerationSpec(
         episode_id="test-001",
         unit=UnitId.G5S1_FRAC_ADD_SUB,
-        genre=GenreId.DUNGEON_ADVENTURE,
+        genre=genre,
         question_count=count,
         notes=notes,
         seed=seed,
@@ -78,15 +92,33 @@ def too_long_bubble(data: dict) -> None:
 # --- fake provider end to end ---------------------------------------------------
 
 
+@pytest.mark.parametrize("genre", list(GenreId))
 @pytest.mark.parametrize("count", [1, 2, 3])
 @pytest.mark.parametrize("seed", range(10))
-def test_fake_generation_passes_checks(count, seed):
-    result = generate_episode(spec(count, seed), client=FakeLLM())
+def test_fake_generation_passes_checks(genre, count, seed):
+    result = generate_episode(spec(count, seed, genre=genre), client=FakeLLM())
     assert result.episode is not None
     assert result.report.passed, result.report.issues
     assert result.report.issues == []
     assert len(result.episode.questions) == count
     assert result.usage.calls == 2
+
+
+@pytest.mark.parametrize("genre", list(GenreId))
+def test_fake_generation_stays_in_its_genre(genre):
+    episode = generate_episode(spec(3, genre=genre), client=FakeLLM()).episode
+    assert episode.genre == genre
+    used = {cut.background for cut in episode.all_cuts()}
+    assert used == set(GENRE_BACKGROUNDS[genre])
+
+
+@pytest.mark.parametrize("genre", list(GenreId))
+def test_fake_generation_uses_effects_sfx_and_styles(genre):
+    cuts = list(generate_episode(spec(genre=genre), client=FakeLLM()).episode.all_cuts())
+    assert {cut.effect for cut in cuts} >= {Effect.BOOM, Effect.SPARKLE, Effect.SHAKE}
+    assert any(cut.sfx for cut in cuts)
+    styles = {bubble.style for cut in cuts for bubble in cut.bubbles}
+    assert {BubbleStyle.SHOUT, BubbleStyle.THOUGHT} <= styles
 
 
 def test_generated_episode_uses_code_numbers():
@@ -314,6 +346,40 @@ def test_episode_prompt_example_is_the_sample(sample):
     text = prompts.episode_prompt(spec(), problems, outline)
     assert sample.title in text
     assert "{{q1}}" in text
+
+
+@pytest.mark.parametrize("genre", list(GenreId))
+def test_prompts_offer_only_the_genre_backgrounds(genre):
+    problems = generate_problems(UnitId.G5S1_FRAC_ADD_SUB, 2, random.Random(5))
+    outline_request = LLMRequest(
+        task="outline", system="", messages=(), json_schema={}, context={"problems": problems}
+    )
+    outline = Outline.model_validate_json(fake(outline_request))
+    system = prompts.system_prompt(genre)
+    episode_text = prompts.episode_prompt(spec(genre=genre), problems, outline)
+    format_rules = episode_text.split("## 형식 규칙")[1].split("## 출력 형식")[0]
+    for background in BackgroundId:
+        mine = background in GENRE_BACKGROUNDS[genre]
+        assert (background.value in system) == mine, background
+        assert (background.value in format_rules) == mine, background
+
+
+def test_episode_prompt_explains_the_new_cut_fields():
+    problems = generate_problems(UnitId.G5S1_FRAC_ADD_SUB, 2, random.Random(5))
+    outline_request = LLMRequest(
+        task="outline", system="", messages=(), json_schema={}, context={"problems": problems}
+    )
+    outline = Outline.model_validate_json(fake(outline_request))
+    text = prompts.episode_prompt(spec(), problems, outline)
+    for value in [*Effect, *BubbleStyle, "sfx"]:
+        assert value in text, value
+    assert f"{MAX_MAIN_CUTS}컷" in text
+
+
+def test_outline_may_have_a_beat_per_main_cut():
+    beats = [f"장면 {i}" for i in range(1, MAX_MAIN_CUTS + 1)]
+    question = {"id": "q1", "situation": "s", "correct_result": "c", "mishap": "m"}
+    Outline.model_validate({"title": "t", "summary": "s", "beats": beats, "questions": [question]})
 
 
 def test_sample_draft_reassembles(sample):

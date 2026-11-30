@@ -14,13 +14,14 @@
     {
       "id": "c01",
       "background": "bg_dungeon_gate",
+      "sfx": ["두둥"],
       "props": ["🚪", "✨"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" }
       ],
       "bubbles": [
         { "speaker": "narrator", "text": "옛 대마법사가 '온전한 별'을 조각내어 숨긴 곳, 조각의 미궁." },
-        { "speaker": "hero", "text": "드디어 왔다! 첫 번째 별 조각, 내가 찾고 말 거야!" }
+        { "speaker": "hero", "text": "드디어 왔다! 첫 번째 별 조각, 내가 찾고 말 거야!", "style": "shout" }
       ],
       "diagrams": []
     },
@@ -33,7 +34,7 @@
         { "id": "buddy", "expression": "confused", "pose": "stand", "position": "right" }
       ],
       "bubbles": [
-        { "speaker": "buddy", "text": "파이, 진짜 들어가게? 조각 규칙을 모르면 큰일 난다고!" },
+        { "speaker": "buddy", "text": "파이, 진짜 들어가게? 조각 규칙을 모르면 큰일 난다고!", "style": "shout" },
         { "speaker": "hero", "text": "그러니까 재밌는 거지! 가 보자고!" }
       ],
       "diagrams": []
@@ -84,6 +85,8 @@
     {
       "id": "c06",
       "background": "bg_potion_room",
+      "effect": "flash",
+      "sfx": ["철컥"],
       "props": ["🔓", "✨"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" },
@@ -138,6 +141,8 @@
     {
       "id": "c10",
       "background": "bg_dungeon_hall",
+      "effect": "sparkle",
+      "sfx": ["반짝"],
       "props": ["🪢", "⭐"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "point", "position": "center" }
@@ -151,6 +156,7 @@
     {
       "id": "c11",
       "background": "bg_dungeon_hall",
+      "effect": "bounce",
       "props": ["🎉"],
       "characters": [
         { "id": "hero", "expression": "happy", "pose": "stand", "position": "left" },
@@ -194,6 +200,8 @@
             {
               "id": "q1_combine_1",
               "background": "bg_potion_room",
+              "effect": "boom",
+              "sfx": ["펑", "콜록"],
               "props": ["💨"],
               "characters": [
                 { "id": "hero", "expression": "surprised", "pose": "stand", "position": "left" },
@@ -201,7 +209,7 @@
               ],
               "bubbles": [
                 { "speaker": "narrator", "text": "펑! 솥에서 보라색 연기가 피어올랐다." },
-                { "speaker": "hero", "text": "콜록콜록! 왜 이렇게 된 거야?" }
+                { "speaker": "hero", "text": "콜록콜록! 왜 이렇게 된 거야?", "style": "shout" }
               ],
               "diagrams": []
             },
@@ -230,6 +238,7 @@
             {
               "id": "q1_notscaled_1",
               "background": "bg_potion_room",
+              "sfx": ["치이익"],
               "props": ["♨️"],
               "characters": [
                 { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
@@ -237,7 +246,7 @@
               ],
               "bubbles": [
                 { "speaker": "narrator", "text": "치이익… 물약이 조금 끓다가 식어 버렸다." },
-                { "speaker": "hero", "text": "어라? 분모를 6으로 맞췄는데?" }
+                { "speaker": "hero", "text": "어라? 분모를 6으로 맞췄는데?", "style": "thought" }
               ],
               "diagrams": []
             },
@@ -265,6 +274,8 @@
           {
             "id": "q1_correct_1",
             "background": "bg_potion_room",
+            "effect": "sparkle",
+            "sfx": ["반짝"],
             "props": ["🧪", "✨"],
             "characters": [
               { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
@@ -283,6 +294,7 @@
           {
             "id": "q1_generic_1",
             "background": "bg_potion_room",
+            "sfx": ["부글부글"],
             "props": ["🫧"],
             "characters": [
               { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
@@ -290,7 +302,7 @@
             ],
             "bubbles": [
               { "speaker": "narrator", "text": "솥이 부글부글 끓다가 잠잠해졌다. 문은 그대로다." },
-              { "speaker": "hero", "text": "음… 이게 아닌가?" }
+              { "speaker": "hero", "text": "음… 이게 아닌가?", "style": "thought" }
             ],
             "diagrams": []
           },
@@ -330,6 +342,7 @@
           {
             "id": "q1_explain_2",
             "background": "bg_potion_room",
+            "effect": "flash",
             "characters": [
               { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
               { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }
@@ -362,13 +375,15 @@
             {
               "id": "q2_borrow_1",
               "background": "bg_dungeon_hall",
+              "effect": "shake",
+              "sfx": ["툭"],
               "props": ["🪢", "💦"],
               "characters": [
                 { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" }
               ],
               "bubbles": [
                 { "speaker": "narrator", "text": "밧줄이 외친 길이만큼 늘어나려다 툭 풀려 버렸다!" },
-                { "speaker": "hero", "text": "으아, 슬라임 웅덩이로 떨어진다!" }
+                { "speaker": "hero", "text": "으아, 슬라임 웅덩이로 떨어진다!", "style": "shout" }
               ],
               "diagrams": []
             },
@@ -396,13 +411,15 @@
             {
               "id": "q2_notscaled_1",
               "background": "bg_dungeon_hall",
+              "effect": "shake",
+              "sfx": ["퐁당"],
               "props": ["🟢", "💦"],
               "characters": [
                 { "id": "hero", "expression": "surprised", "pose": "point", "position": "left" }
               ],
               "bubbles": [
                 { "speaker": "narrator", "text": "밧줄이 외친 길이보다 짧아서 파이는 슬라임 웅덩이에 퐁당!" },
-                { "speaker": "hero", "text": "으악, 끈적끈적해!" }
+                { "speaker": "hero", "text": "으악, 끈적끈적해!", "style": "shout" }
               ],
               "diagrams": []
             },
@@ -430,6 +447,8 @@
           {
             "id": "q2_correct_1",
             "background": "bg_dungeon_hall",
+            "effect": "sparkle",
+            "sfx": ["스르륵"],
             "props": ["🪢", "✨"],
             "characters": [
               { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
@@ -448,6 +467,7 @@
           {
             "id": "q2_generic_1",
             "background": "bg_dungeon_hall",
+            "sfx": ["뱅글뱅글"],
             "props": ["🪢", "🌀"],
             "characters": [
               { "id": "hero", "expression": "confused", "pose": "stand", "position": "left" },
@@ -455,7 +475,7 @@
             ],
             "bubbles": [
               { "speaker": "narrator", "text": "밧줄이 이리저리 꼬여서 매듭이 생겨 버렸다." },
-              { "speaker": "hero", "text": "어? 이게 아닌가 봐." }
+              { "speaker": "hero", "text": "어? 이게 아닌가 봐.", "style": "thought" }
             ],
             "diagrams": []
           },
@@ -495,6 +515,7 @@
           {
             "id": "q2_explain_2",
             "background": "bg_dungeon_hall",
+            "effect": "flash",
             "characters": [
               { "id": "hero", "expression": "happy", "pose": "point", "position": "left" },
               { "id": "buddy", "expression": "happy", "pose": "stand", "position": "right" }

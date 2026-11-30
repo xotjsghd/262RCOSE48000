@@ -13,7 +13,7 @@ import unicodedata
 from collections.abc import Iterator
 from enum import StrEnum
 from fractions import Fraction
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
@@ -22,15 +22,17 @@ SCHEMA_VERSION = "1.0"
 ID_PATTERN = r"^[a-z0-9][a-z0-9_-]*$"
 QUESTION_ID_PATTERN = r"^q[1-9][0-9]*$"
 
-# Layout limits. The renderer depends on the first four, so the schema enforces them.
-# The rest are content rules enforced by checks.py.
+# Layout limits. The renderer depends on the per-cut limits (characters through sfx), so the
+# schema enforces them. The rest are content rules enforced by checks.py.
 MAX_CHARACTERS_PER_CUT = 3
 MAX_BUBBLES_PER_CUT = 2
 MAX_DIAGRAMS_PER_CUT = 3
 MAX_PROPS_PER_CUT = 3
+MAX_SFX_PER_CUT = 2
+MAX_SFX_CHARS = 6
 MAX_BUBBLE_CHARS = 40  # counted with {{q}} placeholders removed
 MIN_MAIN_CUTS = 8
-MAX_MAIN_CUTS = 14
+MAX_MAIN_CUTS = 20
 
 PLACEHOLDER_RE = re.compile(r"\{\{(q[1-9][0-9]*)\}\}")
 _STRAY_BRACES_RE = re.compile(r"\{\{|\}\}")
@@ -47,6 +49,8 @@ class UnitId(StrEnum):
 
 class GenreId(StrEnum):
     DUNGEON_ADVENTURE = "dungeon_adventure"
+    MAGIC_SHOP = "magic_shop"
+    SCHOOL_MISCHIEF = "school_mischief"
 
 
 UNIT_LABELS: dict[UnitId, str] = {
@@ -54,6 +58,8 @@ UNIT_LABELS: dict[UnitId, str] = {
 }
 GENRE_LABELS: dict[GenreId, str] = {
     GenreId.DUNGEON_ADVENTURE: "던전 어드벤처",
+    GenreId.MAGIC_SHOP: "신비한 가게",
+    GenreId.SCHOOL_MISCHIEF: "학교 대소동",
 }
 
 
@@ -90,6 +96,48 @@ class BackgroundId(StrEnum):
     DUNGEON_GATE = "bg_dungeon_gate"
     DUNGEON_HALL = "bg_dungeon_hall"
     POTION_ROOM = "bg_potion_room"
+    SHOP_FRONT = "bg_shop_front"
+    SHOP_KITCHEN = "bg_shop_kitchen"
+    SHOP_STORAGE = "bg_shop_storage"
+    SCHOOL_CLASSROOM = "bg_school_classroom"
+    SCHOOL_CAFETERIA = "bg_school_cafeteria"
+    SCHOOL_PLAYGROUND = "bg_school_playground"
+
+
+# The backgrounds each genre's stories are told in. Generation prompts offer only these.
+GENRE_BACKGROUNDS: dict[GenreId, tuple[BackgroundId, ...]] = {
+    GenreId.DUNGEON_ADVENTURE: (
+        BackgroundId.DUNGEON_GATE,
+        BackgroundId.DUNGEON_HALL,
+        BackgroundId.POTION_ROOM,
+    ),
+    GenreId.MAGIC_SHOP: (
+        BackgroundId.SHOP_FRONT,
+        BackgroundId.SHOP_KITCHEN,
+        BackgroundId.SHOP_STORAGE,
+    ),
+    GenreId.SCHOOL_MISCHIEF: (
+        BackgroundId.SCHOOL_CLASSROOM,
+        BackgroundId.SCHOOL_CAFETERIA,
+        BackgroundId.SCHOOL_PLAYGROUND,
+    ),
+}
+
+
+class Effect(StrEnum):
+    """A short animation played once when the cut appears."""
+
+    SHAKE = "shake"  # surprise, mistake, impact
+    BOOM = "boom"  # explosion, pop
+    SPARKLE = "sparkle"  # magic, success
+    FLASH = "flash"  # spell, realization
+    BOUNCE = "bounce"  # joy, excitement
+
+
+class BubbleStyle(StrEnum):
+    NORMAL = "normal"
+    SHOUT = "shout"  # spiky bubble
+    THOUGHT = "thought"  # cloud-shaped inner thought
 
 
 class MisconceptionRuleId(StrEnum):
@@ -176,6 +224,7 @@ class CharacterPlacement(_Model):
 class Bubble(_Model):
     speaker: Speaker
     text: str = Field(min_length=1)
+    style: BubbleStyle = BubbleStyle.NORMAL
 
 
 def find_placeholders(text: str) -> list[str]:
@@ -251,9 +300,14 @@ def is_single_emoji(text: str) -> bool:
         i += 1
 
 
+SoundEffect = Annotated[str, Field(min_length=1, max_length=MAX_SFX_CHARS)]
+
+
 class Cut(_Model):
     id: str = Field(pattern=ID_PATTERN)
     background: BackgroundId
+    effect: Effect | None = None
+    sfx: list[SoundEffect] = Field(default_factory=list, max_length=MAX_SFX_PER_CUT)  # e.g. 펑
     props: list[str] = Field(default_factory=list, max_length=MAX_PROPS_PER_CUT)  # emoji
     characters: list[CharacterPlacement] = Field(
         default_factory=list, max_length=MAX_CHARACTERS_PER_CUT
@@ -284,6 +338,10 @@ class Cut(_Model):
                 raise ValueError(f"cut {self.id}: malformed placeholder in '{bubble.text}'")
             if find_placeholders(bubble.text) and bubble.speaker != Speaker.HERO:
                 raise ValueError(f"cut {self.id}: only the hero's bubble may hold a blank")
+            if find_placeholders(bubble.text) and bubble.style == BubbleStyle.THOUGHT:
+                raise ValueError(f"cut {self.id}: a thought bubble cannot hold a blank")
+            if bubble.speaker == Speaker.NARRATOR and bubble.style != BubbleStyle.NORMAL:
+                raise ValueError(f"cut {self.id}: narrator captions use the normal style")
 
         if len(self.question_ids()) > 1:
             raise ValueError(f"cut {self.id}: at most one blank per cut")

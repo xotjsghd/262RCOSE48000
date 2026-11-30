@@ -7,13 +7,20 @@ from pydantic import ValidationError
 
 from mathtoon_engine import export_schema
 from mathtoon_engine.schema import (
+    GENRE_BACKGROUNDS,
+    GENRE_LABELS,
     MAX_BUBBLE_CHARS,
     MAX_MAIN_CUTS,
     MAX_PROPS_PER_CUT,
+    MAX_SFX_CHARS,
+    MAX_SFX_PER_CUT,
     MIN_MAIN_CUTS,
+    BackgroundId,
+    BubbleStyle,
     CheckIssue,
     CheckReport,
     Episode,
+    GenreId,
     Speaker,
     is_single_emoji,
     strip_placeholders,
@@ -92,6 +99,77 @@ def test_props_are_optional(sample_data):
     for cut in sample_data["cuts"]:
         cut.pop("props", None)
     Episode.model_validate(sample_data)
+
+
+# --- effects, sound effects, bubble styles --------------------------------
+
+
+def test_effect_sfx_and_style_are_optional(sample_data):
+    for cut in sample_data["cuts"]:
+        cut.pop("effect", None)
+        cut.pop("sfx", None)
+        for bubble in cut["bubbles"]:
+            bubble.pop("style", None)
+    cut = Episode.model_validate(sample_data).cuts[0]
+    assert cut.effect is None
+    assert cut.sfx == []
+    assert all(bubble.style == BubbleStyle.NORMAL for bubble in cut.bubbles)
+
+
+def test_sample_shows_every_new_cut_field(sample):
+    cuts = list(sample.all_cuts())
+    assert any(cut.effect for cut in cuts)
+    assert any(cut.sfx for cut in cuts)
+    styles = {bubble.style for cut in cuts for bubble in cut.bubbles}
+    assert {BubbleStyle.SHOUT, BubbleStyle.THOUGHT} <= styles
+
+
+@pytest.mark.parametrize("effect", ["shake", "boom", "sparkle", "flash", "bounce", None])
+def test_accepts_each_effect(sample_data, effect):
+    sample_data["cuts"][0]["effect"] = effect
+    assert Episode.model_validate(sample_data).cuts[0].effect == effect
+
+
+def test_rejects_unknown_effect(sample_data):
+    sample_data["cuts"][0]["effect"] = "explode"
+    _expect_invalid(sample_data, "effect")
+
+
+def test_accepts_sfx_at_the_limits(sample_data):
+    sample_data["cuts"][0]["sfx"] = ["가" * MAX_SFX_CHARS] * MAX_SFX_PER_CUT
+    Episode.model_validate(sample_data)
+
+
+def test_rejects_too_many_sfx(sample_data):
+    sample_data["cuts"][0]["sfx"] = ["펑"] * (MAX_SFX_PER_CUT + 1)
+    _expect_invalid(sample_data, f"at most {MAX_SFX_PER_CUT} items")
+
+
+@pytest.mark.parametrize("word", ["", "가" * (MAX_SFX_CHARS + 1)])
+def test_rejects_sfx_of_wrong_length(sample_data, word):
+    sample_data["cuts"][0]["sfx"] = [word]
+    _expect_invalid(sample_data, "sfx")
+
+
+def test_rejects_unknown_bubble_style(sample_data):
+    _main_bubble(sample_data, "c01", 1)["style"] = "whisper"
+    _expect_invalid(sample_data, "style")
+
+
+def test_accepts_shouted_blank(sample_data):
+    _main_bubble(sample_data, "c05")["style"] = "shout"
+    Episode.model_validate(sample_data)
+
+
+def test_rejects_thought_bubble_with_blank(sample_data):
+    _main_bubble(sample_data, "c05")["style"] = "thought"
+    _expect_invalid(sample_data, "a thought bubble cannot hold a blank")
+
+
+@pytest.mark.parametrize("style", ["shout", "thought"])
+def test_rejects_styled_narrator(sample_data, style):
+    _main_bubble(sample_data, "c01", 0)["style"] = style
+    _expect_invalid(sample_data, "narrator captions use the normal style")
 
 
 # --- rejected episodes ----------------------------------------------------
@@ -191,6 +269,22 @@ def test_rejects_llm_episode_without_versions(sample_data):
 
 
 # --- other contracts ------------------------------------------------------
+
+
+def test_genres_have_labels_and_backgrounds():
+    assert {genre.value for genre in GenreId} == {
+        "dungeon_adventure",
+        "magic_shop",
+        "school_mischief",
+    }
+    assert set(GENRE_LABELS) == set(GenreId)
+    assert set(GENRE_BACKGROUNDS) == set(GenreId)
+    assert all(len(backgrounds) == 3 for backgrounds in GENRE_BACKGROUNDS.values())
+
+
+def test_each_background_belongs_to_one_genre():
+    owned = [bg for backgrounds in GENRE_BACKGROUNDS.values() for bg in backgrounds]
+    assert sorted(owned) == sorted(BackgroundId)
 
 
 def test_check_report_passed_ignores_warnings():

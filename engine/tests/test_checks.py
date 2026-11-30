@@ -3,7 +3,7 @@ import copy
 import pytest
 
 from mathtoon_engine.checks import BANNED_EXPRESSIONS, check_episode
-from mathtoon_engine.schema import CheckSeverity, Episode
+from mathtoon_engine.schema import MAX_MAIN_CUTS, CheckSeverity, Episode
 
 
 def run(data: dict) -> tuple[bool, dict[str, CheckSeverity]]:
@@ -84,10 +84,49 @@ def test_banned_expression_in_title(sample_data):
     assert not passed and "banned_expression" in codes
 
 
+@pytest.mark.parametrize("text", ["반죽을 잘 섞자!", "반죽이 풍선처럼 부풀었다."])
+def test_dough_is_not_a_banned_word(sample_data, text):
+    main_cut(sample_data, "c02")["bubbles"][0]["text"] = text
+    passed, codes = run(sample_data)
+    assert passed and "banned_expression" not in codes
+
+
+def test_banned_word_next_to_dough_is_still_caught(sample_data):
+    main_cut(sample_data, "c02")["bubbles"][0]["text"] = "반죽을 망치면 죽을 거야."
+    passed, codes = run(sample_data)
+    assert not passed and "banned_expression" in codes
+
+
+def test_banned_expression_in_sfx(sample_data):
+    main_cut(sample_data, "c01")["sfx"] = ["바보"]
+    report = check_episode(Episode.model_validate(sample_data))
+    assert not report.passed
+    assert [(i.code, i.path) for i in report.issues] == [("banned_expression", "cuts[0].sfx[0]")]
+
+
+def test_background_outside_genre(sample_data):
+    sample_data["questions"][0]["correct"]["cuts"][0]["background"] = "bg_shop_kitchen"
+    report = check_episode(Episode.model_validate(sample_data))
+    assert not report.passed
+    assert [(i.code, i.path) for i in report.issues] == [
+        ("background_outside_genre", "questions[0].correct.cuts[0].background")
+    ]
+
+
+def _pad_main_story(data: dict, total: int) -> None:
+    extra = main_cut(data, "c12")
+    for index in range(len(data["cuts"]) + 1, total + 1):
+        data["cuts"].append({**copy.deepcopy(extra), "id": f"c{index:02d}"})
+
+
+def test_main_story_may_reach_the_cut_limit(sample_data):
+    _pad_main_story(sample_data, MAX_MAIN_CUTS)
+    passed, codes = run(sample_data)
+    assert passed and "main_cut_count" not in codes
+
+
 def test_main_cut_count(sample_data):
-    extra = copy.deepcopy(main_cut(sample_data, "c12"))
-    for index in range(13, 16):
-        sample_data["cuts"].append({**copy.deepcopy(extra), "id": f"c{index}"})
+    _pad_main_story(sample_data, MAX_MAIN_CUTS + 1)
     passed, codes = run(sample_data)
     assert not passed and "main_cut_count" in codes
 

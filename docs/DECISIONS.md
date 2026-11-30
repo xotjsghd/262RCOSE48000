@@ -28,6 +28,9 @@ note in the group chat.
 - Done when all 6 integration scenarios in §12 pass
 - Out of scope: rewards (XP, trophies), more genres, deployment
 
+After the MVP (v1.4): two more genres (§4), cut effects, sound effects, and bubble styles (§5),
+and up to 20 main-story cuts.
+
 ## 3. Repository and conventions
 
 ```
@@ -60,6 +63,17 @@ the right number opens the way, a wrong one causes a harmless mishap. The long-t
 collect fragments and complete the Whole Star (= 1). One episode = getting through one room.
 
 Fraction situations: mixing potions, bridge or rope length, torch fuel time, splitting treasure, lock dials.
+
+Other genres (v1.4). Same Pi and Root, same "shout the number" rule, and each episode still
+ends with a star fragment. Each genre has its own three backgrounds (§6).
+
+| Genre | Setting | Fraction situations |
+|---|---|---|
+| `magic_shop` 신비한 가게 | Pi works part-time at a magic shop inside the labyrinth. Odd customers (fairies, golems, a talking cat) bring odd orders; the shop's tools move by the number Pi shouts. One episode = one order, paid with a star fragment. | recipe measuring, cutting cakes, ribbon length |
+| `school_mischief` 학교 대소동 | Pi visits a human elementary school on a field trip and hides Root, a spirit, in a bag. Pi's ruler staff moves by the shouted number; classmates think it is a magic show. One episode = one school event. | school lunch, pizza party, sports day |
+
+People other than Pi and Root (customers, classmates, teachers) have no images. They appear only
+in narration or in Pi's and Root's lines.
 
 | | Pi (파이) — `hero` | Root (루트, √) — `buddy` |
 |---|---|---|
@@ -95,12 +109,29 @@ Episode
 
 Cut
 ├─ id               unique across the whole episode, e.g. c01, q1_combine_1
-├─ background       background ID
+├─ background       background ID (one of the episode genre's backgrounds)
+├─ effect           shake | boom | sparkle | flash | bounce | null   (optional, default null)
+├─ sfx[≤2]          sound-effect words, each 1–6 chars, e.g. ["펑", "와장창"]   (optional)
 ├─ props[≤3]        emoji objects in the scene, one emoji per item (e.g. 🧪, ✨)
 ├─ characters[≤3]   id, expression, pose, position  (no duplicate id or position)
-├─ bubbles[≤2]      speaker: hero | buddy | narrator, text
+├─ bubbles[≤2]      speaker: hero | buddy | narrator, text,
+│                   style: normal | shout | thought   (optional, default normal)
 └─ diagrams[≤3]     fraction_bar { den 1–24, shaded ≤ den, label ≤20 chars }
 ```
+
+Effects, sound effects, bubble styles (v1.4)
+
+| `effect` | Animation, played once when the cut appears (under 1 s) | Use for |
+|---|---|---|
+| `shake` | screen shake | surprise, mistake, impact |
+| `boom` | 💥 burst + short shake | explosion, pop |
+| `sparkle` | glitter | magic, success |
+| `flash` | screen flash | spell, realization |
+| `bounce` | characters and emoji bounce | joy, excitement |
+
+- `sfx` words are drawn large, bold, tilted, and outlined, without covering bubbles or blanks.
+- `shout` is a spiky bubble, `thought` a cloud-shaped inner-thought bubble.
+- A bubble with a blank cannot be `thought`. A `narrator` caption is always `normal`.
 
 Blanks and placeholders
 
@@ -113,9 +144,9 @@ Layout limits
 
 | Limit | Enforced by |
 |---|---|
-| ≤2 bubbles, ≤3 characters, ≤3 diagrams, ≤3 props per cut | schema |
+| ≤2 bubbles, ≤3 characters, ≤3 diagrams, ≤3 props, ≤2 sfx (≤6 chars each) per cut | schema |
 | ≤40 characters per bubble (placeholders not counted) | checks |
-| 8–14 main-story cuts | checks |
+| 8–20 main-story cuts | checks |
 
 ## 6. Assets
 
@@ -125,7 +156,9 @@ Layout limits
 | Expressions | `neutral`, `happy`, `surprised`, `confused` |
 | Poses | `stand`, `point` (Root may reuse one floating image for both) |
 | Positions | `left`, `center`, `right` |
-| Backgrounds | `bg_dungeon_gate` (labyrinth entrance), `bg_dungeon_hall` (corridor), `bg_potion_room` (potion room) |
+| Backgrounds: `dungeon_adventure` | `bg_dungeon_gate` (labyrinth entrance), `bg_dungeon_hall` (corridor), `bg_potion_room` (potion room) |
+| Backgrounds: `magic_shop` | `bg_shop_front` (shop entrance and counter), `bg_shop_kitchen` (kitchen), `bg_shop_storage` (storeroom) |
+| Backgrounds: `school_mischief` | `bg_school_classroom` (classroom), `bg_school_cafeteria` (cafeteria), `bg_school_playground` (playground) |
 
 - Character files: `frontend/public/assets/chars/{character}_{expression}_{pose}.png`
 - Background files: `frontend/public/assets/bg/{background}.png`
@@ -252,9 +285,10 @@ Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `
 
 | Severity | Code | Meaning |
 |---|---|---|
-| error | `main_cut_count` | main story outside 8–14 cuts |
+| error | `main_cut_count` | main story outside 8–20 cuts |
+| error | `background_outside_genre` | a cut uses a background of another genre |
 | error | `bubble_too_long` | bubble over 40 characters (blanks not counted) |
-| error | `banned_expression` | title, summary, bubble, or diagram label has a banned word |
+| error | `banned_expression` | title, summary, bubble, diagram label, or sfx has a banned word (ordinary words such as 반죽 are skipped) |
 | error | `negative_result` | the operands give a negative result |
 | error | `answer_mismatch` | `answer` differs from the operands' result |
 | error | `rule_value_mismatch` | a rule's value is wrong, or the rule does not apply |
@@ -378,3 +412,6 @@ cost, warnings, time) to `engine/output/compare-<timestamp>/`.
   engine CLI with `compare`; everyone pushes to `main` directly (`git pull` first) instead of PRs.
 - **v1.3**: emoji `props` on cuts (≤3, optional) so stories can show objects that have no image;
   prompt `gen-v3`.
+- **v1.4**: genres `magic_shop` and `school_mischief` with three backgrounds each; optional cut
+  `effect` and `sfx` and bubble `style`; up to 20 main-story cuts; check `background_outside_genre`;
+  the fake provider writes each genre's backgrounds and uses the new fields; prompt `gen-v4`.

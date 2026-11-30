@@ -12,6 +12,7 @@ from pydantic import BaseModel, ConfigDict, Field
 
 from mathtoon_engine.rules import Problem
 from mathtoon_engine.schema import (
+    MAX_MAIN_CUTS,
     SCHEMA_VERSION,
     Cut,
     Episode,
@@ -36,7 +37,7 @@ class OutlineQuestion(_Draft):
 class Outline(_Draft):
     title: str = Field(min_length=1, max_length=40)
     summary: str = Field(min_length=1, max_length=100)
-    beats: list[str] = Field(min_length=3, max_length=14)  # main-story beats in order
+    beats: list[str] = Field(min_length=3, max_length=MAX_MAIN_CUTS)  # main-story beats in order
     questions: list[OutlineQuestion] = Field(min_length=1)
 
 

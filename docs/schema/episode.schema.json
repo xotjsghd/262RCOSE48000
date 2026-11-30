@@ -4,7 +4,13 @@
       "enum": [
         "bg_dungeon_gate",
         "bg_dungeon_hall",
-        "bg_potion_room"
+        "bg_potion_room",
+        "bg_shop_front",
+        "bg_shop_kitchen",
+        "bg_shop_storage",
+        "bg_school_classroom",
+        "bg_school_cafeteria",
+        "bg_school_playground"
       ],
       "title": "BackgroundId",
       "type": "string"
@@ -19,6 +25,10 @@
           "minLength": 1,
           "title": "Text",
           "type": "string"
+        },
+        "style": {
+          "$ref": "#/$defs/BubbleStyle",
+          "default": "normal"
         }
       },
       "required": [
@@ -27,6 +37,15 @@
       ],
       "title": "Bubble",
       "type": "object"
+    },
+    "BubbleStyle": {
+      "enum": [
+        "normal",
+        "shout",
+        "thought"
+      ],
+      "title": "BubbleStyle",
+      "type": "string"
     },
     "CharacterId": {
       "enum": [
@@ -72,6 +91,27 @@
         "background": {
           "$ref": "#/$defs/BackgroundId"
         },
+        "effect": {
+          "anyOf": [
+            {
+              "$ref": "#/$defs/Effect"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null
+        },
+        "sfx": {
+          "items": {
+            "maxLength": 6,
+            "minLength": 1,
+            "type": "string"
+          },
+          "maxItems": 2,
+          "title": "Sfx",
+          "type": "array"
+        },
         "props": {
           "items": {
             "type": "string"
@@ -111,6 +151,18 @@
       ],
       "title": "Cut",
       "type": "object"
+    },
+    "Effect": {
+      "description": "A short animation played once when the cut appears.",
+      "enum": [
+        "shake",
+        "boom",
+        "sparkle",
+        "flash",
+        "bounce"
+      ],
+      "title": "Effect",
+      "type": "string"
     },
     "EpisodeMeta": {
       "additionalProperties": false,
@@ -234,7 +286,9 @@
     },
     "GenreId": {
       "enum": [
-        "dungeon_adventure"
+        "dungeon_adventure",
+        "magic_shop",
+        "school_mischief"
       ],
       "title": "GenreId",
       "type": "string"

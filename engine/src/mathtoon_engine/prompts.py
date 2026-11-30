@@ -11,6 +11,7 @@ from mathtoon_engine.draft import Outline, dumps, episode_to_draft
 from mathtoon_engine.fraction import format_value
 from mathtoon_engine.rules import RULE_DESCRIPTIONS, Problem
 from mathtoon_engine.schema import (
+    GENRE_BACKGROUNDS,
     GENRE_LABELS,
     MAX_BUBBLE_CHARS,
     MAX_BUBBLES_PER_CUT,
@@ -18,9 +19,10 @@ from mathtoon_engine.schema import (
     MAX_DIAGRAMS_PER_CUT,
     MAX_MAIN_CUTS,
     MAX_PROPS_PER_CUT,
+    MAX_SFX_CHARS,
+    MAX_SFX_PER_CUT,
     MIN_MAIN_CUTS,
     UNIT_LABELS,
-    BackgroundId,
     Episode,
     Expression,
     GenerationSpec,
@@ -30,7 +32,7 @@ from mathtoon_engine.schema import (
     Position,
 )
 
-PROMPT_VERSION = "gen-v3"
+PROMPT_VERSION = "gen-v4"
 
 SAMPLE_EPISODE_PATH = Path(__file__).resolve().parents[3] / "content" / "sample_episode.json"
 
@@ -43,6 +45,22 @@ GENRE_WORLDS: dict[GenreId, str] = {
 - 최종 목표는 별 조각을 모아 하나의 온전한 별(= 1)을 완성하는 것. 에피소드 1편 = 미궁의 방 하나를 통과하는 이야기.
 - 분수 소재 예: 물약 섞기, 끊어진 다리·밧줄 길이, 횃불 연료 시간, 보물 나누기, 자물쇠 눈금, 모래시계.
 - 배경: bg_dungeon_gate(미궁 입구), bg_dungeon_hall(복도·구덩이), bg_potion_room(물약 방).""",
+    GenreId.MAGIC_SHOP: """\
+## 세계관: 신비한 가게 (마법 가게 코미디)
+- 조각의 미궁 한가운데 있는 작은 마법 가게. 파이는 이곳에서 아르바이트를 하며 별 조각을 모은다.
+- 요정, 골렘, 말하는 고양이 같은 손님이 엉뚱한 주문을 들고 찾아온다.
+- 가게의 마법 도구(계량컵, 오븐, 저울, 리본 기계)는 외친 숫자대로 움직인다. 맞는 수를 외치면 주문이 완성되고, 틀린 수를 외치면 엉뚱한 일이 벌어진다.
+- 에피소드 1편 = 손님의 주문 하나를 해결하는 이야기. 주문을 마치면 손님이 보수로 별 조각을 준다.
+- 분수 소재 예: 레시피 계량, 케이크·파이 나누기, 리본 길이, 반죽 무게, 병 채우기.
+- 배경: bg_shop_front(가게 입구·계산대), bg_shop_kitchen(주방), bg_shop_storage(창고).""",
+    GenreId.SCHOOL_MISCHIEF: """\
+## 세계관: 학교 대소동 (학교 코미디)
+- 견습 모험가 파이가 사람들의 초등학교로 체험학습을 왔다. 정령인 루트는 들키면 안 되어서 가방이나 필통 뒤에 숨어 다닌다.
+- 파이의 눈금 지팡이는 외친 숫자대로 움직인다. 맞는 수를 외치면 일이 척척 풀리고, 틀린 수를 외치면 학교가 엉망이 되는 소동이 벌어진다.
+- 친구들과 선생님은 지팡이 마법을 신기한 마술쇼로 여긴다. 루트가 들킬 뻔하는 순간이 웃음 포인트.
+- 에피소드 1편 = 학교 행사 하나(급식, 피자 파티, 운동회 등)를 무사히 마치는 이야기. 마치면 가방 속에서 별 조각이 빛난다.
+- 분수 소재 예: 급식 나누기, 피자 파티, 이어달리기 거리, 줄다리기 줄 길이, 화분에 물 주기.
+- 배경: bg_school_classroom(교실), bg_school_cafeteria(급식실), bg_school_playground(운동장).""",
 }
 
 CHARACTERS = """\
@@ -53,7 +71,8 @@ CHARACTERS = """\
 - 루트 (id: buddy): 미궁 지도에 깃든 작은 랜턴 정령. 공중에 떠서 파이를 따라다닌다. 신중하고 아는 게 많지만 겁이 많다.
   말투: 걱정 많은 반말. 예) "파이, 또 그냥 막 하려고?", "잠깐! 조각 크기부터 맞춰야지!"
   역할: 상황 설명, 오답 뒤 힌트, 해설.
-- 나레이션 (speaker: narrator): 장면 설명용 사각형 박스. characters에 넣지 않는다."""
+- 나레이션 (speaker: narrator): 장면 설명용 사각형 박스. characters에 넣지 않는다.
+- 그 밖의 인물(손님, 친구, 선생님 등)은 그림이 없다. characters에 넣지 않고 나레이션이나 파이·루트의 대사로만 등장시킨다."""
 
 STORY_RULES = """\
 ## 연출 원칙
@@ -132,7 +151,7 @@ def outline_prompt(spec: GenerationSpec, problems: list[Problem]) -> str:
 {{
   "title": "에피소드 제목 (40자 이하)",
   "summary": "한두 문장 줄거리 (100자 이하)",
-  "beats": ["본편 흐름을 순서대로 한 줄씩 (3~14개)"],
+  "beats": ["본편 흐름을 순서대로 한 줄씩 (3~{MAX_MAIN_CUTS}개)"],
   "questions": [
     {{
       "id": "q1",
@@ -146,18 +165,18 @@ questions의 id는 {ids} 순서 그대로 쓴다.
 샘플과 같은 상황(물약 섞기, 밧줄)은 운영자 요청이 없으면 피한다."""
 
 
-def _id_lists() -> str:
-    def values(enum: type) -> str:
-        return ", ".join(member.value for member in enum)
+def _id_lists(genre: GenreId) -> str:
+    def values(members) -> str:
+        return ", ".join(member.value for member in members)
 
     return f"""\
-- background: {values(BackgroundId)}
+- background (이 장르 배경만): {values(GENRE_BACKGROUNDS[genre])}
 - characters[].id: hero, buddy / expression: {values(Expression)} / pose: {values(Pose)}
 - characters[].position: {values(Position)}
 - bubbles[].speaker: hero, buddy, narrator"""
 
 
-def _format_rules(problems: list[Problem]) -> str:
+def _format_rules(problems: list[Problem], genre: GenreId) -> str:
     ids = ", ".join(f"{{{{q{i}}}}}" for i in range(1, len(problems) + 1))
     return f"""\
 ## 형식 규칙
@@ -179,8 +198,15 @@ def _format_rules(problems: list[Problem]) -> str:
 - diagrams: {{"type": "fraction_bar", "den": 1~24, "shaded": den 이하, "label": 20자 이하 또는 null}}
 - props: 컷에 보이는 사물·동물·효과를 이모지로 0~{MAX_PROPS_PER_CUT}개. 예) ["🧪", "✨"]
   항목 하나에 이모지 하나만 (글자, 숫자, 이모지 여러 개 금지). 파이와 루트는 props로 넣지 않는다.
+- effect: 컷이 나타날 때 한 번 나오는 화면 연출. 없으면 null.
+  shake(놀람·실수·충격), boom(폭발·펑), sparkle(마법·성공), flash(주문·깨달음), bounce(기쁨·신남).
+  강조할 컷에만 쓴다 (예: 실패 장면의 첫 컷, 정답 컷). 모든 컷에 넣지 않는다.
+- sfx: 컷에 크게 쓰는 효과음 글자 0~{MAX_SFX_PER_CUT}개, 하나에 {MAX_SFX_CHARS}자 이하. 예) ["펑", "와장창"]
+  숫자나 문장은 쓰지 않는다.
+- bubbles[].style: normal(기본), shout(외침, 뾰족한 말풍선), thought(속마음, 구름 말풍선).
+  빈칸이 있는 말풍선은 thought를 쓰지 않는다. narrator는 normal만.
 - 쓸 수 있는 ID
-{_id_lists()}"""
+{_id_lists(genre)}"""
 
 
 def _example() -> str:
@@ -188,8 +214,9 @@ def _example() -> str:
         sample = Episode.model_validate_json(SAMPLE_EPISODE_PATH.read_text(encoding="utf-8"))
     except OSError:
         return ""
-    return "\n\n## 예시 (형식과 문체 참고용. 상황과 대사는 새로 쓴다)\n" + dumps(
-        episode_to_draft(sample)
+    return (
+        "\n\n## 예시 (형식과 문체 참고용. 상황, 대사, 배경은 이 에피소드에 맞게 새로 쓴다)\n"
+        + dumps(episode_to_draft(sample))
     )
 
 
@@ -206,7 +233,7 @@ def episode_prompt(spec: GenerationSpec, problems: list[Problem], outline: Outli
 ## 문항 (나오는 순서대로)
 {_problem_lines(problems)}
 
-{_format_rules(problems)}
+{_format_rules(problems, spec.genre)}
 
 ## 출력 형식 (JSON)
 {{
@@ -220,9 +247,10 @@ def episode_prompt(spec: GenerationSpec, problems: list[Problem], outline: Outli
      "explanation": {{"cuts": [Cut, ...]}}}}
   ]
 }}
-Cut = {{"id": "c01", "background": "...", "props": ["이모지", ...],
+Cut = {{"id": "c01", "background": "...", "effect": null, "sfx": ["효과음", ...],
+       "props": ["이모지", ...],
        "characters": [{{"id": "hero", "expression": "...", "pose": "...", "position": "..."}}],
-       "bubbles": [{{"speaker": "...", "text": "..."}}],
+       "bubbles": [{{"speaker": "...", "text": "...", "style": "normal"}}],
        "diagrams": [...]}}
 문항 숫자(operands, answer)는 쓰지 않는다. 코드가 채운다.{_example()}"""
 
