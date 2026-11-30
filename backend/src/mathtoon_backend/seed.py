@@ -1,12 +1,17 @@
 """Idempotent demo data; existing passwords and edited content are preserved."""
 
+import logging
+
 from mathtoon_engine import Episode, check_episode
+from pydantic import ValidationError
 from sqlalchemy import select
 
 from mathtoon_backend.auth import passwords
 from mathtoon_backend.config import ROOT
 from mathtoon_backend.db import Database
 from mathtoon_backend.models import EpisodeRow, User
+
+logger = logging.getLogger(__name__)
 
 
 def seed(db: Database, student_password: str, admin_password: str):
@@ -18,6 +23,19 @@ def seed(db: Database, student_password: str, admin_password: str):
     report = check_episode(episode)
     if not report.passed:
         raise ValueError("Sample episode failed engine checks")
+    episodes = [(episode, report)]
+    for path in sorted((ROOT / "content/episodes").glob("*.json")):
+        try:
+            demo = Episode.model_validate_json(path.read_text(encoding="utf-8"))
+        except (ValidationError, UnicodeError):
+            logger.warning("Skipping invalid demo episode: %s", path.name)
+            continue
+        demo_report = check_episode(demo)
+        if demo_report.passed:
+            episodes.append((demo, demo_report))
+        else:
+            logger.warning("Skipping demo episode that failed engine checks: %s", path.name)
+
     with db.transaction(write=True) as session:
         for username, role, password in (
             ("demo_student", "student", student_password),
@@ -27,7 +45,9 @@ def seed(db: Database, student_password: str, admin_password: str):
                 session.add(
                     User(username=username, role=role, password_hash=passwords.hash(password))
                 )
-        if session.get(EpisodeRow, episode.id) is None:
+        for episode, report in episodes:
+            if session.get(EpisodeRow, episode.id) is not None:
+                continue
             session.add(
                 EpisodeRow(
                     id=episode.id,

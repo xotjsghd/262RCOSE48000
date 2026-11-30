@@ -52,7 +52,16 @@ def test_login_permissions_and_errors(client, headers):
     )
     assert response.status_code == 200
     auth = {"Authorization": "Bearer " + response.json()["access_token"]}
-    assert client.get(f"{BASE}/catalog", headers=auth).status_code == 200
+    assert client.get(f"{BASE}/catalog").status_code == 401
+    student_catalog = client.get(f"{BASE}/catalog", headers=auth)
+    admin_catalog = client.get(f"{BASE}/catalog", headers=headers["admin"])
+    assert student_catalog.status_code == admin_catalog.status_code == 200
+    assert student_catalog.json() == admin_catalog.json()
+    assert {genre["id"] for genre in admin_catalog.json()["genres"]} == {
+        "dungeon_adventure",
+        "magic_shop",
+        "school_mischief",
+    }
     for username in ("demo_student", "missing"):
         response = client.post(
             f"{BASE}/auth/login",
@@ -108,8 +117,8 @@ def test_student_projection_and_catalog(client, headers):
     catalog = client.get(f"{BASE}/catalog", headers=headers["student"]).json()
     assert catalog["units"][0]["id"] == GENERATION["unit"]
     listed = client.get(f"{BASE}/episodes", params=GENERATION, headers=headers["student"]).json()
-    assert listed[0]["id"] == EID
-    assert listed[0]["completed"] is False
+    sample = next(episode for episode in listed if episode["id"] == EID)
+    assert sample["completed"] is False
 
 
 def test_correct_complete_progress_and_persistence(client, headers, app, settings):
@@ -209,6 +218,24 @@ def test_play_ownership_and_unknown_resources(client, headers, app, settings):
     assert answer(client, headers, "missing").status_code == 404
     assert answer(client, headers, play, "missing").status_code == 404
     assert client.get(f"{BASE}/episodes/missing", headers=headers["student"]).status_code == 404
+
+
+@pytest.mark.parametrize(
+    ("genre", "prefix"),
+    [
+        ("dungeon_adventure", "g5s1-dungeon-"),
+        ("magic_shop", "g5s1-shop-"),
+        ("school_mischief", "g5s1-school-"),
+    ],
+)
+def test_generated_id_matches_genre(client, headers, genre, prefix):
+    response = client.post(
+        f"{BASE}/admin/generation-jobs",
+        headers=headers["admin"],
+        json={**GENERATION, "genre": genre},
+    )
+    assert response.status_code == 202, response.text
+    assert response.json()["episode_id"].startswith(prefix)
 
 
 def test_generation_review_publish_and_edit(client, headers):
@@ -354,6 +381,13 @@ def test_seed_is_idempotent_preserves_accounts_and_edits(client, app, headers):
     with app.state.db.transaction() as session:
         assert session.scalar(select(func.count()).select_from(User)) == 2
         assert session.get(EpisodeRow, EID).status == "rejected"
+        demos = session.scalars(select(EpisodeRow).where(EpisodeRow.id != EID)).all()
+        assert {demo.id for demo in demos} == {
+            "g5s1-dungeon-002",
+            "g5s1-shop-001",
+            "g5s1-school-001",
+        }
+        assert all(demo.status == "published" and demo.check_report["passed"] for demo in demos)
     assert (
         client.post(
             f"{BASE}/auth/login",

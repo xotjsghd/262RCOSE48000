@@ -24,6 +24,8 @@ Passwords are Argon2 hashes. Tokens use HS256 with issuer, audience, subject, is
 and expiration checks. Role and account existence are checked against the DB on every request.
 The demo seed is not an account-management interface: rerunning it preserves existing passwords,
 episode edits, and records. Configure initial passwords before the first seed.
+The seed registers the sample and valid, engine-checked JSON files under `content/episodes/`
+as published. It skips invalid demos and IDs already in the database.
 
 ## Storage and transactions
 

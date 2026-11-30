@@ -39,7 +39,7 @@ class APIError(Exception):
 bearer = HTTPBearer(auto_error=False)
 
 
-def require_role(role):
+def require_role(*roles):
     def authorize(
         request: Request,
         credentials: Annotated[HTTPAuthorizationCredentials | None, Depends(bearer)],
@@ -54,8 +54,9 @@ def require_role(role):
             user = session.get(User, user_id)
             if user is None:
                 raise APIError(401, "unauthorized", "Unknown account")
-            if user.role != role:
-                raise APIError(403, "forbidden", f"The {role} role is required")
+            if user.role not in roles:
+                required = " or ".join(roles)
+                raise APIError(403, "forbidden", f"The {required} role is required")
             return user
 
     return authorize
@@ -63,6 +64,13 @@ def require_role(role):
 
 Student = Annotated[User, Depends(require_role("student"))]
 Admin = Annotated[User, Depends(require_role("admin"))]
+CatalogUser = Annotated[User, Depends(require_role("student", "admin"))]
+
+EPISODE_ID_PREFIXES = {
+    GenreId.DUNGEON_ADVENTURE: "g5s1-dungeon-",
+    GenreId.MAGIC_SHOP: "g5s1-shop-",
+    GenreId.SCHOOL_MISCHIEF: "g5s1-school-",
+}
 
 
 def get_episode(session, episode_id, *, published=False):
@@ -164,8 +172,8 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 raise APIError(401, "unauthorized", "Invalid username or password")
             return {"access_token": issue_token(user.id, settings), "role": user.role}
 
-    @router.get("/catalog", response_model=api.Catalog, tags=["student"])
-    def catalog(student: Student):
+    @router.get("/catalog", response_model=api.Catalog, tags=["student", "admin"])
+    def catalog(user: CatalogUser):
         return {
             "units": [{"id": key, "label": label} for key, label in UNIT_LABELS.items()],
             "genres": [{"id": key, "label": label} for key, label in GENRE_LABELS.items()],
@@ -327,7 +335,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             spent = session.scalar(select(func.sum(UsageRow.cost_usd))) or Decimal("0")
             if spent >= settings.llm_budget_usd:
                 raise APIError(409, "budget_exceeded", "The LLM budget has been reached")
-            episode_id = "g5s1-dungeon-" + new_id()
+            episode_id = EPISODE_ID_PREFIXES[body.genre] + new_id()
             session.add(
                 EpisodeRow(
                     id=episode_id, unit=body.unit, genre=body.genre, status="generating", version=1

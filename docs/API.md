@@ -44,12 +44,16 @@ Student endpoints need role `student`; `/admin/*` needs role `admin`.
 
 ### `GET /catalog`
 
-Units and genres for the selection screens.
+Units and genres for the selection screens. Both student and admin accounts can access this endpoint.
 
 ```json
 {
   "units":  [ { "id": "g5s1_frac_add_sub", "label": "5-1 분수의 덧셈과 뺄셈" } ],
-  "genres": [ { "id": "dungeon_adventure", "label": "던전 어드벤처" } ]
+  "genres": [
+    { "id": "dungeon_adventure", "label": "던전 어드벤처" },
+    { "id": "magic_shop", "label": "신비한 가게" },
+    { "id": "school_mischief", "label": "학교 대소동" }
+  ]
 }
 ```
 
@@ -158,6 +162,9 @@ when the play started, including when an admin has since edited the episode.
 
 `question_count` (1–3, default 2) and `notes` are optional. The backend assigns `episode_id`,
 creates the episode with status `generating`, and runs `generate_episode` in the background.
+Generated IDs use `g5s1-dungeon-` for dungeon adventure, `g5s1-shop-` for magical shop,
+and `g5s1-school-` for school mischief, followed by a unique suffix.
+
 409 `budget_exceeded` when total LLM cost has reached `LLM_BUDGET_USD`.
 
 ### `GET /admin/generation-jobs/{job_id}`
