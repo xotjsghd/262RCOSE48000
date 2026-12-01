@@ -1,45 +1,16 @@
 "use client";
 
-import { useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import AdminPanel from "./AdminPanel";
-type FractionValue = {
-  whole: number;
-  num: number;
-  den: number;
-};
+import ComicPanel, {
+  type ComicCut,
+  type ComicFractionInputValue,
+  type ComicFractionValue,
+} from "./ComicPanel";
 
-type FractionInputValue = {
-  whole: string;
-  num: string;
-  den: string;
-};
-
-type Character = {
-  id: string;
-  expression: string;
-  pose: string;
-  position: "left" | "center" | "right";
-};
-
-type Bubble = {
-  speaker: string;
-  text: string;
-};
-
-type Diagram = {
-  den?: number;
-  shaded?: number;
-  label?: string;
-};
-
-type Cut = {
-  id: string;
-  background: string;
-  props?: string[];
-  characters: Character[];
-  bubbles: Bubble[];
-  diagrams?: Diagram[];
-};
+type FractionValue = ComicFractionValue;
+type FractionInputValue = ComicFractionInputValue;
+type Cut = ComicCut;
 
 type SceneGroup = {
   cuts: Cut[];
@@ -122,16 +93,6 @@ const emptyAnswer: FractionInputValue = {
   den: "",
 };
 
-const names: Record<string, string> = {
-  hero: "파이",
-  buddy: "루트",
-};
-
-const inputClass =
-  "w-16 rounded-lg border-2 border-amber-400 " +
-  "bg-white p-2 text-center text-lg font-bold " +
-  "text-slate-900 disabled:bg-slate-200";
-
 const cardClass =
   "rounded-2xl border border-slate-700 bg-slate-900 p-5";
 
@@ -170,6 +131,16 @@ function koreanError(code?: string): string {
   );
 }
 
+class ApiError extends Error {
+  constructor(
+    message: string,
+    readonly status: number
+  ) {
+    super(message);
+    this.name = "ApiError";
+  }
+}
+
 // =====================================
 // API CLIENT
 // =====================================
@@ -205,6 +176,11 @@ async function api<T>(
   }
 
   if (!response.ok) {
+    if (response.status === 401 && typeof window !== "undefined") {
+      window.sessionStorage.removeItem("mathtoon_access_token");
+      window.sessionStorage.removeItem("mathtoon_role");
+    }
+
     const data = (
       await response.json().catch(() => null)
     ) as {
@@ -213,8 +189,9 @@ async function api<T>(
       };
     } | null;
 
-    throw new Error(
-      koreanError(data?.error?.code)
+    throw new ApiError(
+      koreanError(data?.error?.code),
+      response.status
     );
   }
 
@@ -226,7 +203,7 @@ async function api<T>(
 // =====================================
 
 function questionInCut(cut: Cut): string | null {
-  for (const bubble of cut.bubbles) {
+  for (const bubble of cut.bubbles ?? []) {
     const match = bubble.text.match(
       /\{\{(q\d+)\}\}/
     );
@@ -239,9 +216,7 @@ function questionInCut(cut: Cut): string | null {
   return null;
 }
 
-function fractionText(
-  value: FractionValue
-): string {
+function fractionText(value: FractionValue): string {
   if (value.num === 0) {
     return String(value.whole);
   }
@@ -253,300 +228,11 @@ function fractionText(
 }
 
 // =====================================
-// FRACTION INPUT
-// =====================================
-
-function FractionFields({
-  value,
-  onChange,
-  disabled,
-  integer,
-}: {
-  value: FractionInputValue;
-  onChange: (
-    field: keyof FractionInputValue,
-    value: string
-  ) => void;
-  disabled: boolean;
-  integer: boolean;
-}) {
-  function field(
-    name: keyof FractionInputValue,
-    label: string
-  ) {
-    return (
-      <input
-        aria-label={label}
-        inputMode="numeric"
-        value={value[name]}
-        disabled={disabled}
-        onChange={(event) =>
-          onChange(name, event.target.value)
-        }
-        className={inputClass}
-      />
-    );
-  }
-
-  return (
-    <span className="mx-2 inline-flex items-center gap-2 rounded-xl bg-amber-100 p-2 align-middle text-slate-900">
-      <span className="flex flex-col items-center gap-1 text-xs">
-        자연수
-        {field("whole", "Whole number")}
-      </span>
-
-      {!integer && (
-        <span className="flex flex-col items-center gap-1">
-          {field("num", "Numerator")}
-
-          <span className="h-0.5 w-full bg-slate-900" />
-
-          {field("den", "Denominator")}
-        </span>
-      )}
-    </span>
-  );
-}
-
-// =====================================
-// COMIC RENDERER
-// =====================================
-
-function ComicPanel({
-  cut,
-  answers,
-  updateAnswer,
-  resolved,
-  questions,
-}: {
-  cut: Cut;
-  answers: Record<string, FractionInputValue>;
-  updateAnswer: (
-    id: string,
-    field: keyof FractionInputValue,
-    value: string
-  ) => void;
-  resolved: Record<string, FractionValue | null>;
-  questions: Question[];
-}) {
-  const backgrounds: Record<string, string> = {
-    bg_dungeon_gate:
-      "linear-gradient(135deg,#172554,#334155)",
-
-    bg_dungeon_hall:
-      "linear-gradient(135deg,#1e293b,#312e81)",
-
-    bg_potion_room:
-      "linear-gradient(135deg,#312e81,#78350f)",
-  };
-
-  return (
-    <section
-      className="rounded-3xl border border-indigo-400/30 p-6 shadow-2xl"
-      style={{
-        background:
-          backgrounds[cut.background] ??
-          "#1e293b",
-      }}
-    >
-      {/* SCENE HEADER */}
-
-      <div className="mb-8 flex justify-between gap-2 text-sm text-amber-200">
-        <span>
-          {cut.background.replaceAll("_", " ")}
-        </span>
-
-        <span>{cut.id}</span>
-      </div>
-
-      {/* PROPS (emoji objects in the scene) */}
-
-      {!!cut.props?.length && (
-        <div className="mb-4 flex justify-center gap-6 text-5xl">
-          {cut.props.map((prop, i) => (
-            <span key={i}>{prop}</span>
-          ))}
-        </div>
-      )}
-
-      {/* CHARACTERS */}
-
-      <div className="grid min-h-52 grid-cols-3 items-end gap-3">
-        {(
-          ["left", "center", "right"] as const
-        ).map((position) => {
-          const character = cut.characters.find(
-            (c) => c.position === position
-          );
-
-          return (
-            <div
-              key={position}
-              className="text-center"
-            >
-              {character && (
-                <div className="rounded-2xl bg-white/10 p-4">
-                  <div className="text-6xl">
-                    {character.id === "hero"
-                      ? "🧙"
-                      : "🔥"}
-                  </div>
-
-                  <p className="mt-2 font-bold text-amber-200">
-                    {names[character.id] ??
-                      character.id}
-                  </p>
-
-                  <p className="text-xs text-slate-300">
-                    {character.expression}
-                  </p>
-                </div>
-              )}
-            </div>
-          );
-        })}
-      </div>
-
-      {/* DIALOGUES */}
-
-      <div className="mt-7 space-y-3">
-        {cut.bubbles.map((bubble, i) => (
-          <div
-            key={i}
-            className={
-              bubble.speaker === "narrator"
-                ? "rounded-xl bg-black/50 p-4 text-center"
-                : "rounded-xl bg-white p-4 text-slate-900"
-            }
-          >
-            {bubble.speaker !== "narrator" && (
-              <p className="mb-2 font-bold text-indigo-600">
-                {names[bubble.speaker] ??
-                  bubble.speaker}
-              </p>
-            )}
-
-            <p className="text-lg leading-relaxed">
-              {bubble.text
-                .split(/(\{\{q\d+\}\})/g)
-                .map((part, index) => {
-                  const match = part.match(
-                    /^\{\{(q\d+)\}\}$/
-                  );
-
-                  if (!match) {
-                    return (
-                      <span key={index}>
-                        {part}
-                      </span>
-                    );
-                  }
-
-                  const id = match[1];
-
-                  const locked =
-                    Object.prototype.hasOwnProperty.call(
-                      resolved,
-                      id
-                    );
-
-                  const saved = resolved[id];
-
-                  const value = saved
-                    ? {
-                        whole: saved.whole
-                          ? String(saved.whole)
-                          : "",
-                        num: saved.num
-                          ? String(saved.num)
-                          : "",
-                        den: saved.num
-                          ? String(saved.den)
-                          : "",
-                      }
-                    : answers[id] ?? emptyAnswer;
-
-                  return (
-                    <FractionFields
-                      key={index}
-                      value={value}
-                      disabled={locked}
-                      integer={
-                        questions.find(
-                          (q) => q.id === id
-                        )?.input_type ===
-                        "integer"
-                      }
-                      onChange={(field, v) =>
-                        updateAnswer(
-                          id,
-                          field,
-                          v
-                        )
-                      }
-                    />
-                  );
-                })}
-            </p>
-          </div>
-        ))}
-      </div>
-
-      {/* FRACTION DIAGRAMS */}
-
-      {!!cut.diagrams?.length && (
-        <div className="mt-5 space-y-3">
-          {cut.diagrams.map(
-            (diagram, i) => {
-              const den = diagram.den ?? 0;
-
-              if (den < 1 || den > 24) {
-                return null;
-              }
-
-              return (
-                <div
-                  key={i}
-                  className="rounded-xl bg-white p-3 text-slate-900"
-                >
-                  {diagram.label && (
-                    <p className="mb-2 text-sm">
-                      {diagram.label}
-                    </p>
-                  )}
-
-                  <div className="flex overflow-hidden rounded border border-slate-400">
-                    {Array.from(
-                      { length: den },
-                      (_, j) => (
-                        <span
-                          key={j}
-                          className={
-                            "h-8 flex-1 border-r border-slate-400 last:border-0 " +
-                            (j <
-                            (diagram.shaded ?? 0)
-                              ? "bg-amber-400"
-                              : "bg-white")
-                          }
-                        />
-                      )
-                    )}
-                  </div>
-                </div>
-              );
-            }
-          )}
-        </div>
-      )}
-    </section>
-  );
-}
-
-// =====================================
 // MAIN APP
 // =====================================
 
 export default function Home() {
+  const [authReady, setAuthReady] = useState(false);
   const [screen, setScreen] =
     useState<Screen>("login");
 
@@ -585,6 +271,13 @@ export default function Home() {
   const [currentCut, setCurrentCut] =
     useState(0);
 
+  const [panelEntry, setPanelEntry] = useState(0);
+
+  const [feedback, setFeedback] =
+    useState<"correct" | "wrong" | null>(null);
+
+  const [feedbackKey, setFeedbackKey] = useState(0);
+
   const [answers, setAnswers] =
     useState<
       Record<string, FractionInputValue>
@@ -604,13 +297,79 @@ export default function Home() {
   const [notice, setNotice] =
     useState("");
 
+  function clearAuthentication() {
+    window.sessionStorage.removeItem("mathtoon_access_token");
+    window.sessionStorage.removeItem("mathtoon_role");
+    setToken("");
+    setPassword("");
+    setEpisode(null);
+    setPlayId("");
+    setBranch(null);
+    setNotice("");
+    setScreen("login");
+  }
+
   function report(error: unknown) {
+    if (error instanceof ApiError && error.status === 401) {
+      clearAuthentication();
+    }
+
     setNotice(
       error instanceof Error
         ? error.message
         : "오류가 발생했습니다."
     );
   }
+
+  useEffect(() => {
+    const savedToken = window.sessionStorage.getItem(
+      "mathtoon_access_token"
+    );
+    const savedRole = window.sessionStorage.getItem("mathtoon_role");
+
+    if (
+      !savedToken ||
+      (savedRole !== "student" && savedRole !== "admin")
+    ) {
+      window.sessionStorage.removeItem("mathtoon_access_token");
+      window.sessionStorage.removeItem("mathtoon_role");
+      void Promise.resolve().then(() => setAuthReady(true));
+      return;
+    }
+
+    if (savedRole === "admin") {
+      void Promise.resolve().then(() => {
+        setToken(savedToken);
+        setScreen("admin");
+        setAuthReady(true);
+      });
+      return;
+    }
+
+    void Promise.all([
+      api<Catalog>("/catalog", savedToken),
+      api<Progress>("/me/progress", savedToken),
+    ])
+      .then(([nextCatalog, nextProgress]) => {
+        setToken(savedToken);
+        setCatalog(nextCatalog);
+        setProgress(nextProgress);
+        setScreen("unit");
+      })
+      .catch((error: unknown) => {
+        if (error instanceof ApiError && error.status === 401) {
+          clearAuthentication();
+        }
+        setNotice(
+          error instanceof Error
+            ? error.message
+            : "오류가 발생했습니다."
+        );
+      })
+      .finally(() => {
+        setAuthReady(true);
+      });
+  }, []);
 
   // =====================================
   // LOGIN
@@ -637,6 +396,11 @@ export default function Home() {
 
       // Admin is routed separately
       if (auth.role === "admin") {
+        window.sessionStorage.setItem(
+          "mathtoon_access_token",
+          auth.access_token
+        );
+        window.sessionStorage.setItem("mathtoon_role", auth.role);
         setToken(auth.access_token);
         setScreen("admin");
         return;
@@ -656,6 +420,11 @@ export default function Home() {
         ),
       ]);
 
+      window.sessionStorage.setItem(
+        "mathtoon_access_token",
+        auth.access_token
+      );
+      window.sessionStorage.setItem("mathtoon_role", auth.role);
       setToken(auth.access_token);
       setCatalog(nextCatalog);
       setProgress(nextProgress);
@@ -745,6 +514,8 @@ export default function Home() {
       setAnswers({});
       setResolved({});
       setCurrentCut(0);
+      setPanelEntry((old) => old + 1);
+      setFeedback(null);
       setBranch(null);
 
       setScreen("viewer");
@@ -874,8 +645,13 @@ export default function Home() {
             ? "다시 한번 도전해 보세요!"
             : "해설을 확인해 보세요."
       );
+      setFeedback(
+        result.next === "continue" ? "correct" : "wrong"
+      );
+      setFeedbackKey((old) => old + 1);
 
       if (scenes.length > 0) {
+        setPanelEntry((old) => old + 1);
         setBranch({
           cuts: scenes,
           index: 0,
@@ -892,6 +668,7 @@ export default function Home() {
           },
         }));
       } else {
+        setPanelEntry((old) => old + 1);
         setCurrentCut((old) =>
           Math.min(
             old + 1,
@@ -910,10 +687,26 @@ export default function Home() {
   // NEXT SCENE
   // =====================================
 
-  function nextScene() {
+  const nextScene = useCallback(() => {
     if (!episode) return;
 
     if (!branch) {
+      const currentQuestionId = questionInCut(
+        episode.cuts[currentCut]
+      );
+      if (
+        currentQuestionId &&
+        !Object.prototype.hasOwnProperty.call(
+          resolved,
+          currentQuestionId
+        )
+      ) {
+        return;
+      }
+
+      if (currentCut >= episode.cuts.length - 1) return;
+      setPanelEntry((old) => old + 1);
+      setFeedback(null);
       setCurrentCut((old) =>
         Math.min(
           old + 1,
@@ -928,6 +721,8 @@ export default function Home() {
       branch.index <
       branch.cuts.length - 1
     ) {
+      setPanelEntry((old) => old + 1);
+      setFeedback(null);
       setBranch({
         ...branch,
         index: branch.index + 1,
@@ -938,6 +733,8 @@ export default function Home() {
 
     const finished = branch;
 
+    setPanelEntry((old) => old + 1);
+    setFeedback(null);
     setBranch(null);
 
     if (finished.next === "retry") {
@@ -948,14 +745,18 @@ export default function Home() {
         },
       }));
     } else {
-      setCurrentCut((old) =>
-        Math.min(
-          old + 1,
-          episode.cuts.length - 1
-        )
-      );
+      if (currentCut < episode.cuts.length - 1) {
+        setCurrentCut((old) => old + 1);
+      }
     }
-  }
+  }, [branch, currentCut, episode, resolved]);
+
+  const previousScene = useCallback(() => {
+    if (busy || branch || currentCut <= 0) return;
+    setPanelEntry((old) => old + 1);
+    setFeedback(null);
+    setCurrentCut((old) => Math.max(old - 1, 0));
+  }, [branch, busy, currentCut]);
 
   // =====================================
   // COMPLETE EPISODE
@@ -1000,10 +801,14 @@ export default function Home() {
   // =====================================
 
   function logout() {
+    window.sessionStorage.removeItem("mathtoon_access_token");
+    window.sessionStorage.removeItem("mathtoon_role");
     setToken("");
     setPassword("");
     setEpisode(null);
     setPlayId("");
+    setBranch(null);
+    setFeedback(null);
     setNotice("");
     setScreen("login");
   }
@@ -1050,9 +855,78 @@ export default function Home() {
       )
     : false;
 
+  useEffect(() => {
+    if (screen !== "viewer") return;
+
+    function handleKeyDown(event: KeyboardEvent) {
+      const target = event.target;
+      if (
+        target instanceof HTMLElement &&
+        target.closest(
+          "input, textarea, select, [contenteditable='true']"
+        )
+      ) {
+        return;
+      }
+
+      if (event.altKey || event.ctrlKey || event.metaKey || event.shiftKey) {
+        return;
+      }
+
+      if (event.key === "ArrowLeft") {
+        if (!branch && !busy && currentCut > 0) {
+          event.preventDefault();
+          previousScene();
+        }
+        return;
+      }
+
+      if (event.key === "ArrowRight") {
+        const unresolved =
+          !branch &&
+          questionId !== null &&
+          !Object.prototype.hasOwnProperty.call(
+            resolved,
+            questionId
+          );
+        if (
+          !busy &&
+          !unresolved &&
+          (branch !== null ||
+            (episode !== null &&
+              currentCut < episode.cuts.length - 1))
+        ) {
+          event.preventDefault();
+          nextScene();
+        }
+      }
+    }
+
+    window.addEventListener("keydown", handleKeyDown);
+    return () => window.removeEventListener("keydown", handleKeyDown);
+  }, [
+    screen,
+    branch,
+    busy,
+    currentCut,
+    questionId,
+    resolved,
+    episode,
+    previousScene,
+    nextScene,
+  ]);
+
   // =====================================
   // PAGE
   // =====================================
+
+  if (!authReady) {
+    return (
+      <main className="grid min-h-screen place-items-center bg-slate-950 text-white">
+        <p role="status">로그인 상태를 확인하고 있어요...</p>
+      </main>
+    );
+  }
 
   return (
     <main className="min-h-screen bg-slate-950 px-4 py-9 text-white">
@@ -1381,6 +1255,7 @@ export default function Home() {
               {/* COMIC */}
 
               <ComicPanel
+                key={panelEntry}
                 cut={cut}
                 answers={answers}
                 updateAnswer={
@@ -1389,6 +1264,13 @@ export default function Home() {
                 resolved={resolved}
                 questions={
                   episode.questions
+                }
+                feedback={feedback}
+                feedbackKey={feedbackKey}
+                onNavigate={(direction) =>
+                  direction === "next"
+                    ? nextScene()
+                    : previousScene()
                 }
               />
 
@@ -1474,15 +1356,7 @@ export default function Home() {
                     currentCut ===
                       0
                   }
-                  onClick={() =>
-                    setCurrentCut(
-                      (old) =>
-                        Math.max(
-                          0,
-                          old - 1
-                        )
-                    )
-                  }
+                  onClick={previousScene}
                 >
                   ← 이전
                 </button>
@@ -1531,8 +1405,24 @@ export default function Home() {
           <section
             className={`${cardClass} text-center`}
           >
-            <div className="mb-4 text-6xl">
-              🏆
+            <div className="mb-4 flex animate-pulse justify-center gap-2 text-5xl">
+              {Array.from(
+                {
+                  length: Math.max(
+                    1,
+                    Math.min(progress.completed_episodes.length, 5)
+                  ),
+                },
+                (_, index) => (
+                  <span
+                    className="inline-block animate-bounce text-amber-300"
+                    style={{ animationDelay: `${index * 100}ms` }}
+                    key={index}
+                  >
+                    ⭐
+                  </span>
+                )
+              )}
             </div>
 
             <h2 className="text-3xl font-bold text-amber-300">
@@ -1542,6 +1432,10 @@ export default function Home() {
             <p className="my-5 text-slate-300">
               모든 문제를 해결했습니다.
               축하합니다!
+            </p>
+
+            <p className="mb-5 text-amber-200">
+              지금까지 별 {progress.completed_episodes.length}개를 모았어요!
             </p>
 
             <button
