@@ -6,6 +6,8 @@ const backendUrl = (
 ).replace(/\/$/, "");
 
 const nextConfig: NextConfig = {
+  // No "N" development badge on the page: students and testers only see the app.
+  devIndicators: false,
   cacheComponents: true,
   partialPrefetching: true,
 

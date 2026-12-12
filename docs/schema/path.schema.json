@@ -1,0 +1,240 @@
+{
+  "$defs": {
+    "ComingSoonUnit": {
+      "additionalProperties": false,
+      "properties": {
+        "grade": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Grade",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 30,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        }
+      },
+      "required": [
+        "grade",
+        "title"
+      ],
+      "title": "ComingSoonUnit",
+      "type": "object"
+    },
+    "GenreId": {
+      "enum": [
+        "dungeon_adventure",
+        "magic_shop",
+        "school_mischief"
+      ],
+      "title": "GenreId",
+      "type": "string"
+    },
+    "LessonType": {
+      "enum": [
+        "story",
+        "practice",
+        "challenge"
+      ],
+      "title": "LessonType",
+      "type": "string"
+    },
+    "PathLesson": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "pattern": "^[a-z0-9][a-z0-9-]*$",
+          "title": "Id",
+          "type": "string"
+        },
+        "type": {
+          "$ref": "#/$defs/LessonType"
+        },
+        "title": {
+          "anyOf": [
+            {
+              "maxLength": 30,
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Title"
+        },
+        "episode_id": {
+          "anyOf": [
+            {
+              "pattern": "^[a-z0-9][a-z0-9_-]*$",
+              "type": "string"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Episode Id"
+        },
+        "kinds": {
+          "anyOf": [
+            {
+              "items": {
+                "$ref": "#/$defs/ProblemKind"
+              },
+              "type": "array"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Kinds"
+        },
+        "count": {
+          "anyOf": [
+            {
+              "maximum": 20,
+              "minimum": 1,
+              "type": "integer"
+            },
+            {
+              "type": "null"
+            }
+          ],
+          "default": null,
+          "title": "Count"
+        }
+      },
+      "required": [
+        "id",
+        "type"
+      ],
+      "title": "PathLesson",
+      "type": "object"
+    },
+    "PathUnit": {
+      "additionalProperties": false,
+      "properties": {
+        "id": {
+          "$ref": "#/$defs/UnitId"
+        },
+        "grade": {
+          "maximum": 6,
+          "minimum": 1,
+          "title": "Grade",
+          "type": "integer"
+        },
+        "title": {
+          "maxLength": 30,
+          "minLength": 1,
+          "title": "Title",
+          "type": "string"
+        },
+        "genre": {
+          "$ref": "#/$defs/GenreId"
+        },
+        "standards": {
+          "items": {
+            "type": "string"
+          },
+          "title": "Standards",
+          "type": "array"
+        },
+        "lessons": {
+          "items": {
+            "$ref": "#/$defs/PathLesson"
+          },
+          "minItems": 1,
+          "title": "Lessons",
+          "type": "array"
+        }
+      },
+      "required": [
+        "id",
+        "grade",
+        "title",
+        "genre",
+        "lessons"
+      ],
+      "title": "PathUnit",
+      "type": "object"
+    },
+    "ProblemKind": {
+      "description": "Problem shapes made by rules.generate_problem; each belongs to one unit (UNIT_KINDS).",
+      "enum": [
+        "equiv_up",
+        "equiv_down",
+        "common_den",
+        "compare",
+        "add_proper",
+        "sub_proper",
+        "add_mixed",
+        "sub_mixed_borrow",
+        "mul_proper_nat",
+        "mul_mixed_nat",
+        "mul_proper_proper",
+        "mul_mixed_mixed",
+        "div_nat_nat",
+        "div_proper_nat",
+        "div_mixed_nat"
+      ],
+      "title": "ProblemKind",
+      "type": "string"
+    },
+    "UnitId": {
+      "description": "Units in path order (2022 curriculum, grades 5-6 fractions).",
+      "enum": [
+        "g5s1_frac_equiv",
+        "g5s1_frac_add_sub",
+        "g5s2_frac_mul",
+        "g6s1_frac_div"
+      ],
+      "title": "UnitId",
+      "type": "string"
+    }
+  },
+  "additionalProperties": false,
+  "properties": {
+    "daily_goal_xp": {
+      "minimum": 1,
+      "title": "Daily Goal Xp",
+      "type": "integer"
+    },
+    "lesson_xp": {
+      "minimum": 0,
+      "title": "Lesson Xp",
+      "type": "integer"
+    },
+    "perfect_bonus_xp": {
+      "minimum": 0,
+      "title": "Perfect Bonus Xp",
+      "type": "integer"
+    },
+    "units": {
+      "items": {
+        "$ref": "#/$defs/PathUnit"
+      },
+      "minItems": 1,
+      "title": "Units",
+      "type": "array"
+    },
+    "coming_soon": {
+      "items": {
+        "$ref": "#/$defs/ComingSoonUnit"
+      },
+      "title": "Coming Soon",
+      "type": "array"
+    }
+  },
+  "required": [
+    "daily_goal_xp",
+    "lesson_xp",
+    "perfect_bonus_xp",
+    "units"
+  ],
+  "title": "LearningPath",
+  "type": "object"
+}

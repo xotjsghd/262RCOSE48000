@@ -4,14 +4,9 @@ import pytest
 from conftest import REPO_ROOT
 
 from mathtoon_engine.checks import check_episode
-from mathtoon_engine.schema import Episode, GenreId
+from mathtoon_engine.schema import Episode, GenreId, UnitId, episode_id_prefix
 
 EPISODES_DIR = REPO_ROOT / "content" / "episodes"
-ID_PREFIXES = {
-    GenreId.DUNGEON_ADVENTURE: "g5s1-dungeon-",
-    GenreId.MAGIC_SHOP: "g5s1-shop-",
-    GenreId.SCHOOL_MISCHIEF: "g5s1-school-",
-}
 
 
 def _paths():
@@ -30,5 +25,20 @@ def test_every_genre_has_a_demo_episode():
 def test_demo_episode_is_ready_to_publish(path):
     episode = _load(path)
     assert path.stem == episode.id
-    assert episode.id.startswith(ID_PREFIXES[episode.genre])
+    assert episode.id.startswith(episode_id_prefix(episode.unit, episode.genre))
     assert check_episode(episode).issues == []
+
+
+@pytest.mark.parametrize(
+    ("unit", "genre", "prefix"),
+    [
+        (UnitId.G5S1_FRAC_ADD_SUB, GenreId.DUNGEON_ADVENTURE, "g5s1-dungeon-"),
+        (UnitId.G5S1_FRAC_ADD_SUB, GenreId.MAGIC_SHOP, "g5s1-shop-"),
+        (UnitId.G5S1_FRAC_ADD_SUB, GenreId.SCHOOL_MISCHIEF, "g5s1-school-"),
+        (UnitId.G5S1_FRAC_EQUIV, GenreId.MAGIC_SHOP, "g5s1-equiv-"),
+        (UnitId.G5S2_FRAC_MUL, GenreId.DUNGEON_ADVENTURE, "g5s2-mul-"),
+        (UnitId.G6S1_FRAC_DIV, GenreId.SCHOOL_MISCHIEF, "g6s1-div-"),
+    ],
+)
+def test_episode_id_prefix(unit, genre, prefix):
+    assert episode_id_prefix(unit, genre) == prefix

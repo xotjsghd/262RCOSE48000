@@ -24,6 +24,7 @@ from pydantic import ValidationError
 
 from mathtoon_engine import export_schema
 from mathtoon_engine.checks import check_episode
+from mathtoon_engine.expressions import expression
 from mathtoon_engine.fraction import format_value
 from mathtoon_engine.generate import generate_episode
 from mathtoon_engine.grade import grade
@@ -36,7 +37,7 @@ from mathtoon_engine.schema import (
     GenerationResult,
     GenerationSpec,
     GenreId,
-    Operation,
+    ProblemKind,
     RawAnswer,
     UnitId,
 )
@@ -87,6 +88,7 @@ def cmd_generate(args: argparse.Namespace) -> int:
         question_count=args.questions,
         notes=args.notes,
         seed=args.seed,
+        kinds=args.kinds,
     )
     result = generate_episode(spec)
     episode_path, result_path = _write_result(result, args.out, episode_id)
@@ -227,13 +229,17 @@ def cmd_grade(args: argparse.Namespace) -> int:
 
 def cmd_problems(args: argparse.Namespace) -> int:
     rng = random.Random(args.seed)
-    for index, problem in enumerate(generate_problems(args.unit, args.questions, rng), start=1):
-        a, b = (format_value(o) for o in problem.operands)
-        sign = "+" if problem.operation == Operation.ADD else "−"
-        print(f"q{index} [{problem.kind}] {a} {sign} {b} = {format_value(problem.answer)}")
+    problems = generate_problems(args.unit, args.questions, rng, kinds=args.kinds)
+    for index, problem in enumerate(problems, start=1):
+        shown = expression(problem.operation, problem.operands)
+        print(f"q{index} [{problem.kind}] {shown} → {format_value(problem.answer)}")
         for rule, wrong in problem.rule_answers.items():
             print(f"    {rule.value}: {format_value(wrong)}")
     return 0
+
+
+def _kinds(text: str) -> list[ProblemKind]:
+    return [ProblemKind(part.strip()) for part in text.split(",") if part.strip()]
 
 
 def cmd_export_schema(args: argparse.Namespace) -> int:
@@ -249,6 +255,9 @@ def build_parser() -> argparse.ArgumentParser:
         p.add_argument("--unit", type=UnitId, default=UnitId.G5S1_FRAC_ADD_SUB)
         p.add_argument("--questions", type=int, default=2, choices=[1, 2, 3])
         p.add_argument("--seed", type=int, default=None)
+        p.add_argument(
+            "--kinds", type=_kinds, default=None, help="kind per question, e.g. mul_proper_nat,…"
+        )
 
     p = sub.add_parser("generate", help="generate an episode with the configured LLM")
     add_unit_options(p)

@@ -4,41 +4,44 @@
   "unit": "g5s1_frac_add_sub",
   "genre": "dungeon_adventure",
   "title": "조각의 미궁 2화: 흔들다리와 모래시계 문",
-  "summary": "파이와 루트가 구덩이 위 끊어진 다리를 잇고, 거대한 모래시계 문을 열어 두 번째 별 조각을 손에 넣는다.",
+  "summary": "두 번째 별 조각을 찾아 나선 파이와 루트. 두 판자를 이어 다리를 만들고, 모래시계 위칸에 남은 모래를 구해 문을 연다.",
   "meta": {
-    "author": "llm",
-    "model": "claude-opus-5-5",
-    "prompt_version": "gen-v5"
+    "author": "human",
+    "model": null,
+    "prompt_version": null
   },
   "cuts": [
     {
       "id": "c01",
       "background": "bg_dungeon_gate",
-      "effect": "bounce",
-      "sfx": [
-        "척"
-      ],
+      "effect": "sparkle",
+      "sfx": [],
       "props": [
-        "🚪",
-        "✨"
+        "⭐"
       ],
       "characters": [
         {
           "id": "hero",
           "expression": "happy",
           "pose": "point",
-          "position": "center"
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
         }
       ],
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "옛 대마법사가 별을 조각내어 숨긴 곳, 조각의 미궁.",
+          "text": "지난번 찾은 별 조각이 빛줄기를 쏘아 미궁 안쪽을 가리켰다.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "두 번째 별 조각도 내 거야! 가 보자고!",
+          "text": "다음 조각은 저쪽이래! 가 보자고!",
           "style": "shout"
         }
       ],
@@ -46,260 +49,76 @@
     },
     {
       "id": "c02",
-      "background": "bg_dungeon_gate",
+      "background": "bg_dungeon_hall",
       "effect": "shake",
       "sfx": [
-        "주르륵",
-        "쿵"
+        "덜덜"
       ],
       "props": [
-        "🚪"
+        "🕳️"
       ],
       "characters": [
         {
           "id": "hero",
           "expression": "surprised",
           "pose": "stand",
-          "position": "center"
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
         }
       ],
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "파이가 돌계단을 한 번에 뛰어오르다 미끄러졌다.",
+          "text": "그런데 길이 깊은 구덩이로 뚝 끊겨 있었다.",
           "style": "normal"
         },
         {
-          "speaker": "hero",
-          "text": "…계단이 오늘 좀 미끌미끌하네.",
-          "style": "normal"
+          "speaker": "buddy",
+          "text": "덜덜… 또 구덩이야?! 난 높은 데 무섭다니까!",
+          "style": "shout"
         }
       ],
       "diagrams": []
     },
     {
       "id": "c03",
-      "background": "bg_dungeon_gate",
-      "effect": null,
-      "sfx": [
-        "뿅"
-      ],
-      "props": [
-        "🗺️",
-        "🍰"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "confused",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "point",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "buddy",
-          "text": "계단 탓 하지 마. 이 미궁은 조각의 규칙으로 움직여.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "조각…? 조각 케이크면 좋겠다…",
-          "style": "thought"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c04",
-      "background": "bg_dungeon_gate",
-      "effect": "sparkle",
-      "sfx": [
-        "스르륵"
-      ],
-      "props": [
-        "🚪",
-        "🗺️"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "루트가 지도를 비추자 문이 스르륵 열렸다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "오, 열렸다! 그럼 진짜 가 보자고!",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c05",
-      "background": "bg_dungeon_hall",
-      "effect": "shake",
-      "sfx": [
-        "부들부들"
-      ],
-      "props": [
-        "🕳️",
-        "🟢"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "buddy",
-          "text": "으아아! 바닥의 초록 젤리가 날 노려봐!",
-          "style": "shout"
-        },
-        {
-          "speaker": "hero",
-          "text": "루트, 슬라임은 눈이 없어.",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c06",
       "background": "bg_dungeon_hall",
       "effect": null,
       "sfx": [],
       "props": [
         "🪵",
         "🪵",
-        "🕳️"
+        "🪧"
       ],
       "characters": [
         {
           "id": "hero",
-          "expression": "confused",
-          "pose": "point",
+          "expression": "neutral",
+          "pose": "stand",
           "position": "left"
         },
         {
           "id": "buddy",
           "expression": "neutral",
-          "pose": "stand",
+          "pose": "point",
           "position": "right"
         }
       ],
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "끊어진 다리 앞에 1/2m짜리와 2/3m짜리 마법 널빤지가 있다.",
+          "text": "구덩이 앞에 1/2m 판자와 2/3m 판자가 놓여 있었다.",
           "style": "normal"
         },
-        {
-          "speaker": "hero",
-          "text": "잠깐, 이거 뭔가 수상한데?",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c07",
-      "background": "bg_dungeon_hall",
-      "effect": null,
-      "sfx": [
-        "두근두근"
-      ],
-      "props": [
-        "🪨"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "happy",
-          "pose": "point",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
         {
           "speaker": "buddy",
-          "text": "비석에 건너는 방법이 적혀 있어. 그건 바로…",
+          "text": "표지판이야. '두 판자를 이은 길이를 외치면 다리가 된다.'",
           "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c08",
-      "background": "bg_dungeon_hall",
-      "effect": "flash",
-      "sfx": [
-        "두둥"
-      ],
-      "props": [
-        "🪨",
-        "✨"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "confused",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "happy",
-          "pose": "point",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "buddy",
-          "text": "두 널빤지를 이은 길이를 외치면 다리가 그만큼 뻗는대!",
-          "style": "shout"
-        },
-        {
-          "speaker": "hero",
-          "text": "외치기만 하면 된다고? 식은 죽 먹기네.",
-          "style": "thought"
         }
       ],
       "diagrams": [
@@ -307,18 +126,68 @@
           "type": "fraction_bar",
           "den": 2,
           "shaded": 1,
-          "label": "1/2m 널빤지"
+          "label": "판자 1/2m"
         },
         {
           "type": "fraction_bar",
           "den": 3,
           "shaded": 2,
-          "label": "2/3m 널빤지"
+          "label": "판자 2/3m"
         }
       ]
     },
     {
-      "id": "c09",
+      "id": "c04",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪵",
+        "🪵"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "1/2m와 2/3m를 이으면… 분모가 다르네.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "짧으면 건너편에 안 닿아. 정확히 외쳐야 해!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "판자 1/2m"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 2,
+          "label": "판자 2/3m"
+        }
+      ]
+    },
+    {
+      "id": "c05",
       "background": "bg_dungeon_hall",
       "effect": null,
       "sfx": [],
@@ -343,268 +212,210 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "1/2m에 2/3m를 이으면… 다리는 {{q1}}m!",
+          "text": "1/2m와 2/3m를 이은 다리 길이는 {{q1}}m!",
           "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "판자 1/2m"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 2,
+          "label": "판자 2/3m"
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "background": "bg_dungeon_hall",
+      "effect": "shake",
+      "sfx": [
+        "출렁"
+      ],
+      "props": [],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "파이가 다리 위로 성큼 올라섰다. 다리가 출렁 흔들렸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "흔들려! 흔들린다고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "루트는 파이의 고글에 꼭 매달려 다리를 건넜다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "아래는 절대 안 봐… 절대 안 봐…",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🚪",
+        "⏳"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "다리 건너편에 커다란 모래시계가 박힌 문이 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "위칸에 모래가 4 1/2컵 들어 있대.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c09",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [
+        "스르륵"
+      ],
+      "props": [
+        "🚪",
+        "⏳"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "문 글씨야. '2 11/12컵이 흘러내린 뒤 위칸에 남은 양을 외쳐라.'",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "스르륵… 모래가 아래로 흘러내리기 시작했다.",
+          "style": "normal"
         }
       ],
       "diagrams": []
     },
     {
       "id": "c10",
-      "background": "bg_dungeon_hall",
-      "effect": "bounce",
-      "sfx": [
-        "척척"
-      ],
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
       "props": [
-        "🌉",
-        "✨"
+        "⏳"
       ],
       "characters": [
         {
           "id": "hero",
-          "expression": "happy",
+          "expression": "confused",
           "pose": "stand",
           "position": "left"
         },
         {
           "id": "buddy",
-          "expression": "happy",
-          "pose": "stand",
+          "expression": "neutral",
+          "pose": "point",
           "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "narrator",
-          "text": "널빤지가 척척 이어져 다리가 건너편 바위에 딱 걸렸다.",
+          "speaker": "hero",
+          "text": "처음 모래에서 흘러내린 모래를 빼면 되겠다!",
           "style": "normal"
         },
         {
-          "speaker": "hero",
-          "text": "봤지? 다리 하나쯤은 내가 잇는다고!",
-          "style": "shout"
+          "speaker": "buddy",
+          "text": "틀리면 모래가 쏟아질지도 몰라… 조심해!",
+          "style": "normal"
         }
       ],
       "diagrams": []
     },
     {
       "id": "c11",
-      "background": "bg_dungeon_hall",
-      "effect": null,
-      "sfx": [
-        "흠흠"
-      ],
-      "props": [
-        "👟",
-        "🌉"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "point",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "buddy",
-          "text": "자랑은 됐고, 건너기 전에 신발 끈부터 묶어.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "…헉, 진짜 풀려 있네.",
-          "style": "thought"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c12",
-      "background": "bg_dungeon_hall",
-      "effect": null,
-      "sfx": [
-        "또르르"
-      ],
-      "props": [
-        "🪙"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "center"
-        }
-      ],
-      "bubbles": [],
-      "diagrams": []
-    },
-    {
-      "id": "c13",
-      "background": "bg_dungeon_hall",
-      "effect": "shake",
-      "sfx": [
-        "멈칫"
-      ],
-      "props": [
-        "🪙"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "반짝이는 금화 하나가 굴러와 파이 발끝에서 멈췄다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "어? 이 금화, 길을 알려 주는 거야?",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c14",
-      "background": "bg_potion_room",
-      "effect": null,
-      "sfx": [
-        "우와"
-      ],
-      "props": [
-        "⏳",
-        "🧪",
-        "🚪"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "물약 방. 선반 사이에 커다란 모래시계 문이 서 있다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "우와, 문이 통째로 모래시계잖아!",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c15",
-      "background": "bg_potion_room",
-      "effect": null,
-      "sfx": [
-        "사르르"
-      ],
-      "props": [
-        "⏳"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "confused",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "point",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "위 칸 모래 4 1/2컵 중 2 11/12컵이 이미 흘러내렸다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "buddy",
-          "text": "남은 모래의 양을 외치면 문이 멈춰서 열려!",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c16",
-      "background": "bg_potion_room",
-      "effect": "bounce",
-      "sfx": [
-        "척"
-      ],
-      "props": [
-        "⏳"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "confused",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "hero",
-          "text": "이번엔 한 방에! 가 보자고!",
-          "style": "shout"
-        },
-        {
-          "speaker": "buddy",
-          "text": "그 말 들을 때마다 불안해…",
-          "style": "thought"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c17",
-      "background": "bg_potion_room",
+      "background": "bg_dungeon_gate",
       "effect": null,
       "sfx": [],
       "props": [
@@ -627,127 +438,119 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "위 칸에 남은 모래는 {{q2}}컵!",
+          "text": "4 1/2컵에서 2 11/12컵이 흘러내리면, 남은 모래는 {{q2}}컵!",
           "style": "shout"
         }
       ],
       "diagrams": []
     },
     {
-      "id": "c18",
-      "background": "bg_potion_room",
-      "effect": "sparkle",
-      "sfx": [
-        "딸깍",
-        "덜컥"
-      ],
-      "props": [
-        "🚪",
-        "🪙",
-        "⭐"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "문이 열리자 금화가 굴러가 별 조각 앞에서 멈췄다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "금화가 별 조각까지 데려다준 거야?",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c19",
-      "background": "bg_potion_room",
+      "id": "c12",
+      "background": "bg_dungeon_gate",
       "effect": "bounce",
       "sfx": [
-        "짠",
-        "반짝"
+        "철컥"
       ],
       "props": [
-        "🌟",
-        "🎉"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "hero",
-          "text": "두 번째 별 조각, 획득! 금화야 고마워!",
-          "style": "shout"
-        },
-        {
-          "speaker": "buddy",
-          "text": "온전한 별까지 아직 한참 남았어.",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c20",
-      "background": "bg_potion_room",
-      "effect": null,
-      "sfx": [
-        "다다다"
-      ],
-      "props": [
-        "🌟",
         "🚪"
       ],
       "characters": [
         {
           "id": "hero",
           "expression": "happy",
-          "pose": "point",
+          "pose": "stand",
           "position": "left"
         },
         {
           "id": "buddy",
-          "expression": "confused",
+          "expression": "happy",
           "pose": "stand",
           "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "hero",
-          "text": "그럼 또 가 보자고!",
-          "style": "shout"
+          "speaker": "narrator",
+          "text": "철컥! 모래시계가 멈추고 문이 활짝 열렸다.",
+          "style": "normal"
         },
         {
+          "speaker": "hero",
+          "text": "열렸다! 들어가 보자!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c13",
+      "background": "bg_dungeon_hall",
+      "effect": "sparkle",
+      "sfx": [
+        "반짝"
+      ],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
           "speaker": "narrator",
-          "text": "파이와 루트의 미궁 모험은 계속된다.",
+          "text": "방 한가운데 받침대에서 두 번째 별 조각이 반짝였다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "찾았다! 미궁의 두 번째 별 조각!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c14",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "봤지? 이번엔 나도 끝까지 같이 왔다고!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "다리 위에서 눈 꼭 감고 있던 거 다 봤거든?",
           "style": "normal"
         }
       ],
@@ -790,11 +593,10 @@
               "background": "bg_dungeon_hall",
               "effect": "shake",
               "sfx": [
-                "퐁당",
-                "말랑"
+                "덜컹"
               ],
               "props": [
-                "🟢",
+                "🪵",
                 "🕳️"
               ],
               "characters": [
@@ -802,18 +604,24 @@
                   "id": "hero",
                   "expression": "surprised",
                   "pose": "stand",
-                  "position": "center"
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
                 }
               ],
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "다리가 건너편에 못 미쳐 파이는 슬라임에 퐁당!",
+                  "text": "덜컹! 판자가 3/5m로 줄어들어 건너편에 닿지 않았다.",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "으악! …어? 말랑하게 튕겨 올라온다!",
+                  "text": "어? 다리가 오히려 짧아졌잖아!",
                   "style": "shout"
                 }
               ],
@@ -823,9 +631,7 @@
               "id": "q1_combine_2",
               "background": "bg_dungeon_hall",
               "effect": null,
-              "sfx": [
-                "뽀득"
-              ],
+              "sfx": [],
               "props": [],
               "characters": [
                 {
@@ -844,12 +650,12 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "두 개를 이었는데 2/3m 하나보다 짧다니, 이상하지?",
+                  "text": "3/5m는 2/3m 판자 하나보다도 짧잖아.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "분자끼리, 분모끼리 더하면 안 돼. 조각 크기부터 맞춰!",
+                  "text": "분자끼리, 분모끼리 더하면 안 돼. 분모부터 맞춰!",
                   "style": "normal"
                 }
               ],
@@ -858,13 +664,13 @@
                   "type": "fraction_bar",
                   "den": 3,
                   "shaded": 2,
-                  "label": "2/3m 널빤지"
+                  "label": "판자 2/3m"
                 },
                 {
                   "type": "fraction_bar",
                   "den": 5,
                   "shaded": 3,
-                  "label": "외친 3/5m"
+                  "label": "3/5m"
                 }
               ]
             }
@@ -882,30 +688,34 @@
               "id": "q1_notscaled_1",
               "background": "bg_dungeon_hall",
               "effect": "shake",
-              "sfx": [
-                "쭈욱",
-                "쿵"
-              ],
+              "sfx": [],
               "props": [
-                "🛝"
+                "🪵",
+                "🕳️"
               ],
               "characters": [
                 {
                   "id": "hero",
                   "expression": "surprised",
                   "pose": "stand",
-                  "position": "center"
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
                 }
               ],
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "다리가 조금 짧아서 아래로 휘더니 미끄럼틀이 됐다.",
+                  "text": "판자가 3/6m만큼만 뻗다가 구덩이 한가운데서 멈췄다.",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "으아아~ 쿵! 출발점에서 엉덩방아잖아!",
+                  "text": "어? 1/2m 판자 하나랑 길이가 똑같잖아!",
                   "style": "shout"
                 }
               ],
@@ -934,12 +744,12 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "분모만 6으로 바꾸고 분자는 그대로 뒀잖아.",
+                  "text": "분모를 6으로 바꿀 때 분자도 같이 바꿔야 해.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1/2이 1/6이랑 같을까? 6조각 중 몇 조각인지 세어 봐!",
+                  "text": "1/2 = 3/6, 2/3 = 4/6. 이걸로 다시 더해 봐!",
                   "style": "normal"
                 }
               ],
@@ -948,13 +758,13 @@
                   "type": "fraction_bar",
                   "den": 2,
                   "shaded": 1,
-                  "label": "1/2m 널빤지"
+                  "label": "1/2"
                 },
                 {
                   "type": "fraction_bar",
                   "den": 6,
-                  "shaded": 1,
-                  "label": "1/6은 훨씬 작아"
+                  "shaded": 3,
+                  "label": "3/6"
                 }
               ]
             }
@@ -968,11 +778,10 @@
             "background": "bg_dungeon_hall",
             "effect": "sparkle",
             "sfx": [
-              "반짝"
+              "딸깍"
             ],
             "props": [
-              "🪵",
-              "✨"
+              "🪵"
             ],
             "characters": [
               {
@@ -991,13 +800,47 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "외친 순간, 널빤지가 반짝이며 쭉 뻗어 나갔다.",
+                "text": "딸깍! 두 판자가 단단히 붙어 다리가 됐다.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "딱 맞아! 1/2m와 2/3m를 이으면 1 1/6m!",
+                "text": "3/6 + 4/6 = 7/6, 1 1/6m. 정확해!",
                 "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_correct_2",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "hero",
+                "text": "봤지? 다리도 계산으로 만든다고!",
+                "style": "shout"
+              },
+              {
+                "speaker": "buddy",
+                "text": "건너는 건 또 다른 문제지만…",
+                "style": "thought"
               }
             ],
             "diagrams": []
@@ -1011,31 +854,35 @@
             "background": "bg_dungeon_hall",
             "effect": "shake",
             "sfx": [
-              "쿵",
-              "출렁"
+              "척"
             ],
             "props": [
-              "🕸️",
-              "🌉"
+              "🪵"
             ],
             "characters": [
               {
                 "id": "hero",
                 "expression": "surprised",
                 "pose": "stand",
-                "position": "center"
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
               }
             ],
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "다리가 시소처럼 출렁이더니 파이를 제자리로 튕겼다.",
+                "text": "판자가 빙글 돌더니 구덩이 옆 벽에 척 붙어 버렸다.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "으악, 거미줄 모자까지 쓰고 돌아왔어!",
-                "style": "shout"
+                "text": "다리가 아니라 벽 장식이 됐네…",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -1063,16 +910,29 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "1/2과 2/3은 조각 크기가 서로 달라.",
+                "text": "1/2과 2/3는 분모가 달라. 분모를 6으로 맞춰 봐.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "2로도 3으로도 나눠지는 수로 분모를 맞춰서 더해 봐!",
+                "text": "그다음 분자끼리 더하면 돼!",
                 "style": "normal"
               }
             ],
-            "diagrams": []
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "판자 1/2m"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 2,
+                "label": "판자 2/3m"
+              }
+            ]
           }
         ]
       },
@@ -1101,13 +961,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "분모를 6으로 맞추면 1/2은 3/6, 2/3는 4/6이야.",
+                "text": "분모를 6으로 맞추면 1/2 = 3/6, 2/3 = 4/6로 바뀌어.",
                 "style": "normal"
               },
               {
-                "speaker": "hero",
-                "text": "아, 분자도 같이 바꿔야 하는구나.",
-                "style": "thought"
+                "speaker": "buddy",
+                "text": "3/6 + 4/6 = 7/6. 분자끼리 더했어.",
+                "style": "normal"
               }
             ],
             "diagrams": [
@@ -1128,10 +988,8 @@
           {
             "id": "q1_explain_2",
             "background": "bg_dungeon_hall",
-            "effect": "flash",
-            "sfx": [
-              "번쩍"
-            ],
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1150,13 +1008,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "3/6 + 4/6 = 7/6. 6/6은 1이니까 1 1/6m!",
+                "text": "7/6 = 6/6 + 1/6, 그러니까 1 1/6m야.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "알았다! 다시 외칠게. 1 1/6m!",
-                "style": "shout"
+                "text": "알았다! 다리 길이는 1 1/6m!",
+                "style": "normal"
               }
             ],
             "diagrams": [
@@ -1170,7 +1028,7 @@
                 "type": "fraction_bar",
                 "den": 6,
                 "shaded": 1,
-                "label": "남은 1/6"
+                "label": "1/6"
               }
             ]
           }
@@ -1209,107 +1067,12 @@
           "cuts": [
             {
               "id": "q2_notscaled_1",
-              "background": "bg_potion_room",
+              "background": "bg_dungeon_gate",
               "effect": "shake",
               "sfx": [
-                "덜컹",
-                "툭"
+                "와르르"
               ],
               "props": [
-                "🧹",
-                "🚪"
-              ],
-              "characters": [
-                {
-                  "id": "hero",
-                  "expression": "surprised",
-                  "pose": "stand",
-                  "position": "center"
-                }
-              ],
-              "bubbles": [
-                {
-                  "speaker": "narrator",
-                  "text": "모래가 모자라 문이 청소 창고 쪽으로 열렸다. 대걸레가 툭!",
-                  "style": "normal"
-                },
-                {
-                  "speaker": "hero",
-                  "text": "으앗! 대걸레 머리 가발이라니!",
-                  "style": "shout"
-                }
-              ],
-              "diagrams": []
-            },
-            {
-              "id": "q2_notscaled_2",
-              "background": "bg_potion_room",
-              "effect": null,
-              "sfx": [],
-              "props": [
-                "🧹"
-              ],
-              "characters": [
-                {
-                  "id": "hero",
-                  "expression": "confused",
-                  "pose": "stand",
-                  "position": "left"
-                },
-                {
-                  "id": "buddy",
-                  "expression": "neutral",
-                  "pose": "point",
-                  "position": "right"
-                }
-              ],
-              "bubbles": [
-                {
-                  "speaker": "buddy",
-                  "text": "1/2을 12조각으로 바꿀 때 분모만 바꿨지?",
-                  "style": "normal"
-                },
-                {
-                  "speaker": "buddy",
-                  "text": "1/2은 12조각 중 몇 조각인지 세어 보고 다시 빼 봐!",
-                  "style": "normal"
-                }
-              ],
-              "diagrams": [
-                {
-                  "type": "fraction_bar",
-                  "den": 2,
-                  "shaded": 1,
-                  "label": "1/2"
-                },
-                {
-                  "type": "fraction_bar",
-                  "den": 12,
-                  "shaded": 1,
-                  "label": "1/12은 훨씬 작아"
-                }
-              ]
-            }
-          ]
-        },
-        {
-          "rule": "frac.borrow_as_ten",
-          "value": {
-            "whole": 1,
-            "num": 5,
-            "den": 12
-          },
-          "cuts": [
-            {
-              "id": "q2_borrow_1",
-              "background": "bg_potion_room",
-              "effect": "boom",
-              "sfx": [
-                "촤아",
-                "푸슝"
-              ],
-              "props": [
-                "⛲",
                 "⏳"
               ],
               "characters": [
@@ -1317,30 +1080,34 @@
                   "id": "hero",
                   "expression": "surprised",
                   "pose": "stand",
-                  "position": "center"
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "right"
                 }
               ],
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "모자란 모래를 채우려고 모래시계가 모래 분수를 뿜었다!",
+                  "text": "와르르! 모래가 너무 많이 쏟아져 파이가 목까지 파묻혔다.",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "푸하! 목까지 모래찜질… 따뜻하네?",
+                  "text": "모래찜질은 나중에 해도 되는데!",
                   "style": "shout"
                 }
               ],
               "diagrams": []
             },
             {
-              "id": "q2_borrow_2",
-              "background": "bg_potion_room",
+              "id": "q2_notscaled_2",
+              "background": "bg_dungeon_gate",
               "effect": null,
-              "sfx": [
-                "탈탈"
-              ],
+              "sfx": [],
               "props": [],
               "characters": [
                 {
@@ -1359,12 +1126,108 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "받아내린 1은 10이 아니야.",
+                  "text": "분모를 12로 바꿀 때 분자도 같이 바꿔야 해.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1을 12조각으로 나누면 몇 조각일까? 그걸로 다시 빼 봐!",
+                  "text": "4 1/2 = 4 6/12. 이걸로 다시 빼 봐!",
+                  "style": "normal"
+                }
+              ],
+              "diagrams": [
+                {
+                  "type": "fraction_bar",
+                  "den": 2,
+                  "shaded": 1,
+                  "label": "1/2"
+                },
+                {
+                  "type": "fraction_bar",
+                  "den": 12,
+                  "shaded": 6,
+                  "label": "6/12"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "rule": "frac.borrow_as_ten",
+          "value": {
+            "whole": 1,
+            "num": 5,
+            "den": 12
+          },
+          "cuts": [
+            {
+              "id": "q2_borrow_1",
+              "background": "bg_dungeon_gate",
+              "effect": "shake",
+              "sfx": [
+                "주르륵"
+              ],
+              "props": [
+                "⏳",
+                "👟"
+              ],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "surprised",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "stand",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "narrator",
+                  "text": "주르륵! 모래가 조금 더 흘러 파이 신발 속에 가득 찼다.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "hero",
+                  "text": "신발이 모래주머니가 됐어! 무거워!",
+                  "style": "shout"
+                }
+              ],
+              "diagrams": []
+            },
+            {
+              "id": "q2_borrow_2",
+              "background": "bg_dungeon_gate",
+              "effect": null,
+              "sfx": [],
+              "props": [],
+              "characters": [
+                {
+                  "id": "hero",
+                  "expression": "confused",
+                  "pose": "stand",
+                  "position": "left"
+                },
+                {
+                  "id": "buddy",
+                  "expression": "neutral",
+                  "pose": "point",
+                  "position": "right"
+                }
+              ],
+              "bubbles": [
+                {
+                  "speaker": "buddy",
+                  "text": "받아내린 1은 10이 아니라 12/12야.",
+                  "style": "normal"
+                },
+                {
+                  "speaker": "buddy",
+                  "text": "4 6/12 = 3 18/12. 이걸로 다시 빼 봐!",
                   "style": "normal"
                 }
               ],
@@ -1373,7 +1236,7 @@
                   "type": "fraction_bar",
                   "den": 12,
                   "shaded": 12,
-                  "label": "받아내린 1"
+                  "label": "받아내린 1 = 12/12"
                 }
               ]
             }
@@ -1384,16 +1247,11 @@
         "cuts": [
           {
             "id": "q2_correct_1",
-            "background": "bg_potion_room",
+            "background": "bg_dungeon_gate",
             "effect": "sparkle",
-            "sfx": [
-              "딸깍",
-              "반짝"
-            ],
+            "sfx": [],
             "props": [
-              "⏳",
-              "🚪",
-              "✨"
+              "⏳"
             ],
             "characters": [
               {
@@ -1412,12 +1270,12 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "모래시계가 딸깍 멈추고 문이 반짝이며 활짝 열렸다.",
+                "text": "모래가 딱 멈췄다. 위칸에 1 7/12컵이 남았다.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "4 1/2컵에서 2 11/12컵을 빼면 1 7/12컵. 정확해!",
+                "text": "3 18/12 − 2 11/12 = 1 7/12. 정확해!",
                 "style": "normal"
               }
             ],
@@ -1429,46 +1287,46 @@
         "cuts": [
           {
             "id": "q2_generic_1",
-            "background": "bg_potion_room",
+            "background": "bg_dungeon_gate",
             "effect": "shake",
-            "sfx": [
-              "쾅",
-              "드르렁"
-            ],
+            "sfx": [],
             "props": [
-              "⏳",
-              "💤"
+              "⏳"
             ],
             "characters": [
               {
                 "id": "hero",
                 "expression": "surprised",
                 "pose": "stand",
-                "position": "center"
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
               }
             ],
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "모래시계가 빙글 뒤집히더니 문이 쾅 닫혔다.",
+                "text": "모래시계가 빙글 뒤집혀 모래가 처음부터 다시 흘렀다.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "어? 문이… 코 골면서 낮잠 자?!",
-                "style": "shout"
+                "text": "으악, 처음부터 다시 기다려야 하잖아!",
+                "style": "normal"
               }
             ],
             "diagrams": []
           },
           {
             "id": "q2_generic_2",
-            "background": "bg_potion_room",
+            "background": "bg_dungeon_gate",
             "effect": null,
             "sfx": [],
-            "props": [
-              "💤"
-            ],
+            "props": [],
             "characters": [
               {
                 "id": "hero",
@@ -1486,12 +1344,12 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "4 1/2에서 2 11/12를 빼야 해. 분모를 12로 맞춰 봐.",
+                "text": "4 1/2컵에서 2 11/12컵을 빼야 해.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "분수끼리 뺄 수 없으면 자연수에서 1을 받아내려!",
+                "text": "분모를 12로 맞추고, 분수끼리 못 빼면 받아내림!",
                 "style": "normal"
               }
             ],
@@ -1503,7 +1361,7 @@
         "cuts": [
           {
             "id": "q2_explain_1",
-            "background": "bg_potion_room",
+            "background": "bg_dungeon_gate",
             "effect": null,
             "sfx": [],
             "props": [],
@@ -1524,62 +1382,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "분모를 12로 맞추면 4 1/2은 4 6/12야.",
+                "text": "4 1/2 = 4 6/12. 그런데 6/12에서 11/12만큼은 못 빼.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "그런데 6/12에서 11/12는 뺄 수 없지?",
+                "text": "그래서 1을 받아내려 3 18/12로 바꿔.",
                 "style": "normal"
-              }
-            ],
-            "diagrams": [
-              {
-                "type": "fraction_bar",
-                "den": 12,
-                "shaded": 6,
-                "label": "1/2 = 6/12"
-              },
-              {
-                "type": "fraction_bar",
-                "den": 12,
-                "shaded": 11,
-                "label": "흘러내린 11/12"
-              }
-            ]
-          },
-          {
-            "id": "q2_explain_2",
-            "background": "bg_potion_room",
-            "effect": null,
-            "sfx": [
-              "흠흠"
-            ],
-            "props": [],
-            "characters": [
-              {
-                "id": "hero",
-                "expression": "confused",
-                "pose": "stand",
-                "position": "left"
-              },
-              {
-                "id": "buddy",
-                "expression": "neutral",
-                "pose": "point",
-                "position": "right"
-              }
-            ],
-            "bubbles": [
-              {
-                "speaker": "buddy",
-                "text": "1을 받아내리면 12/12! 4 6/12는 3 18/12가 돼.",
-                "style": "normal"
-              },
-              {
-                "speaker": "hero",
-                "text": "1이 12조각이 되는 거구나.",
-                "style": "thought"
               }
             ],
             "diagrams": [
@@ -1598,12 +1407,10 @@
             ]
           },
           {
-            "id": "q2_explain_3",
-            "background": "bg_potion_room",
-            "effect": "flash",
-            "sfx": [
-              "번쩍"
-            ],
+            "id": "q2_explain_2",
+            "background": "bg_dungeon_gate",
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1622,22 +1429,16 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "3 18/12 − 2 11/12 = 1 7/12컵!",
+                "text": "3 18/12 − 2 11/12 = 1 7/12. 다 뺐어!",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "알았다! 다시 외칠게. 1 7/12컵!",
-                "style": "shout"
+                "text": "알았다! 남은 모래는 1 7/12컵!",
+                "style": "normal"
               }
             ],
             "diagrams": [
-              {
-                "type": "fraction_bar",
-                "den": 12,
-                "shaded": 12,
-                "label": "1"
-              },
               {
                 "type": "fraction_bar",
                 "den": 12,

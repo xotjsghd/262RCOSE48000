@@ -8,6 +8,7 @@ from mathtoon_engine.rules import (
     DENOMINATORS,
     MAX_COMMON_DEN,
     REQUIRED_RULES,
+    UNIT_KINDS,
     UNIT_PLANS,
     ProblemKind,
     applicable_rules,
@@ -118,7 +119,7 @@ def test_make_problem_rejects_non_positive_results():
 # --- generation ---------------------------------------------------------------
 
 
-@pytest.mark.parametrize("kind", list(ProblemKind))
+@pytest.mark.parametrize("kind", UNIT_KINDS[UnitId.G5S1_FRAC_ADD_SUB])
 def test_generated_problems_follow_the_rules(kind):
     for seed in range(200):
         problem = generate_problem(kind, random.Random(seed))

@@ -150,7 +150,9 @@ def generate_episode(
         return _failed(f"LLM settings: {error}", usage)
 
     try:
-        problems = generate_problems(spec.unit, spec.question_count, random.Random(spec.seed))
+        problems = generate_problems(
+            spec.unit, spec.question_count, random.Random(spec.seed), kinds=spec.kinds
+        )
     except (ValueError, RuntimeError) as error:
         return _failed(f"problem generation: {error}", usage)
     system = prompts.system_prompt(spec.genre)

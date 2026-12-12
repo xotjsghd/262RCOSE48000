@@ -115,7 +115,7 @@ def test_student_projection_and_catalog(client, headers):
         assert "answer" not in question
         assert all("value" not in m for m in question["misconceptions"])
     catalog = client.get(f"{BASE}/catalog", headers=headers["student"]).json()
-    assert catalog["units"][0]["id"] == GENERATION["unit"]
+    assert GENERATION["unit"] in [unit["id"] for unit in catalog["units"]]
     listed = client.get(f"{BASE}/episodes", params=GENERATION, headers=headers["student"]).json()
     sample = next(episode for episode in listed if episode["id"] == EID)
     assert sample["completed"] is False
@@ -386,6 +386,12 @@ def test_seed_is_idempotent_preserves_accounts_and_edits(client, app, headers):
             "g5s1-dungeon-002",
             "g5s1-shop-001",
             "g5s1-school-001",
+            "g5s1-equiv-001",
+            "g5s1-equiv-002",
+            "g5s2-mul-001",
+            "g5s2-mul-002",
+            "g6s1-div-001",
+            "g6s1-div-002",
         }
         assert all(demo.status == "published" and demo.check_report["passed"] for demo in demos)
     assert (
@@ -402,7 +408,7 @@ def test_seed_is_idempotent_preserves_accounts_and_edits(client, app, headers):
 
 def test_openapi_describes_student_and_error_contracts(client):
     schema = client.get("/openapi.json").json()
-    assert sum(len(operations) for operations in schema["paths"].values()) == 15
+    assert sum(len(operations) for operations in schema["paths"].values()) == 21
     assert "answer" not in schema["components"]["schemas"]["StudentQuestion"]["properties"]
     operation = schema["paths"][f"{BASE}/episodes"]["get"]
     assert operation["security"] == [{"HTTPBearer": []}]

@@ -94,3 +94,46 @@ class Attempt(Base):
     result: Mapped[str]
     rule: Mapped[str | None]
     created_at: Mapped[str] = mapped_column(default=now)
+
+
+class PracticeSession(Base):
+    """One run of a practice or challenge lesson; problems (with answers) stay on the server."""
+
+    __tablename__ = "practice_sessions"
+    id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
+    student_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    lesson_id: Mapped[str]
+    problems: Mapped[list] = mapped_column(JSON)  # PracticeProblem dumps
+    started_at: Mapped[str] = mapped_column(default=now)
+    completed_at: Mapped[str | None]
+
+
+class PracticeAttempt(Base):
+    __tablename__ = "practice_attempts"
+    __table_args__ = (
+        UniqueConstraint("practice_id", "problem_id", "attempt_no"),
+        CheckConstraint("attempt_no IN (1, 2)"),
+        CheckConstraint("result IN ('correct', 'generic')"),
+    )
+    id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
+    practice_id: Mapped[str] = mapped_column(ForeignKey("practice_sessions.id"), index=True)
+    problem_id: Mapped[str]
+    attempt_no: Mapped[int]
+    raw_input: Mapped[dict] = mapped_column(JSON)
+    result: Mapped[str]
+    created_at: Mapped[str] = mapped_column(default=now)
+
+
+class LessonCompletion(Base):
+    """A finished lesson on the path: one per play or practice run (source_id)."""
+
+    __tablename__ = "lesson_completions"
+    id: Mapped[str] = mapped_column(primary_key=True, default=new_id)
+    student_id: Mapped[str] = mapped_column(ForeignKey("users.id"), index=True)
+    lesson_id: Mapped[str]
+    source_id: Mapped[str] = mapped_column(unique=True)  # play id or practice id
+    xp: Mapped[int]
+    perfect: Mapped[bool]
+    star_piece: Mapped[bool] = mapped_column(default=False)  # this completion finished the unit
+    day: Mapped[str] = mapped_column(index=True)  # Korean date, for streaks and daily XP
+    completed_at: Mapped[str]

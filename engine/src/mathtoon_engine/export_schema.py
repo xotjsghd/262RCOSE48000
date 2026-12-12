@@ -12,6 +12,7 @@ from pathlib import Path
 
 from pydantic import BaseModel
 
+from mathtoon_engine.path import LearningPath
 from mathtoon_engine.schema import Episode, StudentEpisode
 
 REPO_ROOT = Path(__file__).resolve().parents[3]
@@ -20,6 +21,7 @@ SAMPLE_PATH = REPO_ROOT / "content" / "sample_episode.json"
 SCHEMAS: dict[str, type[BaseModel]] = {
     "docs/schema/episode.schema.json": Episode,
     "docs/schema/student_episode.schema.json": StudentEpisode,
+    "docs/schema/path.schema.json": LearningPath,
 }
 STUDENT_SAMPLE = "content/sample_episode.student.json"
 

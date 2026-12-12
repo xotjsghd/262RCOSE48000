@@ -103,7 +103,9 @@ def test_banned_words_lists_every_match():
 
 
 def test_banned_expression_in_sfx(sample_data):
-    main_cut(sample_data, "c01")["sfx"] = ["바보"]
+    cut = main_cut(sample_data, "c01")
+    cut["sfx"] = ["바보"]
+    cut["bubbles"] = []  # a silent cut, so only the banned-word check applies
     report = check_episode(Episode.model_validate(sample_data))
     assert not report.passed
     assert [(i.code, i.path) for i in report.issues] == [("banned_expression", "cuts[0].sfx[0]")]
@@ -175,6 +177,63 @@ def test_hint_missing(sample_data):
     assert not passed and "hint_missing" in codes
 
 
+# --- sound effects and props --------------------------------------------------
+
+
+def test_sfx_missing_from_the_cut_text(sample_data):
+    main_cut(sample_data, "c01")["sfx"] = ["와장창"]
+    passed, codes = run(sample_data)
+    assert not passed and codes["sfx_not_in_text"] == CheckSeverity.ERROR
+
+
+def test_sfx_named_in_the_narration(sample_data):
+    cut = main_cut(sample_data, "c01")
+    cut["sfx"] = ["와장창"]
+    cut["bubbles"] = [{"speaker": "narrator", "text": "선반의 상자가 와장창 무너졌다."}]
+    _, codes = run(sample_data)
+    assert "sfx_not_in_text" not in codes
+
+
+def test_sfx_on_a_silent_cut(sample_data):
+    cut = main_cut(sample_data, "c01")
+    cut["sfx"] = ["슬금슬금"]
+    cut["bubbles"] = []
+    _, codes = run(sample_data)
+    assert "sfx_not_in_text" not in codes
+
+
+def test_sfx_in_the_explanation(sample_data):
+    cut = sample_data["questions"][0]["explanation"]["cuts"][0]
+    cut["bubbles"][0]["text"] = "흠흠, 막대를 봐."
+    cut["sfx"] = ["흠흠"]
+    passed, codes = run(sample_data)
+    assert not passed and codes["sfx_in_calm_scene"] == CheckSeverity.ERROR
+
+
+def test_sfx_on_the_hint_cut(sample_data):
+    cut = sample_data["questions"][0]["generic"]["cuts"][-1]
+    cut["bubbles"] = [{"speaker": "buddy", "text": "흠흠, 조각 크기부터 맞춰 봐."}]
+    cut["sfx"] = ["흠흠"]
+    passed, codes = run(sample_data)
+    assert not passed and codes["sfx_in_calm_scene"] == CheckSeverity.ERROR
+
+
+def test_sfx_on_the_first_mishap_cut(sample_data):
+    cuts = sample_data["questions"][0]["misconceptions"][0]["cuts"]
+    assert len(cuts) > 1
+    cuts[0]["bubbles"] = [{"speaker": "narrator", "text": "솥이 펑 하고 터졌다."}]
+    cuts[0]["sfx"] = ["펑"]
+    _, codes = run(sample_data)
+    assert "sfx_in_calm_scene" not in codes and "sfx_not_in_text" not in codes
+
+
+@pytest.mark.parametrize("emoji", ["✨", "💫", "💨", "💦", "💤", "🌀", "🎵", "🎶", "♨️", "💥"])
+def test_effect_emoji_as_a_prop(sample_data, emoji):
+    main_cut(sample_data, "c01")["props"] = [emoji]
+    passed, codes = run(sample_data)
+    assert not passed and codes["effect_emoji_prop"] == CheckSeverity.ERROR
+
+
 # --- warnings -----------------------------------------------------------------
 
 
@@ -199,8 +258,42 @@ def test_explanation_without_diagram_is_a_warning(sample_data):
 
 def test_operands_not_mentioned_is_a_warning(sample_data):
     main_cut(sample_data, "c08")["bubbles"][0]["text"] = "마법 밧줄을 기둥에 묶어야 해."
+    main_cut(sample_data, "c09")["bubbles"][0]["text"] = "남은 밧줄은 {{q2}}m야!"
     passed, codes = run(sample_data)
     assert passed and codes == {"operands_not_mentioned": CheckSeverity.WARNING}
+
+
+def test_fraction_particle_must_follow_how_the_fraction_is_read(sample_data):
+    # 1/2 is read 이분의 일 (ends in a consonant), 3/2 is read 이분의 삼 (consonant).
+    main_cut(sample_data, "c06")["bubbles"][0]["text"] = "1 1/2를 가분수로 바꾸면 3/2야."
+    passed, codes = run(sample_data)
+    assert passed and codes == {"fraction_particle": CheckSeverity.WARNING}
+
+
+def test_fraction_particle_message_names_the_fix(sample_data):
+    main_cut(sample_data, "c06")["bubbles"][0]["text"] = "그래서 5/8이야."
+    report = check_episode(Episode.model_validate(sample_data))
+    (issue,) = report.issues
+    assert "5/8이야" in issue.message and "5/8야" in issue.message
+    assert issue.path == "cuts[5].bubbles[0]"
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "1/2을 6/12으로 바꿔.",  # 일 → 을, 육 (ㄱ) → 으로
+        "2/3를 4/6로 바꿨어.",
+        "3/4이야. 10/16은 5/8와 같아.",
+        "3 1/6을 2 7/6로 바꿔.",  # 칠 ends in ㄹ: 로
+        "8/12이야. 20/24은 커.",
+        "1/2m를 묶고 2/3L와 3/4컵을 더해.",  # a unit decides the particle
+        "1/3씩 나누고 2/5만큼 남아.",  # not particles
+    ],
+)
+def test_fraction_particle_accepts_correct_text(sample_data, text):
+    main_cut(sample_data, "c06")["bubbles"][0]["text"] = text
+    passed, codes = run(sample_data)
+    assert passed and codes == {}
 
 
 def test_issue_paths_point_at_the_problem(sample_data):

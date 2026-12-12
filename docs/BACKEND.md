@@ -33,7 +33,9 @@ as published. It skips invalid demos and IDs already in the database.
 It is not a migration runner for future schema changes. Introduce a versioned migration before
 changing an existing populated schema; do not delete a user's database to update it.
 
-Tables: `users`, `episodes`, `generation_jobs`, `llm_usage`, `plays`, `attempts`.
+Tables: `users`, `episodes`, `generation_jobs`, `llm_usage`, `plays`, `attempts`,
+`practice_sessions`, `practice_attempts`, `lesson_completions`. `init-db` (or startup) adds the
+three newer tables to an existing database; no existing table changed.
 SQLite foreign keys are enabled. Write operations begin with `BEGIN IMMEDIATE` so duplicate
 submissions and edits cannot race between reading state and writing it. Attempts also have a
 unique `(play_id, question_id, attempt_no)` constraint and a maximum attempt number of two.
@@ -48,6 +50,21 @@ Only valid attempts are stored, including the original input strings. Invalid an
 HTTP 200 with `result=invalid`, unchanged `attempt_no`, and `next=null`; structurally invalid
 request bodies return 422. Completion is idempotent and progress lists each episode once with
 the most recent completion timestamp. All timestamps are UTC ISO 8601 strings.
+
+## Learning path
+
+At startup the app loads `content/path.json` through the engine (`load_path`, validated) into
+`app.state.path` and logs a warning for every path comic that is not published; such a lesson is
+shown locked and skipped. Lesson states, streaks, star pieces, and "이어서 하기" are pure functions
+in `progress.py`; `lessons.py` applies them to a student's `lesson_completions`.
+
+A finished play of a path comic or a finished practice run writes one `lesson_completions` row
+(`source_id` = play or practice id, unique), so repeating completion never adds XP twice. The row
+keeps its XP, whether it was perfect, whether it gave the unit's star piece, and its Korean day
+(KST, UTC+9, `app.state.clock` is injectable for tests). Practice runs store their problems with
+answers and steps in `practice_sessions.problems`; the student only receives `to_student()`.
+Unfinished runs are deleted when the student leaves (`DELETE`) or starts another practice, so
+only finished runs stay. Starting a play of a locked path comic is refused (`lesson_locked`).
 
 ## Generation jobs
 
@@ -74,7 +91,9 @@ charges. A prepaid reservation system and durable billing reconciliation are out
 correct answers; misconception then success; generic wrong answers then explanation; invalid
 input; publish visibility; and persistent records. It also covers auth, ownership, status
 transitions, generation failures, budget limits, concurrent submissions, version snapshots,
-restart recovery, seed repeatability, and generated OpenAPI contracts.
+restart recovery, seed repeatability, and generated OpenAPI contracts. `test_progress.py` covers
+the path rules (unlocking, streak across KST midnight, star pieces, continue); `test_path_api.py`
+covers `/path`, practice, rewards, replays, and `/speech/parse`.
 
 Tests use temporary SQLite databases and the fake provider, never the real gateway. They do
 not validate the frontend viewer or a production deployment. The frontend can generate its

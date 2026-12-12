@@ -4,11 +4,11 @@
   "unit": "g5s1_frac_add_sub",
   "genre": "school_mischief",
   "title": "파이의 운동회 대소동! 결승선은 어디야?",
-  "summary": "운동회 날, 파이가 눈금 지팡이로 이어달리기 결승선을 긋고 응원 천을 자른다. 루트가 들키지 않게 조심하며 운동회를 무사히 마친다.",
+  "summary": "운동회 날, 파이가 두 주자의 거리를 더해 결승선을 긋고, 결승선 테이프를 쓰고 남은 길이를 구해 응원석에 건다.",
   "meta": {
-    "author": "llm",
-    "model": "claude-opus-5-5",
-    "prompt_version": "gen-v5"
+    "author": "human",
+    "model": null,
+    "prompt_version": null
   },
   "cuts": [
     {
@@ -16,11 +16,10 @@
       "background": "bg_school_playground",
       "effect": "bounce",
       "sfx": [
-        "척"
+        "펄럭"
       ],
       "props": [
-        "🎌",
-        "🪄"
+        "🎌"
       ],
       "characters": [
         {
@@ -28,24 +27,18 @@
           "expression": "happy",
           "pose": "point",
           "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "confused",
-          "pose": "stand",
-          "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "hero",
-          "text": "오늘은 내가 운동회 주인공! 가 보자고!",
-          "style": "shout"
+          "speaker": "narrator",
+          "text": "파이가 체험학습을 온 학교의 운동회 날. 만국기가 펄럭였다.",
+          "style": "normal"
         },
         {
-          "speaker": "buddy",
-          "text": "주인공은 달리기 선수 아니었어…?",
-          "style": "thought"
+          "speaker": "hero",
+          "text": "운동회다! 오늘도 신나게 가 보자고!",
+          "style": "shout"
         }
       ],
       "diagrams": []
@@ -53,38 +46,30 @@
     {
       "id": "c02",
       "background": "bg_school_playground",
-      "effect": "shake",
-      "sfx": [
-        "쿵짝쿵짝",
-        "덜덜"
-      ],
+      "effect": null,
+      "sfx": [],
       "props": [
-        "🔊",
-        "🎵"
+        "🧑‍🏫",
+        "🪄",
+        "🏁"
       ],
       "characters": [
         {
           "id": "hero",
-          "expression": "neutral",
+          "expression": "happy",
           "pose": "stand",
           "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "buddy",
-          "text": "으아아! 운동장이 폭발해!",
-          "style": "shout"
+          "speaker": "narrator",
+          "text": "선생님이 파이에게 이어달리기 결승선을 그어 달라고 부탁하셨다.",
+          "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "루트, 저건 그냥 운동회 노래야.",
+          "text": "맡겨 주세요! 눈금 지팡이로 쭉 그을게요!",
           "style": "normal"
         }
       ],
@@ -95,34 +80,34 @@
       "background": "bg_school_playground",
       "effect": null,
       "sfx": [
-        "흠흠"
+        "쏙"
       ],
       "props": [
-        "🎒"
+        "🥤"
       ],
       "characters": [
         {
           "id": "hero",
-          "expression": "happy",
+          "expression": "neutral",
           "pose": "stand",
           "position": "left"
         },
         {
           "id": "buddy",
-          "expression": "confused",
+          "expression": "surprised",
           "pose": "stand",
           "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "buddy",
-          "text": "…알아. 노래가 신나서 놀란 척한 거야.",
+          "speaker": "narrator",
+          "text": "루트는 들키지 않게 파이의 물통 뒤에 쏙 숨었다.",
           "style": "normal"
         },
         {
-          "speaker": "hero",
-          "text": "랜턴 불빛이 아직 깜빡깜빡하는데…",
+          "speaker": "buddy",
+          "text": "정령인 걸 들키면 큰일이야. 절대 안 나갈 거야.",
           "style": "thought"
         }
       ],
@@ -132,45 +117,10 @@
       "id": "c04",
       "background": "bg_school_playground",
       "effect": null,
-      "sfx": [
-        "번쩍"
-      ],
+      "sfx": [],
       "props": [
-        "📣",
-        "🏁"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "point",
-          "position": "center"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "체육 선생님이 이어달리기 결승선을 그을 사람을 찾았다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "저요! 제가 마술쇼로 그어 드릴게요!",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c05",
-      "background": "bg_school_playground",
-      "effect": null,
-      "sfx": [
-        "소곤소곤"
-      ],
-      "props": [
-        "🎒",
-        "🏃"
+        "🏃",
+        "🥤"
       ],
       "characters": [
         {
@@ -189,12 +139,12 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "쉿! 첫 구간은 7/8km, 둘째 구간은 1/4km야.",
+          "text": "첫 주자는 출발선에서 7/8km, 둘째 주자는 이어서 1/4km를 달려.",
           "style": "normal"
         },
         {
-          "speaker": "buddy",
-          "text": "결승선은 두 구간을 더한 곳에 그어야 해.",
+          "speaker": "hero",
+          "text": "그럼 결승선은 두 거리를 더한 곳이네!",
           "style": "normal"
         }
       ],
@@ -203,58 +153,24 @@
           "type": "fraction_bar",
           "den": 8,
           "shaded": 7,
-          "label": "첫 구간 7/8km"
+          "label": "첫 주자 7/8km"
         },
         {
           "type": "fraction_bar",
           "den": 4,
           "shaded": 1,
-          "label": "둘째 구간 1/4km"
+          "label": "둘째 주자 1/4km"
         }
       ]
     },
     {
-      "id": "c06",
+      "id": "c05",
       "background": "bg_school_playground",
       "effect": null,
-      "sfx": [
-        "두근두근"
-      ],
+      "sfx": [],
       "props": [
-        "🎒"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "happy",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "buddy",
-          "text": "지팡이로 선을 그을 때 비밀이 하나 있어. 그건 바로…",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c07",
-      "background": "bg_school_playground",
-      "effect": "flash",
-      "sfx": [
-        "두둥"
-      ],
-      "props": [
-        "🪄"
+        "🪄",
+        "🥤"
       ],
       "characters": [
         {
@@ -265,27 +181,40 @@
         },
         {
           "id": "buddy",
-          "expression": "happy",
+          "expression": "neutral",
           "pose": "point",
           "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "buddy",
-          "text": "외친 거리 그대로 선이 그어진다는 거!",
-          "style": "shout"
+          "speaker": "hero",
+          "text": "지팡이는 외친 거리만큼 선을 긋는데… 분모가 달라.",
+          "style": "normal"
         },
         {
-          "speaker": "hero",
-          "text": "비밀치고는 너무 유명한데…",
-          "style": "thought"
+          "speaker": "buddy",
+          "text": "틀리면 결승선이 엉뚱한 데 그어질 거야!",
+          "style": "normal"
         }
       ],
-      "diagrams": []
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 8,
+          "shaded": 7,
+          "label": "첫 주자 7/8km"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 1,
+          "label": "둘째 주자 1/4km"
+        }
+      ]
     },
     {
-      "id": "c08",
+      "id": "c06",
       "background": "bg_school_playground",
       "effect": null,
       "sfx": [],
@@ -310,8 +239,94 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "좋아, 결승선은 출발선에서 {{q1}}km 지점!",
+          "text": "7/8km 더하기 1/4km, 결승선은 출발선에서 {{q1}}km!",
           "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 8,
+          "shaded": 7,
+          "label": "첫 주자 7/8km"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 1,
+          "label": "둘째 주자 1/4km"
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🏁"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "운동장에 하얀 결승선이 쭉 그어졌다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "이제 결승선에 걸 테이프만 있으면 돼.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "선생님이 5 1/4m짜리 결승선 테이프를 주셨다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "“3 3/5m는 결승선에 쓰고, 남은 건 응원석에 걸자.”",
+          "style": "normal"
         }
       ],
       "diagrams": []
@@ -319,45 +334,11 @@
     {
       "id": "c09",
       "background": "bg_school_playground",
-      "effect": "bounce",
-      "sfx": [
-        "짝짝짝"
-      ],
-      "props": [
-        "🏁",
-        "🎉"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "stand",
-          "position": "center"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "반듯한 결승선에 친구들이 '마술쇼다!' 하며 손뼉을 쳤다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "흠흠, 이 정도는 기본이지!",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c10",
-      "background": "bg_school_playground",
       "effect": null,
-      "sfx": [
-        "톡톡"
-      ],
+      "sfx": [],
       "props": [
-        "💨"
+        "🎀",
+        "🥤"
       ],
       "characters": [
         {
@@ -369,20 +350,52 @@
         {
           "id": "buddy",
           "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "남은 테이프 길이를 알아야 응원석 기둥에 맞게 걸 텐데.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "처음 길이에서 쓴 길이를 빼면 남은 길이야.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪄",
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
           "pose": "stand",
           "position": "right"
         }
       ],
       "bubbles": [
         {
-          "speaker": "buddy",
-          "text": "파이, 코에 석회 가루 묻었어.",
-          "style": "normal"
-        },
-        {
           "speaker": "hero",
-          "text": "…멋있는 순간이었는데.",
-          "style": "thought"
+          "text": "5 1/4m에서 3 3/5m를 쓰면, 남은 테이프는 {{q2}}m!",
+          "style": "shout"
         }
       ],
       "diagrams": []
@@ -390,253 +403,52 @@
     {
       "id": "c11",
       "background": "bg_school_playground",
-      "effect": null,
-      "sfx": [
-        "슬금슬금"
-      ],
-      "props": [
-        "🎀"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "left"
-        }
-      ],
-      "bubbles": [],
-      "diagrams": []
-    },
-    {
-      "id": "c12",
-      "background": "bg_school_playground",
-      "effect": "shake",
-      "sfx": [
-        "움찔",
-        "데굴"
-      ],
-      "props": [
-        "🎀"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "응원 천 두루마리가 혼자 굴러와 파이 발밑에 멈췄다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "hero",
-          "text": "으앗, 걸려 넘어질 뻔했잖아!",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c13",
-      "background": "bg_school_playground",
-      "effect": null,
-      "sfx": [],
-      "props": [
-        "🎀",
-        "🎌"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "응원 천은 5 1/4m. 반 깃발을 만드는 데 3 3/5m를 썼다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "narrator",
-          "text": "남은 천으로 응원 머리띠 끈을 만들어야 한다.",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c14",
-      "background": "bg_school_playground",
-      "effect": null,
-      "sfx": [
-        "빼꼼"
-      ],
-      "props": [
-        "🎒"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "point",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "narrator",
-          "text": "루트가 계산하려고 가방 밖으로 고개를 내밀었다. 그때 친구가 물었다.",
-          "style": "normal"
-        },
-        {
-          "speaker": "narrator",
-          "text": "\"어? 저 랜턴 뭐야?\"",
-          "style": "normal"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c15",
-      "background": "bg_school_playground",
-      "effect": "shake",
-      "sfx": [
-        "휙",
-        "덥석"
-      ],
-      "props": [
-        "🎒"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "surprised",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "surprised",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "hero",
-          "text": "마, 마술쇼 소품이야!",
-          "style": "shout"
-        },
-        {
-          "speaker": "buddy",
-          "text": "가방 속 너무 깜깜해…",
-          "style": "thought"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c16",
-      "background": "bg_school_playground",
-      "effect": null,
-      "sfx": [],
-      "props": [
-        "🎀",
-        "🪄"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "point",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "neutral",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
-          "speaker": "hero",
-          "text": "남은 응원 천은 {{q2}}m! 지팡이, 잘라 줘!",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c17",
-      "background": "bg_school_playground",
       "effect": "bounce",
       "sfx": [
-        "와아",
-        "다다다"
+        "탕"
       ],
       "props": [
-        "📣",
         "🏃",
         "🏁"
       ],
       "characters": [
         {
           "id": "hero",
-          "expression": "happy",
-          "pose": "point",
-          "position": "center"
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
         }
       ],
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "머리띠를 맨 친구들의 응원 속에 이어달리기가 무사히 끝났다.",
+          "text": "탕! 이어달리기 시작! 청팀 주자가 결승선 테이프를 끊었다.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "우리 반 골인이다!",
+          "text": "와아! 청팀이 1등이다!",
           "style": "shout"
         }
       ],
       "diagrams": []
     },
     {
-      "id": "c18",
+      "id": "c12",
       "background": "bg_school_playground",
       "effect": "sparkle",
       "sfx": [
-        "반짝"
+        "짝짝"
       ],
       "props": [
-        "🎒",
+        "🧒",
+        "🧒",
         "⭐"
       ],
       "characters": [
@@ -656,43 +468,12 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "운동회가 끝나자 가방 속에서 별 조각이 반짝였다.",
+          "text": "친구들이 '파이 마술쇼 최고!' 하며 짝짝 박수를 쳤다.",
           "style": "normal"
         },
         {
-          "speaker": "hero",
-          "text": "별 조각까지 골인!",
-          "style": "shout"
-        }
-      ],
-      "diagrams": []
-    },
-    {
-      "id": "c19",
-      "background": "bg_school_playground",
-      "effect": null,
-      "sfx": [],
-      "props": [
-        "🌟"
-      ],
-      "characters": [
-        {
-          "id": "hero",
-          "expression": "happy",
-          "pose": "stand",
-          "position": "left"
-        },
-        {
-          "id": "buddy",
-          "expression": "happy",
-          "pose": "stand",
-          "position": "right"
-        }
-      ],
-      "bubbles": [
-        {
           "speaker": "buddy",
-          "text": "코에 묻은 가루는 끝까지 비밀로 해야지…",
+          "text": "가방 속 별 조각도 반짝… 들키면 안 돼!",
           "style": "thought"
         }
       ],
@@ -735,12 +516,11 @@
               "background": "bg_school_playground",
               "effect": "shake",
               "sfx": [
-                "멍",
-                "휘잉"
+                "휘청"
               ],
               "props": [
-                "🏁",
-                "🏃"
+                "🏃",
+                "🏁"
               ],
               "characters": [
                 {
@@ -759,12 +539,12 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "결승선이 너무 가까이 그어졌다! 모두 멍하니 서 있다.",
+                  "text": "결승선이 너무 가까이 그어졌다. 둘째 주자가 달리다 휘청!",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "어? 둘째 주자는 바통도 아직 못 받았는데?",
+                  "text": "앗, 아직 달릴 거리가 남았는데 결승선이야?!",
                   "style": "shout"
                 }
               ],
@@ -793,12 +573,12 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "8/12km는 첫 구간 7/8km보다도 짧아!",
+                  "text": "8/12km는 첫 주자가 달린 7/8km보다도 짧잖아.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "분자끼리, 분모끼리 더하면 안 돼. 조각 크기부터 맞춰!",
+                  "text": "분자끼리, 분모끼리 더하면 안 돼. 분모부터 맞춰!",
                   "style": "normal"
                 }
               ],
@@ -807,13 +587,13 @@
                   "type": "fraction_bar",
                   "den": 8,
                   "shaded": 7,
-                  "label": "7/8"
+                  "label": "첫 주자 7/8km"
                 },
                 {
                   "type": "fraction_bar",
                   "den": 12,
                   "shaded": 8,
-                  "label": "8/12"
+                  "label": "8/12km"
                 }
               ]
             }
@@ -831,11 +611,9 @@
               "id": "q1_notscaled_1",
               "background": "bg_school_playground",
               "effect": "shake",
-              "sfx": [
-                "휘리릭"
-              ],
+              "sfx": [],
               "props": [
-                "🎀",
+                "🏃",
                 "🏁"
               ],
               "characters": [
@@ -855,12 +633,12 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "결승선이 조금 앞에 그어지고, 테이프는 파이 머리에 감겼다.",
+                  "text": "결승선이 1km 지점에 그어졌다. 둘째 주자가 몇 걸음 만에 도착!",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "내 머리가 선물 상자가 됐어!",
+                  "text": "어? 벌써 끝났어? 너무 짧잖아!",
                   "style": "shout"
                 }
               ],
@@ -889,12 +667,12 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "분모만 8로 바꾸고 분자는 그대로 뒀잖아.",
+                  "text": "1/4을 분모 8로 바꿀 때 분자도 같이 바꿔야 해.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1/4은 1/8 조각 몇 개랑 같은지 세어 봐!",
+                  "text": "1/4 = 2/8. 이걸로 다시 더해 봐!",
                   "style": "normal"
                 }
               ],
@@ -908,8 +686,8 @@
                 {
                   "type": "fraction_bar",
                   "den": 8,
-                  "shaded": 1,
-                  "label": "1/8"
+                  "shaded": 2,
+                  "label": "2/8"
                 }
               ]
             }
@@ -923,13 +701,11 @@
             "background": "bg_school_playground",
             "effect": "sparkle",
             "sfx": [
-              "쭉",
-              "반짝"
+              "쭉"
             ],
             "props": [
               "🪄",
-              "🏁",
-              "✨"
+              "🏁"
             ],
             "characters": [
               {
@@ -948,12 +724,12 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "1 1/8km 지점에 하얀 결승선이 반듯하게 그어졌다!",
+                "text": "지팡이가 출발선에서 1 1/8km 지점까지 선을 쭉 그었다.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "7/8km에 1/4km를 더하면 1 1/8km. 딱 맞아!",
+                "text": "7/8 + 2/8 = 9/8, 1 1/8km. 정확해!",
                 "style": "normal"
               }
             ],
@@ -963,11 +739,9 @@
             "id": "q1_correct_2",
             "background": "bg_school_playground",
             "effect": null,
-            "sfx": [
-              "팽팽"
-            ],
+            "sfx": [],
             "props": [
-              "🎀",
+              "🧑‍🏫",
               "🏁"
             ],
             "characters": [
@@ -987,13 +761,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "결승 테이프가 저절로 날아와 팽팽하게 매달렸다.",
+                "text": "선생님이 '자로 잰 것처럼 정확하네!' 하며 놀라셨다.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "선생님, 마술쇼 별점 다섯 개 주세요!",
-                "style": "shout"
+                "text": "헤헤, 마술은 정확해야죠!",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -1005,14 +779,11 @@
           {
             "id": "q1_generic_1",
             "background": "bg_school_playground",
-            "effect": "boom",
-            "sfx": [
-              "구불구불",
-              "쿵"
-            ],
+            "effect": "shake",
+            "sfx": [],
             "props": [
-              "🌼",
-              "💨"
+              "🪄",
+              "🏁"
             ],
             "characters": [
               {
@@ -1031,13 +802,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "선이 엉뚱한 곳으로 구불구불 뻗더니 화단으로 달아났다.",
+                "text": "선이 지그재그로 그어져 운동장이 미로가 됐다.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "거기 서! …으앗, 엉덩방아!",
-                "style": "shout"
+                "text": "이어달리기가 아니라 미로 찾기가 됐네…",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -1046,9 +817,7 @@
             "id": "q1_generic_2",
             "background": "bg_school_playground",
             "effect": null,
-            "sfx": [
-              "툭툭"
-            ],
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1067,12 +836,12 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "7/8km와 1/4km는 조각 크기가 달라.",
+                "text": "7/8과 1/4은 분모가 달라. 분모를 8로 맞춰 봐.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "분모를 8로 맞춘 다음 분자끼리 더해 봐!",
+                "text": "그다음 분자끼리 더하면 돼!",
                 "style": "normal"
               }
             ],
@@ -1105,12 +874,12 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "1/4을 8조각으로 나누면 2/8야.",
+                "text": "1/4의 분모와 분자에 2를 곱하면 2/8로 바뀌어.",
                 "style": "normal"
               },
               {
-                "speaker": "hero",
-                "text": "오, 이제 조각 크기가 똑같네!",
+                "speaker": "buddy",
+                "text": "7/8 + 2/8 = 9/8. 분자끼리 더했어.",
                 "style": "normal"
               }
             ],
@@ -1132,10 +901,8 @@
           {
             "id": "q1_explain_2",
             "background": "bg_school_playground",
-            "effect": "flash",
-            "sfx": [
-              "번뜩"
-            ],
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1154,13 +921,13 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "7/8 + 2/8 = 9/8, 즉 1 1/8km야!",
+                "text": "9/8 = 8/8 + 1/8, 그러니까 1 1/8km야.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "알았다! 다시 외칠게. 1 1/8km!",
-                "style": "shout"
+                "text": "알았다! 결승선은 1 1/8km 지점!",
+                "style": "normal"
               }
             ],
             "diagrams": [
@@ -1174,7 +941,7 @@
                 "type": "fraction_bar",
                 "den": 8,
                 "shaded": 1,
-                "label": "남은 1/8"
+                "label": "1/8"
               }
             ]
           }
@@ -1215,13 +982,9 @@
               "id": "q2_notscaled_1",
               "background": "bg_school_playground",
               "effect": "shake",
-              "sfx": [
-                "펄럭",
-                "질질"
-              ],
+              "sfx": [],
               "props": [
-                "🎀",
-                "🐉"
+                "🎀"
               ],
               "characters": [
                 {
@@ -1232,7 +995,7 @@
                 },
                 {
                   "id": "buddy",
-                  "expression": "surprised",
+                  "expression": "neutral",
                   "pose": "stand",
                   "position": "right"
                 }
@@ -1240,13 +1003,13 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "머리띠 끈이 너무 길어서 친구들 등 뒤로 꼬리처럼 끌린다!",
+                  "text": "테이프가 너무 길어 기둥 사이에서 축 늘어졌다.",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "이건 머리띠가 아니라 용 꼬리잖아!",
-                  "style": "shout"
+                  "text": "응원 테이프가 아니라 줄넘기 줄이 됐네!",
+                  "style": "normal"
                 }
               ],
               "diagrams": []
@@ -1274,27 +1037,27 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "분모를 20으로 바꿀 때 분자도 같이 바꿔야지.",
+                  "text": "분모를 20으로 바꿀 때 분자도 같이 바꿔야 해.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1/4은 5/20, 3/5은 12/20이야. 다시 빼 봐!",
+                  "text": "1/4 = 5/20, 3/5 = 12/20. 이걸로 다시 빼 봐!",
                   "style": "normal"
                 }
               ],
               "diagrams": [
                 {
                   "type": "fraction_bar",
-                  "den": 20,
-                  "shaded": 5,
-                  "label": "1/4 = 5/20"
+                  "den": 4,
+                  "shaded": 1,
+                  "label": "1/4"
                 },
                 {
                   "type": "fraction_bar",
                   "den": 20,
-                  "shaded": 12,
-                  "label": "3/5 = 12/20"
+                  "shaded": 5,
+                  "label": "5/20"
                 }
               ]
             }
@@ -1313,23 +1076,21 @@
               "background": "bg_school_playground",
               "effect": "shake",
               "sfx": [
-                "쏙",
-                "어라"
+                "쭉"
               ],
               "props": [
-                "🎀",
-                "📣"
+                "🎀"
               ],
               "characters": [
                 {
                   "id": "hero",
                   "expression": "surprised",
-                  "pose": "point",
+                  "pose": "stand",
                   "position": "left"
                 },
                 {
                   "id": "buddy",
-                  "expression": "confused",
+                  "expression": "surprised",
                   "pose": "stand",
                   "position": "right"
                 }
@@ -1337,12 +1098,12 @@
               "bubbles": [
                 {
                   "speaker": "narrator",
-                  "text": "끈이 너무 짧아 머리띠가 손목 밴드만 해졌다.",
+                  "text": "테이프가 짧아 기둥에 닿지 않았다. 파이가 쭉 당겨 봤다.",
                   "style": "normal"
                 },
                 {
                   "speaker": "hero",
-                  "text": "다들 손목에 차고 응원하는 중이야!",
+                  "text": "끄응… 조금만 더 길었으면!",
                   "style": "shout"
                 }
               ],
@@ -1371,12 +1132,12 @@
               "bubbles": [
                 {
                   "speaker": "buddy",
-                  "text": "받아내린 1은 10이 아니라 20/20이야!",
+                  "text": "받아내린 1은 10이 아니라 20/20이야.",
                   "style": "normal"
                 },
                 {
                   "speaker": "buddy",
-                  "text": "5 5/20을 4 25/20으로 바꿔서 다시 빼 봐.",
+                  "text": "5 5/20 = 4 25/20로 바꿔서 다시 빼 봐!",
                   "style": "normal"
                 }
               ],
@@ -1399,12 +1160,10 @@
             "background": "bg_school_playground",
             "effect": "sparkle",
             "sfx": [
-              "싹둑",
-              "반짝"
+              "싹둑"
             ],
             "props": [
-              "🎀",
-              "✨"
+              "🎀"
             ],
             "characters": [
               {
@@ -1423,50 +1182,12 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "천이 딱 맞게 잘려 머리띠 끈이 남지도 모자라지도 않았다!",
+                "text": "싹둑! 남은 테이프가 응원석 기둥 사이에 딱 맞게 걸렸다.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "5 1/4m − 3 3/5m = 1 13/20m. 정확해!",
-                "style": "normal"
-              }
-            ],
-            "diagrams": []
-          },
-          {
-            "id": "q2_correct_2",
-            "background": "bg_school_playground",
-            "effect": null,
-            "sfx": [
-              "뿌듯"
-            ],
-            "props": [
-              "🎀"
-            ],
-            "characters": [
-              {
-                "id": "hero",
-                "expression": "happy",
-                "pose": "stand",
-                "position": "left"
-              },
-              {
-                "id": "buddy",
-                "expression": "neutral",
-                "pose": "stand",
-                "position": "right"
-              }
-            ],
-            "bubbles": [
-              {
-                "speaker": "narrator",
-                "text": "두루마리가 만족한 듯 몸을 동그랗게 말았다.",
-                "style": "normal"
-              },
-              {
-                "speaker": "hero",
-                "text": "천도 뿌듯한가 봐!",
+                "text": "1 13/20m, 길지도 짧지도 않아. 정확해!",
                 "style": "normal"
               }
             ],
@@ -1481,16 +1202,16 @@
             "background": "bg_school_playground",
             "effect": "shake",
             "sfx": [
-              "흥",
-              "데굴데굴"
+              "칭칭"
             ],
             "props": [
+              "🧑‍🏫",
               "🎀"
             ],
             "characters": [
               {
                 "id": "hero",
-                "expression": "confused",
+                "expression": "surprised",
                 "pose": "stand",
                 "position": "left"
               },
@@ -1504,13 +1225,13 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "천이 엉뚱하게 잘리자 두루마리가 삐져서 굴러가 버렸다.",
+                "text": "테이프가 바람에 날려 선생님 모자에 칭칭 감겼다.",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "천도 삐질 줄 아는구나…",
-                "style": "thought"
+                "text": "죄송해요! 바람이 장난쳤어요!",
+                "style": "normal"
               }
             ],
             "diagrams": []
@@ -1524,7 +1245,7 @@
             "characters": [
               {
                 "id": "hero",
-                "expression": "neutral",
+                "expression": "confused",
                 "pose": "stand",
                 "position": "left"
               },
@@ -1538,7 +1259,7 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "5 1/4에서 3 3/5를 빼는 거야.",
+                "text": "5 1/4에서 3 3/5을 빼야 해.",
                 "style": "normal"
               },
               {
@@ -1576,12 +1297,12 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "5 1/4는 5 5/20, 3 3/5는 3 12/20이야.",
+                "text": "5 1/4 = 5 5/20, 3 3/5 = 3 12/20로 바꿔.",
                 "style": "normal"
               },
               {
                 "speaker": "buddy",
-                "text": "5/20에서 12/20은 못 빼니까 4 25/20으로 바꿔.",
+                "text": "5/20에서 12/20를 못 빼니까 4 25/20로 바꿔!",
                 "style": "normal"
               }
             ],
@@ -1603,10 +1324,8 @@
           {
             "id": "q2_explain_2",
             "background": "bg_school_playground",
-            "effect": "flash",
-            "sfx": [
-              "번뜩"
-            ],
+            "effect": null,
+            "sfx": [],
             "props": [],
             "characters": [
               {
@@ -1625,27 +1344,21 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "4 25/20 − 3 12/20 = 1 13/20m야!",
+                "text": "4 25/20 − 3 12/20 = 1 13/20. 다 뺐어!",
                 "style": "normal"
               },
               {
                 "speaker": "hero",
-                "text": "알았다! 남은 천은 1 13/20m!",
-                "style": "shout"
+                "text": "알았다! 남은 테이프는 1 13/20m!",
+                "style": "normal"
               }
             ],
             "diagrams": [
               {
                 "type": "fraction_bar",
                 "den": 20,
-                "shaded": 20,
-                "label": "4 − 3 = 1"
-              },
-              {
-                "type": "fraction_bar",
-                "den": 20,
                 "shaded": 13,
-                "label": "25/20−12/20=13/20"
+                "label": "13/20"
               }
             ]
           }

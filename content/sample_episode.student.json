@@ -4,18 +4,15 @@
   "unit": "g5s1_frac_add_sub",
   "genre": "dungeon_adventure",
   "title": "조각의 미궁 1화: 빛의 물약과 마법 밧줄",
-  "summary": "파이와 루트가 물약 방의 문을 열고, 구덩이 아래의 첫 번째 별 조각을 찾아 나선다.",
+  "summary": "파이와 루트가 물약 방의 문을 열고, 구덩이 아래에 숨은 미궁의 첫 번째 별 조각을 찾아 나선다.",
   "cuts": [
     {
       "id": "c01",
       "background": "bg_dungeon_gate",
       "effect": null,
-      "sfx": [
-        "두둥"
-      ],
+      "sfx": [],
       "props": [
-        "🚪",
-        "✨"
+        "🚪"
       ],
       "characters": [
         {
@@ -33,7 +30,7 @@
         },
         {
           "speaker": "hero",
-          "text": "드디어 왔다! 첫 번째 별 조각, 내가 찾고 말 거야!",
+          "text": "드디어 미궁이다! 여기 숨은 별 조각, 내가 찾고 말 거야!",
           "style": "shout"
         }
       ],
@@ -140,12 +137,12 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "힘으론 안 열려. 솥에 빨간 물약 1/2병, 파란 물약 1/3병!",
+          "text": "솥에 빨간 물약 1/2병, 파란 물약 1/3병이 들어 있어.",
           "style": "normal"
         },
         {
           "speaker": "buddy",
-          "text": "부은 양을 정확히 외쳐! 마법 도구는 외친 숫자대로 움직이거든.",
+          "text": "힘으론 안 열려. 솥에 든 물약이 모두 몇 병인지 외쳐!",
           "style": "normal"
         }
       ],
@@ -187,22 +184,32 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "좋아, 솥에 부은 물약은 모두 {{q1}}병!",
+          "text": "좋아, 1/2병과 1/3병을 합하면 모두 {{q1}}병!",
           "style": "normal"
         }
       ],
-      "diagrams": []
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "빨간 물약 1/2병"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 1,
+          "label": "파란 물약 1/3병"
+        }
+      ]
     },
     {
       "id": "c06",
       "background": "bg_potion_room",
       "effect": "flash",
-      "sfx": [
-        "철컥"
-      ],
+      "sfx": [],
       "props": [
-        "🔓",
-        "✨"
+        "🔓"
       ],
       "characters": [
         {
@@ -260,7 +267,7 @@
       "bubbles": [
         {
           "speaker": "buddy",
-          "text": "으아아, 구덩이가 너무 깊어! 난 높은 데 무서워!",
+          "text": "덜덜… 구덩이가 너무 깊어! 난 높은 데 무서워!",
           "style": "shout"
         },
         {
@@ -301,7 +308,7 @@
         },
         {
           "speaker": "buddy",
-          "text": "남은 길이를 외치면 바닥의 별 조각까지 밧줄이 풀려.",
+          "text": "남은 길이를 외치면 밧줄이 별 조각이 있는 바닥까지 풀려.",
           "style": "normal"
         }
       ],
@@ -330,7 +337,7 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "기둥에 묶고 남은 밧줄은 {{q2}}m야!",
+          "text": "3 1/6m에서 1 2/3m를 묶고 남은 밧줄은 {{q2}}m야!",
           "style": "normal"
         }
       ],
@@ -358,12 +365,12 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "파이는 밧줄을 타고 구덩이 바닥까지 내려갔다.",
+          "text": "밧줄을 타고 내려가자 바닥에서 별 조각이 반짝였다.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "찾았다! 첫 번째 별 조각!",
+          "text": "찾았다! 미궁의 첫 번째 별 조각!",
           "style": "normal"
         }
       ],
@@ -396,7 +403,7 @@
       "bubbles": [
         {
           "speaker": "hero",
-          "text": "별 조각 획득! 이 몸의 활약 봤지?",
+          "text": "짠! 별 조각 획득! 이 몸의 활약 봤지?",
           "style": "shout"
         },
         {
@@ -456,6 +463,8 @@
           "den": 3
         }
       ],
+      "expression": "1/2 + 1/3 = □",
+      "instruction": "계산해 보세요.",
       "misconceptions": [
         {
           "rule": "frac.combine_num_den",
@@ -469,7 +478,7 @@
                 "콜록"
               ],
               "props": [
-                "💨"
+                "🧪"
               ],
               "characters": [
                 {
@@ -559,7 +568,7 @@
                 "꺼억"
               ],
               "props": [
-                "♨️"
+                "🧪"
               ],
               "characters": [
                 {
@@ -649,8 +658,7 @@
               "반짝"
             ],
             "props": [
-              "🧪",
-              "✨"
+              "🧪"
             ],
             "characters": [
               {
@@ -669,7 +677,7 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "솥이 환하게 빛나며 '빛의 물약'이 완성됐다!",
+                "text": "솥이 반짝 빛나며 '빛의 물약'이 완성됐다!",
                 "style": "normal"
               },
               {
@@ -751,7 +759,7 @@
               },
               {
                 "speaker": "buddy",
-                "text": "2로도 3으로도 나눠지는 수로 분모를 맞춰 봐!",
+                "text": "2로도 3으로도 나누어떨어지는 수로 분모를 맞춰 봐!",
                 "style": "normal"
               }
             ],
@@ -784,7 +792,7 @@
             "bubbles": [
               {
                 "speaker": "buddy",
-                "text": "분모를 6으로 맞추면 1/2은 3/6, 1/3은 2/6이야.",
+                "text": "분모를 6으로 맞추면 1/2은 3/6, 1/3은 2/6로 바뀌어.",
                 "style": "normal"
               },
               {
@@ -868,6 +876,8 @@
           "den": 3
         }
       ],
+      "expression": "3 1/6 − 1 2/3 = □",
+      "instruction": "계산해 보세요.",
       "misconceptions": [
         {
           "rule": "frac.borrow_as_ten",
@@ -880,8 +890,7 @@
                 "둘둘"
               ],
               "props": [
-                "🪢",
-                "💦"
+                "🪢"
               ],
               "characters": [
                 {
@@ -933,7 +942,7 @@
                 },
                 {
                   "speaker": "buddy",
-                  "text": "3 1/6을 2 7/6으로 바꿔서 다시 빼 봐.",
+                  "text": "3 1/6을 2 7/6로 바꿔서 다시 빼 봐.",
                   "style": "normal"
                 }
               ],
@@ -959,8 +968,7 @@
                 "퐁당"
               ],
               "props": [
-                "🟢",
-                "💦"
+                "🟢"
               ],
               "characters": [
                 {
@@ -1012,7 +1020,7 @@
                 },
                 {
                   "speaker": "buddy",
-                  "text": "1 2/3는 1 4/6이야. 다시 계산해 봐!",
+                  "text": "1 2/3 = 1 4/6. 다시 계산해 봐!",
                   "style": "normal"
                 }
               ],
@@ -1044,8 +1052,7 @@
               "스르륵"
             ],
             "props": [
-              "🪢",
-              "✨"
+              "🪢"
             ],
             "characters": [
               {
@@ -1064,7 +1071,7 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "밧줄이 반짝이며 구덩이 바닥까지 딱 맞게 풀렸다!",
+                "text": "밧줄이 스르륵 풀려 구덩이 바닥에 딱 닿았다!",
                 "style": "normal"
               },
               {
@@ -1088,7 +1095,7 @@
             ],
             "props": [
               "🪢",
-              "🌀"
+              "🎀"
             ],
             "characters": [
               {
@@ -1107,7 +1114,7 @@
             "bubbles": [
               {
                 "speaker": "narrator",
-                "text": "밧줄이 제멋대로 꼬이더니 커다란 리본이 됐다.",
+                "text": "밧줄이 뱅글뱅글 꼬이더니 커다란 리본이 됐다.",
                 "style": "normal"
               },
               {
@@ -1184,7 +1191,7 @@
               },
               {
                 "speaker": "buddy",
-                "text": "그래서 3 1/6을 2 7/6으로 바꿔.",
+                "text": "그래서 3 1/6을 2 7/6로 바꿔.",
                 "style": "normal"
               }
             ],

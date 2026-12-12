@@ -337,9 +337,15 @@
       "type": "string"
     },
     "Operation": {
+      "description": "What a question asks for, with operands (a, b).",
       "enum": [
         "add",
-        "sub"
+        "sub",
+        "mul",
+        "div",
+        "to_den",
+        "lcd",
+        "max"
       ],
       "title": "Operation",
       "type": "string"
@@ -445,8 +451,12 @@
       "type": "string"
     },
     "UnitId": {
+      "description": "Units in path order (2022 curriculum, grades 5-6 fractions).",
       "enum": [
-        "g5s1_frac_add_sub"
+        "g5s1_frac_equiv",
+        "g5s1_frac_add_sub",
+        "g5s2_frac_mul",
+        "g6s1_frac_div"
       ],
       "title": "UnitId",
       "type": "string"

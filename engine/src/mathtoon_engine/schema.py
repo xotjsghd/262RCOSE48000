@@ -32,6 +32,7 @@ MAX_SFX_PER_CUT = 2
 MAX_SFX_CHARS = 6
 MAX_BUBBLE_CHARS = 40  # counted with {{q}} placeholders removed
 MIN_MAIN_CUTS = 8
+MAX_STEP_CHARS = 60  # one line of a worked solution
 MAX_MAIN_CUTS = 20
 
 PLACEHOLDER_RE = re.compile(r"\{\{(q[1-9][0-9]*)\}\}")
@@ -44,7 +45,12 @@ _STRAY_BRACES_RE = re.compile(r"\{\{|\}\}")
 
 
 class UnitId(StrEnum):
-    G5S1_FRAC_ADD_SUB = "g5s1_frac_add_sub"
+    """Units in path order (2022 curriculum, grades 5-6 fractions)."""
+
+    G5S1_FRAC_EQUIV = "g5s1_frac_equiv"  # 약분과 통분, [6수01-06] [6수01-07]
+    G5S1_FRAC_ADD_SUB = "g5s1_frac_add_sub"  # 분수의 덧셈과 뺄셈, [6수01-08]
+    G5S2_FRAC_MUL = "g5s2_frac_mul"  # 분수의 곱셈, [6수01-09]
+    G6S1_FRAC_DIV = "g6s1_frac_div"  # 분수의 나눗셈 (÷ 자연수), [6수01-10] [6수01-11]
 
 
 class GenreId(StrEnum):
@@ -54,13 +60,33 @@ class GenreId(StrEnum):
 
 
 UNIT_LABELS: dict[UnitId, str] = {
+    UnitId.G5S1_FRAC_EQUIV: "5-1 약분과 통분",
     UnitId.G5S1_FRAC_ADD_SUB: "5-1 분수의 덧셈과 뺄셈",
+    UnitId.G5S2_FRAC_MUL: "5-2 분수의 곱셈",
+    UnitId.G6S1_FRAC_DIV: "6-1 분수의 나눗셈",
 }
 GENRE_LABELS: dict[GenreId, str] = {
     GenreId.DUNGEON_ADVENTURE: "던전 어드벤처",
     GenreId.MAGIC_SHOP: "신비한 가게",
     GenreId.SCHOOL_MISCHIEF: "학교 대소동",
 }
+
+# Episode ids start with these. 덧셈과 뺄셈 keeps its first, genre-based form.
+_GENRE_ID_PARTS = {
+    GenreId.DUNGEON_ADVENTURE: "dungeon",
+    GenreId.MAGIC_SHOP: "shop",
+    GenreId.SCHOOL_MISCHIEF: "school",
+}
+_UNIT_ID_PREFIXES = {
+    UnitId.G5S1_FRAC_EQUIV: "g5s1-equiv-",
+    UnitId.G5S2_FRAC_MUL: "g5s2-mul-",
+    UnitId.G6S1_FRAC_DIV: "g6s1-div-",
+}
+
+
+def episode_id_prefix(unit: UnitId, genre: GenreId) -> str:
+    """g5s1-dungeon- for 덧셈과 뺄셈 episodes; g5s1-equiv-, g5s2-mul-, g6s1-div- for the rest."""
+    return _UNIT_ID_PREFIXES.get(unit, f"g5s1-{_GENRE_ID_PARTS[genre]}-")
 
 
 class CharacterId(StrEnum):
@@ -147,8 +173,35 @@ class MisconceptionRuleId(StrEnum):
 
 
 class Operation(StrEnum):
-    ADD = "add"
-    SUB = "sub"
+    """What a question asks for, with operands (a, b)."""
+
+    ADD = "add"  # a + b
+    SUB = "sub"  # a - b
+    MUL = "mul"  # a × b
+    DIV = "div"  # a ÷ b (b is a natural number)
+    TO_DEN = "to_den"  # a = □/b, b a natural number: the numerator a × b
+    LCD = "lcd"  # the smallest common denominator of a and b
+    MAX = "max"  # the larger of a and b
+
+
+class ProblemKind(StrEnum):
+    """Problem shapes made by rules.generate_problem; each belongs to one unit (UNIT_KINDS)."""
+
+    EQUIV_UP = "equiv_up"  # 2/3 = □/12
+    EQUIV_DOWN = "equiv_down"  # 약분: 8/12 = □/3
+    COMMON_DEN = "common_den"  # 가장 작은 공통분모
+    COMPARE = "compare"  # 더 큰 분수
+    ADD_PROPER = "add_proper"  # 진분수 + 진분수
+    SUB_PROPER = "sub_proper"  # 진분수 - 진분수
+    ADD_MIXED = "add_mixed"  # 대분수 + 대분수
+    SUB_MIXED_BORROW = "sub_mixed_borrow"  # 받아내림이 있는 대분수 - 대분수
+    MUL_PROPER_NAT = "mul_proper_nat"  # 진분수 × 자연수
+    MUL_MIXED_NAT = "mul_mixed_nat"  # 대분수 × 자연수
+    MUL_PROPER_PROPER = "mul_proper_proper"  # 진분수 × 진분수
+    MUL_MIXED_MIXED = "mul_mixed_mixed"  # 대분수 × 대분수
+    DIV_NAT_NAT = "div_nat_nat"  # 자연수 ÷ 자연수 = 분수
+    DIV_PROPER_NAT = "div_proper_nat"  # 진분수 ÷ 자연수
+    DIV_MIXED_NAT = "div_mixed_nat"  # 대분수 ÷ 자연수
 
 
 class InputType(StrEnum):
@@ -214,6 +267,13 @@ class FractionBar(_Model):
 Diagram = FractionBar
 
 
+class SolutionStep(_Model):
+    """One line of a worked solution, made by code (steps.py), with optional fraction bars."""
+
+    text: str = Field(min_length=1, max_length=MAX_STEP_CHARS)
+    diagrams: list[Diagram] = Field(default_factory=list, max_length=MAX_DIAGRAMS_PER_CUT)
+
+
 class CharacterPlacement(_Model):
     id: CharacterId
     expression: Expression
@@ -234,6 +294,15 @@ def find_placeholders(text: str) -> list[str]:
 
 def strip_placeholders(text: str) -> str:
     return PLACEHOLDER_RE.sub("", text)
+
+
+# Emoji that draw an effect, not a thing in the scene. checks.py rejects them as props
+# (the cut's `effect` draws sparkles, smoke and so on). Compared without U+FE0F.
+EFFECT_EMOJI: frozenset[str] = frozenset("✨💫💨💦💤🌀🎵🎶♨💥")
+
+
+def is_effect_emoji(emoji: str) -> bool:
+    return emoji.replace("️", "") in EFFECT_EMOJI
 
 
 # Emoji props. Any emoji is allowed; the check only keeps text out and one emoji per item.
@@ -446,9 +515,17 @@ class Episode(_Model):
         raise KeyError(question_id)
 
     def to_student(self) -> StudentEpisode:
-        """The episode as sent to students: no meta, answers, or misconception values."""
+        """The episode as sent to students: no meta, answers, or misconception values.
+
+        Each question gains its code-made formula and task line (expressions.py).
+        """
+        from mathtoon_engine.expressions import expression, instruction  # imports this module
+
         hidden_in_question = {"answer": True, "misconceptions": {"__all__": {"value"}}}
         data = self.model_dump(exclude={"meta": True, "questions": {"__all__": hidden_in_question}})
+        for question, shown in zip(self.questions, data["questions"], strict=True):
+            shown["expression"] = expression(question.operation, question.operands)
+            shown["instruction"] = instruction(question.operation)
         return StudentEpisode.model_validate(data)
 
 
@@ -462,6 +539,8 @@ class StudentQuestion(_Model):
     input_type: InputType
     operation: Operation
     operands: list[FractionValue]
+    expression: str  # the formula with its blank, e.g. "2/3 = □/12"
+    instruction: str  # textbook-style task line, e.g. "□ 안에 알맞은 수를 써넣으세요."
     misconceptions: list[StudentMisconceptionBranch]
     correct: Scene
     generic: Scene
@@ -479,6 +558,28 @@ class StudentEpisode(_Model):
     questions: list[StudentQuestion]
 
 
+class StudentPracticeProblem(_Model):
+    id: str
+    kind: ProblemKind
+    operation: Operation
+    operands: list[FractionValue]
+    input_type: InputType
+    instruction: str  # textbook-style task line, e.g. "계산해 보세요."
+    expression: str  # the formula with its blank, e.g. "2/5 × 3 = □"
+
+
+class PracticeProblem(StudentPracticeProblem):
+    """A code-made practice problem (no story). Students get it without answer and steps."""
+
+    id: str = Field(pattern=r"^p[1-9][0-9]*$")
+    operands: list[FractionValue] = Field(min_length=2, max_length=2)
+    answer: FractionValue
+    steps: list[SolutionStep] = Field(min_length=1)
+
+    def to_student(self) -> StudentPracticeProblem:
+        return StudentPracticeProblem.model_validate(self.model_dump(exclude={"answer", "steps"}))
+
+
 # ---------------------------------------------------------------------------
 # Grading, checks, generation (engine <-> backend interface)
 # ---------------------------------------------------------------------------
@@ -494,6 +595,13 @@ class RawAnswer(_Model):
     whole: str = Field(default="", max_length=6)
     num: str = Field(default="", max_length=6)
     den: str = Field(default="", max_length=6)
+
+
+class SpokenAnswer(_Model):
+    """What the speech recognizer heard, and the answer boxes it reads as (None if no number)."""
+
+    heard: str
+    answer: RawAnswer | None
 
 
 class GradeResult(_Model):
@@ -523,8 +631,15 @@ class GenerationSpec(_Model):
     unit: UnitId
     genre: GenreId
     question_count: int = Field(default=2, ge=1, le=3)
-    notes: str | None = Field(default=None, max_length=200)  # free-text request from the admin
+    notes: str | None = Field(default=None, max_length=600)  # free-text request from the admin
     seed: int | None = None  # fixes the generated numbers when set
+    kinds: list[ProblemKind] | None = None  # problem kind per question; None = the unit's plan
+
+    @model_validator(mode="after")
+    def _kinds_fit(self) -> GenerationSpec:
+        if self.kinds is not None and len(self.kinds) != self.question_count:
+            raise ValueError(f"{len(self.kinds)} kinds given for {self.question_count} questions")
+        return self
 
 
 class LLMUsage(_Model):

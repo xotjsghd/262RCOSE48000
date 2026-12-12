@@ -108,3 +108,21 @@ def test_compare_needs_kllm(capsys, monkeypatch):
     monkeypatch.setenv("LLM_PROVIDER", "fake")
     assert main(["compare", "--models", "a"]) == 1
     assert "LLM_PROVIDER=kllm" in capsys.readouterr().out
+
+
+def test_problems_for_a_new_unit_with_kinds(capsys):
+    args = ["problems", "--unit", "g5s1_frac_equiv", "--questions", "2", "--seed", "1"]
+    assert main([*args, "--kinds", "equiv_down,compare"]) == 0
+    lines = capsys.readouterr().out.splitlines()
+    assert lines[0].startswith("q1 [equiv_down]") and "= □/" in lines[0]
+    assert lines[1].startswith("q2 [compare]") and "→" in lines[1]
+
+
+def test_generate_with_kinds(tmp_path, monkeypatch):
+    monkeypatch.setenv("LLM_PROVIDER", "fake")
+    args = ["generate", "--unit", "g6s1_frac_div", "--questions", "2", "--seed", "3"]
+    args += ["--kinds", "div_nat_nat,div_mixed_nat", "--id", "ep-div", "--out", str(tmp_path)]
+    assert main(args) == 0
+    episode = Episode.model_validate_json((tmp_path / "ep-div.json").read_text(encoding="utf-8"))
+    assert [q.operation.value for q in episode.questions] == ["div", "div"]
+    assert episode.questions[0].operands[0].num == 0 and episode.questions[1].operands[0].whole

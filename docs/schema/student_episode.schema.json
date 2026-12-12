@@ -269,9 +269,15 @@
       "type": "string"
     },
     "Operation": {
+      "description": "What a question asks for, with operands (a, b).",
       "enum": [
         "add",
-        "sub"
+        "sub",
+        "mul",
+        "div",
+        "to_den",
+        "lcd",
+        "max"
       ],
       "title": "Operation",
       "type": "string"
@@ -361,6 +367,14 @@
           "title": "Operands",
           "type": "array"
         },
+        "expression": {
+          "title": "Expression",
+          "type": "string"
+        },
+        "instruction": {
+          "title": "Instruction",
+          "type": "string"
+        },
         "misconceptions": {
           "items": {
             "$ref": "#/$defs/StudentMisconceptionBranch"
@@ -383,6 +397,8 @@
         "input_type",
         "operation",
         "operands",
+        "expression",
+        "instruction",
         "misconceptions",
         "correct",
         "generic",
@@ -392,8 +408,12 @@
       "type": "object"
     },
     "UnitId": {
+      "description": "Units in path order (2022 curriculum, grades 5-6 fractions).",
       "enum": [
-        "g5s1_frac_add_sub"
+        "g5s1_frac_equiv",
+        "g5s1_frac_add_sub",
+        "g5s2_frac_mul",
+        "g6s1_frac_div"
       ],
       "title": "UnitId",
       "type": "string"

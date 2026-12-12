@@ -1,0 +1,997 @@
+{
+  "schema_version": "1.0",
+  "id": "g5s2-mul-002",
+  "unit": "g5s2_frac_mul",
+  "genre": "school_mischief",
+  "title": "파이의 텃밭 대소동! 물뿌리개와 화단 덮개",
+  "summary": "텃밭 가꾸기 시간, 새싹 화단을 맡은 파이가 지팡이로 물을 딱 알맞게 주고, 추운 밤을 막을 비닐 덮개까지 정확히 잘라 새싹을 지켜 낸다.",
+  "meta": {
+    "author": "llm",
+    "model": "claude-opus-5-5",
+    "prompt_version": "gen-v8"
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "🌱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "텃밭 가꾸기 시간, 선생님이 파이에게 새싹 화단을 맡기셨다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "새싹 화단은 내가 지킨다! 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_school_playground",
+      "effect": "shake",
+      "sfx": [
+        "쏙"
+      ],
+      "props": [
+        "🧒",
+        "🎒"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "가방에서 고개를 내밀던 루트, 친구와 눈이 마주칠 뻔!",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "쏙! …나 없다, 나 여기 없어.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪧",
+        "🚿",
+        "🌱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "팻말: '새싹은 물을 조금만! 물뿌리개 물의 1/3만 주세요'",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "물뿌리개엔 물이 3/4L! 그냥 다 부으면 되겠지?",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "물뿌리개 물 3/4L"
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "background": "bg_school_playground",
+      "effect": "shake",
+      "sfx": [
+        "덜덜"
+      ],
+      "props": [
+        "🚿",
+        "🌱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "덜덜… 다 부으면 새싹들 수영하게 생겼어!",
+          "style": "shout"
+        },
+        {
+          "speaker": "hero",
+          "text": "알았어, 알았어. 지팡이로 1/3만큼만 뿌릴게.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c05",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🚿"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "근데 3/4L의 1/3은 어떻게 구해?",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "어떤 양의 1/3은 1/3을 곱해서 구해. 3/4 × 1/3!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "물뿌리개 물 3/4L"
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🚿",
+        "🌱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "물 3/4L의 1/3은 {{q1}}L! 지팡이야, 뿌려라!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "물뿌리개 물 3/4L"
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "background": "bg_school_playground",
+      "effect": "bounce",
+      "sfx": [
+        "짝짝"
+      ],
+      "props": [
+        "🧒",
+        "🧒",
+        "🌱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "center"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "친구들이 '마술쇼다!' 하며 짝짝 박수를 쳤다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "헤헤, 새싹들도 촉촉해졌지?",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "🌱"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "선생님이 말씀하셨다. “오늘 밤은 추우니 비닐 덮개를 씌우자!”",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "덮개는 제가 지팡이로 딱 맞게 자를게요!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c09",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "✂️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "선생님이 파이 키보다 큰 비닐 두루마리를 가져오셨다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "이걸 다 쓰면 운동장도 덮겠다…",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🌱",
+        "✂️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "화단은 가로 2 4/5m, 세로 1 2/3m. 넓이만큼만 잘라야 해!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "넓이는 가로×세로지? 대분수끼리 곱셈이네.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🌱",
+        "✂️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "덮개가 작으면 새싹이 춥고, 크면 비닐이 아까워!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "가로 2 4/5m × 세로 1 2/3m, 덮개는 {{q2}}㎡!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_school_playground",
+      "effect": "sparkle",
+      "sfx": [
+        "반짝",
+        "쏙"
+      ],
+      "props": [
+        "🧑‍🏫",
+        "🌱",
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "새싹들이 덮개 아래서 고개를 쏙 들자, 가방 속 별 조각이 반짝!",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "해냈… 앗, 선생님이 돌아봐! 쏙!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "fraction",
+      "operation": "mul",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 3,
+          "den": 4
+        },
+        {
+          "whole": 0,
+          "num": 1,
+          "den": 3
+        }
+      ],
+      "answer": {
+        "whole": 0,
+        "num": 1,
+        "den": 4
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_school_playground",
+            "effect": "sparkle",
+            "sfx": [
+              "사르르"
+            ],
+            "props": [
+              "🚿",
+              "🌱"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "물이 딱 1/4L만큼 새싹 위로 사르르 내렸다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "정확해! 물뿌리개에 물이 남았으니까 들고 뛰지 마.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_school_playground",
+            "effect": "shake",
+            "sfx": [
+              "철퍼덕"
+            ],
+            "props": [
+              "🚿",
+              "🌱"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "물이 너무 많이 쏟아져 화단이 웅덩이가 됐다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "철퍼덕! 엉덩방아… 새싹 잎이 둥둥 떠다녀!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_school_playground",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🚿"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "물뿌리개 물 전체가 아니라 그 1/3만큼이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "3/4L를 셋으로 똑같이 나눈 하나를 구해 봐.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "물뿌리개 물 3/4L"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_school_playground",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "3/4L는 1/4L 조각이 3개 모인 거야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "이걸 셋으로 나누면 한 묶음에 1/4L 조각이 1개야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "3/4L"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_school_playground",
+            "effect": "flash",
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "3/4 × 1/3 = 3/12 = 1/4. 그러니까 1/4L!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "아하! 다시 외칠게. 물은 1/4L!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "3/4L"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 1,
+                "label": "3/4의 1/3 = 1/4"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "mul",
+      "operands": [
+        {
+          "whole": 2,
+          "num": 4,
+          "den": 5
+        },
+        {
+          "whole": 1,
+          "num": 2,
+          "den": 3
+        }
+      ],
+      "answer": {
+        "whole": 4,
+        "num": 2,
+        "den": 3
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_school_playground",
+            "effect": "sparkle",
+            "sfx": [
+              "싹둑"
+            ],
+            "props": [
+              "🧑‍🏫",
+              "🌱",
+              "✂️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "싹둑! 비닐이 4 2/3㎡만큼 잘려 화단에 꼭 맞게 덮였다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "narrator",
+                "text": "선생님이 '마술 솜씨 최고!' 하며 엄지를 세웠다.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_correct_2",
+            "background": "bg_school_playground",
+            "effect": "bounce",
+            "sfx": [
+              "짠"
+            ],
+            "props": [
+              "🌱",
+              "✂️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "hero",
+                "text": "짠! 빈틈 하나 없지?",
+                "style": "shout"
+              },
+              {
+                "speaker": "buddy",
+                "text": "남은 두루마리는 아직 산더미인데…",
+                "style": "thought"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_school_playground",
+            "effect": "shake",
+            "sfx": [
+              "싹둑"
+            ],
+            "props": [
+              "🌱",
+              "🌱"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "싹둑! 손수건만 한 비닐이 화단 한쪽만 덮었다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "모자라! 못 덮인 새싹들이 바람에 떨고 있어!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_school_playground",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🌱"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "대분수를 먼저 가분수로 바꿨어?",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "자연수끼리, 분수끼리 따로 곱하면 안 돼.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_school_playground",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2 4/5에서 2는 10/5이니까, 10/5 + 4/5 = 14/5야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1 2/3도 같은 방법으로 바꾸면 5/3야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 5,
+                "label": "1 = 5/5"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 4,
+                "label": "4/5"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_school_playground",
+            "effect": "flash",
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "14/5 × 5/3 = 70/15 = 14/3, 즉 4 2/3㎡야!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 다시 외칠게. 덮개는 4 2/3㎡!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 3,
+                "label": "3/3 = 1이 4개"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 2,
+                "label": "남은 2/3"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

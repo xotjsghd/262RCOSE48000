@@ -1,15 +1,46 @@
 "use client";
 
+import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import AdminPanel from "./AdminPanel";
+import IntroScreen from "./IntroScreen";
+import LessonDone from "./LessonDone";
+import PathMap from "./PathMap";
+import PracticeLesson from "./PracticeLesson";
+import VoiceButton from "./VoiceButton";
+import {
+  api,
+  ApiError,
+  emptyAnswer,
+  fractionText,
+  invalidReasons,
+  type EpisodeListItem,
+  type PathLesson,
+  type PathView,
+  type PracticeStarted,
+  type ProgressSummary,
+  type RawAnswer,
+  type Reward,
+} from "./api";
 import ComicPanel, {
   type ComicCut,
-  type ComicFractionInputValue,
   type ComicFractionValue,
 } from "./ComicPanel";
+import { MathText } from "./MathText";
+import { HintBars } from "./WhyBar";
+import { isMuted, playSound, setMuted } from "./sounds";
+import {
+  buttonBase,
+  buttonClass,
+  cardClass,
+  displayFont,
+  kidBackground,
+  softButtonBase,
+  softButtonClass,
+} from "./ui";
 
 type FractionValue = ComicFractionValue;
-type FractionInputValue = ComicFractionInputValue;
+type FractionInputValue = RawAnswer;
 type Cut = ComicCut;
 
 type SceneGroup = {
@@ -19,8 +50,10 @@ type SceneGroup = {
 type Question = {
   id: string;
   input_type: "fraction" | "integer";
-  operation: "add" | "sub";
+  operation: "add" | "sub" | "mul" | "div" | "to_den" | "lcd" | "max";
   operands: FractionValue[];
+  instruction?: string;
+  expression?: string;
   misconceptions: {
     rule: string;
     cuts: Cut[];
@@ -38,37 +71,18 @@ type Episode = {
   questions: Question[];
 };
 
-type CatalogItem = {
-  id: string;
-  label: string;
-};
-
-type Catalog = {
-  units: CatalogItem[];
-  genres: CatalogItem[];
-};
-
-type EpisodeListItem = {
-  id: string;
-  title: string;
-  summary: string;
-  version: number;
-  completed: boolean;
-};
-
-type Progress = {
-  completed_episodes: {
-    episode_id: string;
-    completed_at: string;
-  }[];
-};
-
 type Attempt = {
   result: "correct" | "misconception" | "generic" | "invalid";
   rule: string | null;
   invalid_reason: string | null;
   next: "continue" | "retry" | "explanation" | null;
   answer: FractionValue | null;
+};
+
+type PlayCompleted = {
+  play_id: string;
+  completed_at: string;
+  reward: Reward | null;
 };
 
 type Branch = {
@@ -80,122 +94,50 @@ type Branch = {
 
 type Screen =
   | "login"
-  | "unit"
-  | "genre"
-  | "episodes"
+  | "intro"
+  | "path"
   | "viewer"
+  | "practice"
+  | "lesson_done"
   | "finished"
   | "admin";
 
-const emptyAnswer: FractionInputValue = {
-  whole: "",
-  num: "",
-  den: "",
+type Done = {
+  reward: Reward;
+  title: string;
+  score: { correct: number; total: number } | null;
 };
 
-const cardClass =
-  "rounded-2xl border border-slate-700 bg-slate-900 p-5";
-
-const buttonClass =
-  "rounded-xl bg-amber-400 px-5 py-3 font-bold " +
-  "text-slate-950 hover:bg-amber-300 " +
-  "disabled:cursor-not-allowed disabled:opacity-40";
-
-// =====================================
-// ERROR TRANSLATION
-// =====================================
-
-function koreanError(code?: string): string {
-  const messages: Record<string, string> = {
-    unauthorized:
-      "로그인 정보가 올바르지 않거나 세션이 만료되었습니다.",
-    forbidden:
-      "이 작업을 수행할 권한이 없습니다.",
-    not_found:
-      "요청한 항목을 찾을 수 없습니다.",
-    bad_request:
-      "요청 내용을 확인해 주세요.",
-    validation_error:
-      "입력 형식이 올바르지 않습니다.",
-    question_already_resolved:
-      "이미 해결한 문제입니다.",
-    play_completed:
-      "이미 완료한 에피소드입니다.",
-    questions_unresolved:
-      "아직 풀지 않은 문제가 있습니다.",
-  };
-
-  return (
-    messages[code ?? ""] ??
-    "요청을 처리하지 못했습니다. 다시 시도해 주세요."
-  );
-}
-
-class ApiError extends Error {
-  constructor(
-    message: string,
-    readonly status: number
-  ) {
-    super(message);
-    this.name = "ApiError";
-  }
+// Add and subtract have misconception scenes and the two-bar "why" pictures; other operations do not.
+function barsFit(operation: Question["operation"]): operation is "add" | "sub" {
+  return operation === "add" || operation === "sub";
 }
 
 // =====================================
-// API CLIENT
+// FIRST SCREEN AFTER LOGIN
 // =====================================
 
-async function api<T>(
-  path: string,
-  token = "",
-  method: "GET" | "POST" = "GET",
-  body?: object
-): Promise<T> {
-  let response: Response;
+// The intro (Pi and Root) is shown until the student has pressed "모험 시작!" once on this device.
+function introKey(name: string): string {
+  return `mathtoon_intro_seen:${name}`;
+}
 
+function introSeen(name: string): boolean {
+  if (!name) return false;
   try {
-    response = await fetch(`/api/v1${path}`, {
-      method,
-      headers: {
-        ...(token
-          ? { Authorization: `Bearer ${token}` }
-          : {}),
-        ...(body
-          ? { "Content-Type": "application/json" }
-          : {}),
-      },
-      ...(body
-        ? { body: JSON.stringify(body) }
-        : {}),
-      cache: "no-store",
-    });
+    return window.localStorage.getItem(introKey(name)) === "1";
   } catch {
-    throw new Error(
-      "백엔드 서버에 연결할 수 없습니다."
-    );
+    return false;
   }
+}
 
-  if (!response.ok) {
-    if (response.status === 401 && typeof window !== "undefined") {
-      window.sessionStorage.removeItem("mathtoon_access_token");
-      window.sessionStorage.removeItem("mathtoon_role");
-    }
-
-    const data = (
-      await response.json().catch(() => null)
-    ) as {
-      error?: {
-        code?: string;
-      };
-    } | null;
-
-    throw new ApiError(
-      koreanError(data?.error?.code),
-      response.status
-    );
+function markIntroSeen(name: string) {
+  if (!name) return;
+  try {
+    window.localStorage.setItem(introKey(name), "1");
+  } catch {
+    // Storage blocked: the intro simply shows again next time.
   }
-
-  return (await response.json()) as T;
 }
 
 // =====================================
@@ -216,15 +158,16 @@ function questionInCut(cut: Cut): string | null {
   return null;
 }
 
-function fractionText(value: FractionValue): string {
-  if (value.num === 0) {
-    return String(value.whole);
+// The question under the comic, e.g. "1/2 + 1/3 = □" (episodes made before `expression` existed are add/sub).
+// Under the comic there is no task line, so the two "which number" questions say what is asked.
+function formula(question: Question): string {
+  if (question.expression) {
+    if (question.operation === "lcd") return `${question.expression}의 공통분모 = □`;
+    if (question.operation === "max") return `${question.expression} 중 큰 수 = □`;
+    return question.expression;
   }
-
-  return (
-    `${value.whole ? `${value.whole} ` : ""}` +
-    `${value.num}/${value.den}`
-  );
+  const sign = question.operation === "sub" ? " − " : " + ";
+  return `${question.operands.map(fractionText).join(sign)} = □`;
 }
 
 // =====================================
@@ -245,22 +188,14 @@ export default function Home() {
   const [token, setToken] =
     useState("");
 
-  const [catalog, setCatalog] =
-    useState<Catalog>({
-      units: [],
-      genres: [],
-    });
-
-  const [unit, setUnit] =
-    useState("");
-
-  const [episodes, setEpisodes] =
-    useState<EpisodeListItem[]>([]);
-
-  const [progress, setProgress] =
-    useState<Progress>({
-      completed_episodes: [],
-    });
+  // The learning path (home) and the XP numbers shown in the header.
+  const [path, setPath] = useState<PathView | null>(null);
+  // Published comics that are not path lessons (e.g. newly approved ones): free reading.
+  const [extras, setExtras] = useState<EpisodeListItem[]>([]);
+  const [summary, setSummary] = useState<ProgressSummary | null>(null);
+  const [practice, setPractice] = useState<PracticeStarted | null>(null);
+  const [done, setDone] = useState<Done | null>(null);
+  const [muted, setMutedState] = useState(false);
 
   const [episode, setEpisode] =
     useState<Episode | null>(null);
@@ -291,6 +226,11 @@ export default function Home() {
   const [branch, setBranch] =
     useState<Branch | null>(null);
 
+  // Root's hint lines for a question, taken from the last cut of the wrong-answer scene.
+  const [hints, setHints] =
+    useState<Record<string, string[]>>({});
+  const [hintOpen, setHintOpen] = useState(false);
+
   const [busy, setBusy] =
     useState(false);
 
@@ -300,11 +240,15 @@ export default function Home() {
   function clearAuthentication() {
     window.sessionStorage.removeItem("mathtoon_access_token");
     window.sessionStorage.removeItem("mathtoon_role");
+    window.sessionStorage.removeItem("mathtoon_username");
     setToken("");
     setPassword("");
     setEpisode(null);
     setPlayId("");
     setBranch(null);
+    setPractice(null);
+    setPath(null);
+    setSummary(null);
     setNotice("");
     setScreen("login");
   }
@@ -321,7 +265,25 @@ export default function Home() {
     );
   }
 
+  function showPath(next: PathView, comics: EpisodeListItem[]) {
+    const onPath = new Set(
+      next.units.flatMap((unit) => unit.lessons.map((lesson) => lesson.episode_id))
+    );
+    setPath(next);
+    setSummary(next.progress);
+    setExtras(comics.filter((item) => !onPath.has(item.id)));
+  }
+
+  function loadHome(accessToken: string) {
+    return Promise.all([
+      api<PathView>("/path", accessToken),
+      api<EpisodeListItem[]>("/episodes", accessToken),
+    ]);
+  }
+
   useEffect(() => {
+    void Promise.resolve().then(() => setMutedState(isMuted()));
+
     const savedToken = window.sessionStorage.getItem(
       "mathtoon_access_token"
     );
@@ -346,19 +308,17 @@ export default function Home() {
       return;
     }
 
-    void Promise.all([
-      api<Catalog>("/catalog", savedToken),
-      api<Progress>("/me/progress", savedToken),
-    ])
-      .then(([nextCatalog, nextProgress]) => {
+    void loadHome(savedToken)
+      .then(([nextPath, comics]) => {
         setToken(savedToken);
-        setCatalog(nextCatalog);
-        setProgress(nextProgress);
-        setScreen("unit");
+        showPath(nextPath, comics);
+        const name = window.sessionStorage.getItem("mathtoon_username") ?? "";
+        setScreen(introSeen(name) ? "path" : "intro");
       })
       .catch((error: unknown) => {
         if (error instanceof ApiError && error.status === 401) {
-          clearAuthentication();
+          window.sessionStorage.removeItem("mathtoon_username");
+          setScreen("login");
         }
         setNotice(
           error instanceof Error
@@ -406,30 +366,17 @@ export default function Home() {
         return;
       }
 
-      const [
-        nextCatalog,
-        nextProgress,
-      ] = await Promise.all([
-        api<Catalog>(
-          "/catalog",
-          auth.access_token
-        ),
-        api<Progress>(
-          "/me/progress",
-          auth.access_token
-        ),
-      ]);
+      const [nextPath, comics] = await loadHome(auth.access_token);
 
       window.sessionStorage.setItem(
         "mathtoon_access_token",
         auth.access_token
       );
       window.sessionStorage.setItem("mathtoon_role", auth.role);
+      window.sessionStorage.setItem("mathtoon_username", username);
       setToken(auth.access_token);
-      setCatalog(nextCatalog);
-      setProgress(nextProgress);
-
-      setScreen("unit");
+      showPath(nextPath, comics);
+      setScreen(introSeen(username) ? "path" : "intro");
       setPassword("");
     } catch (error) {
       report(error);
@@ -439,46 +386,65 @@ export default function Home() {
   }
 
   // =====================================
-  // GENRE AND EPISODE LIST
+  // PATH AND LESSONS
   // =====================================
 
-  async function chooseGenre(
-    selectedGenre: string
-  ) {
+  function startAdventure() {
+    markIntroSeen(window.sessionStorage.getItem("mathtoon_username") ?? "");
+    setScreen("path");
+  }
+
+  // Back to the map with fresh states (a finished lesson opens the next one). The map shows only
+  // after the new states arrive, so a quick tap never hits a lesson that is about to open.
+  async function goHome() {
     if (busy) return;
+    setBusy(true);
+    setNotice("");
+    try {
+      const [nextPath, comics] = await loadHome(token);
+      showPath(nextPath, comics);
+    } catch (error) {
+      report(error);
+    } finally {
+      setBranch(null);
+      setPractice(null);
+      setDone(null);
+      setScreen((old) => (old === "login" ? old : "path"));
+      setBusy(false);
+    }
+  }
+
+  async function openLesson(lesson: PathLesson) {
+    if (busy) return;
+    if (lesson.state === "locked") {
+      setNotice("🔒 아직 잠겨 있어요. 앞의 레슨을 먼저 끝내 봐요.");
+      return;
+    }
+    if (lesson.type === "story") {
+      if (lesson.episode_id) await startEpisode(lesson.episode_id);
+      return;
+    }
 
     setBusy(true);
     setNotice("");
-
     try {
-      const query = new URLSearchParams({
-        unit,
-        genre: selectedGenre,
-      });
-
-      const [
-        items,
-        latestProgress,
-      ] = await Promise.all([
-        api<EpisodeListItem[]>(
-          `/episodes?${query.toString()}`,
-          token
-        ),
-
-        api<Progress>(
-          "/me/progress",
-          token
-        ),
-      ]);
-
-      setEpisodes(items);
-      setProgress(latestProgress);
-      setScreen("episodes");
+      const started = await api<PracticeStarted>(
+        `/lessons/${encodeURIComponent(lesson.id)}/practice`,
+        token,
+        "POST"
+      );
+      setPractice(started);
+      setScreen("practice");
     } catch (error) {
       report(error);
     } finally {
       setBusy(false);
     }
+  }
+
+  function toggleMute() {
+    setMuted(!muted);
+    setMutedState(!muted);
   }
 
   // =====================================
@@ -513,6 +479,8 @@ export default function Home() {
 
       setAnswers({});
       setResolved({});
+      setHints({});
+      setHintOpen(false);
       setCurrentCut(0);
       setPanelEntry((old) => old + 1);
       setFeedback(null);
@@ -582,22 +550,8 @@ export default function Home() {
 
       // Invalid input
       if (result.result === "invalid") {
-        const reasons: Record<
-          string,
-          string
-        > = {
-          empty:
-            "답을 입력해 주세요.",
-          incomplete:
-            "분자와 분모를 모두 입력해 주세요.",
-          not_a_number:
-            "숫자만 입력해 주세요.",
-          zero_denominator:
-            "분모는 0이 될 수 없습니다.",
-        };
-
         setNotice(
-          reasons[
+          invalidReasons[
             result.invalid_reason ?? ""
           ] ??
             "답을 확인해 주세요."
@@ -638,13 +592,9 @@ export default function Home() {
                 )?.cuts ??
               question.generic.cuts;
 
-      setNotice(
-        result.next === "continue"
-          ? "정답입니다!"
-          : result.next === "retry"
-            ? "다시 한번 도전해 보세요!"
-            : "해설을 확인해 보세요."
-      );
+      // The stamp on the comic ("정답!" / red flash) and the scene itself give the feedback.
+      setNotice("");
+      playSound(result.next === "continue" ? "correct" : "wrong");
       setFeedback(
         result.next === "continue" ? "correct" : "wrong"
       );
@@ -738,6 +688,24 @@ export default function Home() {
     setBranch(null);
 
     if (finished.next === "retry") {
+      const last = finished.cuts[finished.cuts.length - 1];
+      const lines = (last?.bubbles ?? [])
+        .filter((bubble) => bubble.speaker === "buddy")
+        .map((bubble) => bubble.text);
+      setHints((old) => ({
+        ...old,
+        [finished.questionId]: lines.length
+          ? lines
+          : [
+              barsFit(
+                episode.questions.find((q) => q.id === finished.questionId)
+                  ?.operation ?? "add"
+              )
+                ? "분모를 같게 바꾼 다음 다시 계산해 봐!"
+                : "식을 천천히 다시 읽고 계산해 봐!",
+            ],
+      }));
+      setHintOpen(true);
       setAnswers((old) => ({
         ...old,
         [finished.questionId]: {
@@ -751,12 +719,19 @@ export default function Home() {
     }
   }, [branch, currentCut, episode, resolved]);
 
+  // Back works everywhere, also on an unanswered question cut; inside a scene it steps back within the scene.
+  const canGoBack = !busy && (branch ? branch.index > 0 : currentCut > 0);
+
   const previousScene = useCallback(() => {
-    if (busy || branch || currentCut <= 0) return;
+    if (!canGoBack) return;
     setPanelEntry((old) => old + 1);
     setFeedback(null);
-    setCurrentCut((old) => Math.max(old - 1, 0));
-  }, [branch, busy, currentCut]);
+    if (branch) {
+      setBranch({ ...branch, index: branch.index - 1 });
+    } else {
+      setCurrentCut((old) => Math.max(old - 1, 0));
+    }
+  }, [branch, canGoBack]);
 
   // =====================================
   // COMPLETE EPISODE
@@ -775,20 +750,20 @@ export default function Home() {
     setNotice("");
 
     try {
-      await api(
+      const completed = await api<PlayCompleted>(
         `/plays/${encodeURIComponent(playId)}/complete`,
         token,
         "POST"
       );
 
-      const latestProgress =
-        await api<Progress>(
-          "/me/progress",
-          token
-        );
-
-      setProgress(latestProgress);
-      setScreen("finished");
+      if (completed.reward) {
+        setSummary(completed.reward.progress);
+        setDone({ reward: completed.reward, title: episode.title, score: null });
+        setScreen("lesson_done");
+      } else {
+        playSound("done");
+        setScreen("finished");
+      }
     } catch (error) {
       report(error);
     } finally {
@@ -803,12 +778,17 @@ export default function Home() {
   function logout() {
     window.sessionStorage.removeItem("mathtoon_access_token");
     window.sessionStorage.removeItem("mathtoon_role");
+    window.sessionStorage.removeItem("mathtoon_username");
     setToken("");
     setPassword("");
     setEpisode(null);
     setPlayId("");
     setBranch(null);
     setFeedback(null);
+    setPractice(null);
+    setPath(null);
+    setSummary(null);
+    setDone(null);
     setNotice("");
     setScreen("login");
   }
@@ -839,6 +819,23 @@ export default function Home() {
         questionId
       )
     : true;
+
+  // On the last cut of the correct scene, show why the answer is right (numbers from the question).
+  const branchQuestion = branch
+    ? episode?.questions.find((q) => q.id === branch.questionId)
+    : undefined;
+  const why =
+    branch &&
+    branchQuestion &&
+    barsFit(branchQuestion.operation) &&
+    branch.next === "continue" &&
+    branch.index === branch.cuts.length - 1
+      ? {
+          operands: branchQuestion.operands,
+          operation: branchQuestion.operation as "add" | "sub",
+          answer: resolved[branch.questionId] ?? null,
+        }
+      : null;
 
   const lastCut = episode
     ? currentCut ===
@@ -874,14 +871,22 @@ export default function Home() {
       }
 
       if (event.key === "ArrowLeft") {
-        if (!branch && !busy && currentCut > 0) {
+        if (canGoBack) {
           event.preventDefault();
           previousScene();
         }
         return;
       }
 
-      if (event.key === "ArrowRight") {
+      if (
+        event.key === " " &&
+        target instanceof HTMLElement &&
+        target.closest("button, a")
+      ) {
+        return;
+      }
+
+      if (event.key === "ArrowRight" || event.key === " ") {
         const unresolved =
           !branch &&
           questionId !== null &&
@@ -912,6 +917,7 @@ export default function Home() {
     questionId,
     resolved,
     episode,
+    canGoBack,
     previousScene,
     nextScene,
   ]);
@@ -922,45 +928,97 @@ export default function Home() {
 
   if (!authReady) {
     return (
-      <main className="grid min-h-screen place-items-center bg-slate-950 text-white">
+      // auth-check: dark when the saved session is an admin's (see the script in layout.tsx).
+      <main className={`auth-check grid min-h-screen place-items-center ${kidBackground}`}>
         <p role="status">로그인 상태를 확인하고 있어요...</p>
       </main>
     );
   }
 
+  const admin = screen === "admin";
+  const logoClass =
+    `${displayFont} text-amber-400 ` +
+    "[text-shadow:2px_2px_0_#1e293b,-1px_-1px_0_#1e293b,1px_-1px_0_#1e293b,-1px_1px_0_#1e293b]";
+
   return (
-    <main className="min-h-screen bg-slate-950 px-4 py-9 text-white">
+    <main
+      className={`min-h-screen px-4 py-4 sm:py-6 ${
+        admin ? "bg-slate-950 text-white" : kidBackground
+      }`}
+    >
       <div className="mx-auto max-w-4xl">
 
-        {/* HEADER */}
+        {/* HEADER (the login card shows its own logo) */}
 
-        <header className="mb-8 flex items-center justify-between gap-3">
-          <div>
-            <h1 className="text-4xl font-black text-amber-300">
-              MathToon
-            </h1>
+        {screen !== "login" && (
+          <header className="mb-4 flex items-center justify-between gap-2 sm:mb-6 sm:gap-3">
+            <div className="shrink-0">
+              <h1 className={`text-2xl sm:text-4xl ${logoClass}`}>
+                MathToon
+              </h1>
 
-            <p className="mt-1 text-sm text-slate-400">
-              수학으로 모험을 떠나자!
-            </p>
-          </div>
+              <p className={`mt-1 hidden text-sm sm:block ${admin ? "text-slate-400" : "text-slate-600"}`}>
+                수학 만화 모험
+              </p>
+            </div>
 
-          {screen !== "login" && (
-            <button
-              onClick={logout}
-              className="rounded-lg border border-slate-600 px-3 py-2 text-sm"
-            >
-              로그아웃
-            </button>
-          )}
-        </header>
+            <div className="flex min-w-0 items-center gap-1.5 sm:gap-2">
+              {!admin && summary && (
+                <div className="flex items-center gap-1 sm:gap-1.5" aria-label="나의 기록">
+                  <span
+                    className={`${displayFont} whitespace-nowrap rounded-full border-2 border-slate-800 bg-orange-100 px-2 py-0.5 text-sm sm:px-2.5 sm:text-base`}
+                    title="연속 학습"
+                    aria-label={`${summary.streak_days}일 연속 학습`}
+                  >
+                    🔥 {summary.streak_days}
+                  </span>
+                  <span
+                    className={`${displayFont} whitespace-nowrap rounded-full border-2 border-slate-800 bg-amber-100 px-2 py-0.5 text-sm sm:px-2.5 sm:text-base`}
+                    title="모은 XP"
+                    aria-label={`XP ${summary.xp_total}`}
+                    data-xp-total={summary.xp_total}
+                  >
+                    ⭐ {summary.xp_total}
+                  </span>
+                </div>
+              )}
+
+              {!admin && (
+                <button
+                  type="button"
+                  onClick={toggleMute}
+                  aria-label={muted ? "소리 켜기" : "소리 끄기"}
+                  aria-pressed={muted}
+                  className={`${softButtonBase} shrink-0 px-2 py-1 text-sm sm:px-2.5 sm:py-1.5 sm:text-base`}
+                >
+                  {muted ? "🔇" : "🔊"}
+                </button>
+              )}
+
+              <button
+                onClick={logout}
+                className={
+                  admin
+                    ? "rounded-lg border border-slate-600 px-3 py-2 text-sm"
+                    : `${softButtonBase} shrink-0 whitespace-nowrap px-2 py-1 text-xs sm:px-3 sm:py-1.5 sm:text-sm`
+                }
+              >
+                로그아웃
+              </button>
+            </div>
+          </header>
+        )}
 
         {/* NOTICE */}
 
-        {notice && (
+        {notice && screen !== "viewer" && (
           <div
             role="alert"
-            className="mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-100"
+            className={
+              admin
+                ? "mb-5 rounded-xl border border-amber-500/40 bg-amber-500/10 p-4 text-amber-100"
+                : "mb-5 rounded-2xl border-[3px] border-amber-500 bg-amber-50 p-4 text-amber-900"
+            }
           >
             {notice}
           </div>
@@ -969,12 +1027,43 @@ export default function Home() {
         {/* LOGIN */}
 
         {screen === "login" && (
-          <section className={cardClass}>
-            <h2 className="mb-2 text-2xl font-bold">
+          <section className={`${cardClass} mx-auto max-w-md`}>
+            <div className="mb-5 text-center">
+              <div className="flex items-end justify-center">
+                <Image
+                  src="/assets/chars/hero_happy_stand.png"
+                  alt="파이"
+                  width={640}
+                  height={640}
+                  unoptimized
+                  priority
+                  className="-mx-4 h-32 w-32 object-contain"
+                />
+                <Image
+                  src="/assets/chars/buddy_happy_stand.png"
+                  alt="루트"
+                  width={640}
+                  height={640}
+                  unoptimized
+                  priority
+                  className="-mx-4 h-28 w-28 object-contain"
+                />
+              </div>
+
+              <h1 className={`text-5xl ${logoClass}`}>
+                MathToon
+              </h1>
+
+              <p className={`${displayFont} mt-2 text-lg text-slate-600`}>
+                수학 만화 모험
+              </p>
+            </div>
+
+            <h2 className={`${displayFont} mb-1 text-2xl`}>
               로그인
             </h2>
 
-            <p className="mb-5 text-sm text-slate-400">
+            <p className="mb-4 text-sm text-slate-500">
               학생 또는 관리자 계정으로 로그인하세요.
             </p>
 
@@ -985,11 +1074,11 @@ export default function Home() {
               }}
               className="grid gap-3"
             >
-              <label className="text-sm">
+              <label className="text-sm font-bold">
                 아이디
 
                 <input
-                  className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3"
+                  className="mt-1 w-full rounded-xl border-[3px] border-slate-800 bg-white p-3 text-base font-normal"
                   value={username}
                   onChange={(e) =>
                     setUsername(
@@ -1000,11 +1089,11 @@ export default function Home() {
                 />
               </label>
 
-              <label className="text-sm">
+              <label className="text-sm font-bold">
                 비밀번호
 
                 <input
-                  className="mt-1 w-full rounded-lg border border-slate-600 bg-slate-800 p-3"
+                  className="mt-1 w-full rounded-xl border-[3px] border-slate-800 bg-white p-3 text-base font-normal"
                   type="password"
                   value={password}
                   onChange={(e) =>
@@ -1016,7 +1105,7 @@ export default function Home() {
                 />
               </label>
 
-              <div className="flex flex-wrap gap-3">
+              <div className="mt-1 flex flex-wrap gap-3">
                 <button
                   type="submit"
                   disabled={
@@ -1024,7 +1113,7 @@ export default function Home() {
                     !username ||
                     !password
                   }
-                  className={buttonClass}
+                  className={`${buttonClass} flex-1`}
                 >
                   {busy
                     ? "로그인 중..."
@@ -1038,366 +1127,253 @@ export default function Home() {
                       "demo_student"
                     )
                   }
-                  className="rounded-xl border border-slate-600 px-5 py-3"
+                  className={softButtonClass}
                 >
                   데모 학생 계정
                 </button>
               </div>
 
-              <p className="text-xs text-slate-400">
+              <p className="text-xs text-slate-500">
                 데모 계정의 비밀번호는 팀에서 설정한 값을 입력하세요.
               </p>
             </form>
           </section>
         )}
 
-        {/* UNIT SELECTION */}
+        {/* INTRO: meet Pi and Root, then start */}
 
-        {screen === "unit" && (
-          <section className={cardClass}>
-            <h2 className="mb-5 text-2xl font-bold">
-              학습 단원 선택
-            </h2>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {catalog.units.map(
-                (item) => (
-                  <button
-                    key={item.id}
-                    className="rounded-xl border border-slate-600 p-5 text-left hover:border-amber-400"
-                    onClick={() => {
-                      setUnit(item.id);
-                      setScreen(
-                        "genre"
-                      );
-                    }}
-                  >
-                    📚 {item.label}
-                  </button>
-                )
-              )}
-            </div>
-
-            {catalog.units.length ===
-              0 && (
-              <p>
-                등록된 단원이 없습니다.
-              </p>
-            )}
-          </section>
+        {screen === "intro" && (
+          <IntroScreen onStart={startAdventure} />
         )}
 
-        {/* GENRE SELECTION */}
+        {/* LEARNING PATH (home) */}
 
-        {screen === "genre" && (
-          <section className={cardClass}>
-            <button
-              onClick={() =>
-                setScreen("unit")
-              }
-              className="mb-5 text-slate-300"
-            >
-              ← 단원 선택
-            </button>
-
-            <h2 className="mb-5 text-2xl font-bold">
-              이야기 장르 선택
-            </h2>
-
-            <div className="grid gap-3 sm:grid-cols-2">
-              {catalog.genres.map(
-                (item) => (
-                  <button
-                    key={item.id}
-                    disabled={busy}
-                    className="rounded-xl border border-slate-600 p-5 text-left hover:border-amber-400 disabled:opacity-50"
-                    onClick={() =>
-                      void chooseGenre(
-                        item.id
-                      )
-                    }
-                  >
-                    🏰 {item.label}
-                  </button>
-                )
-              )}
-            </div>
-          </section>
+        {screen === "path" && path && (
+          <PathMap
+            path={path}
+            extras={extras}
+            busy={busy}
+            onOpen={(lesson) => void openLesson(lesson)}
+            onRead={(episodeId) => void startEpisode(episodeId)}
+            onIntro={() => {
+              setNotice("");
+              setScreen("intro");
+            }}
+          />
         )}
 
-        {/* EPISODE LIST */}
+        {/* PRACTICE / CHALLENGE LESSON */}
 
-        {screen === "episodes" && (
-          <section className={cardClass}>
-            <button
-              onClick={() =>
-                setScreen("genre")
-              }
-              className="mb-5 text-slate-300"
-            >
-              ← 장르 선택
-            </button>
-
-            <h2 className="mb-5 text-2xl font-bold">
-              에피소드 선택
-            </h2>
-
-            <div className="space-y-3">
-              {episodes.map(
-                (item) => {
-                  const done =
-                    item.completed ||
-                    progress.completed_episodes.some(
-                      (p) =>
-                        p.episode_id ===
-                        item.id
-                    );
-
-                  return (
-                    <button
-                      key={item.id}
-                      disabled={busy}
-                      onClick={() =>
-                        void startEpisode(
-                          item.id
-                        )
-                      }
-                      className="block w-full rounded-xl border border-slate-600 p-5 text-left hover:border-amber-400 disabled:opacity-50"
-                    >
-                      <div className="flex justify-between gap-2">
-                        <strong>
-                          {item.title}
-                        </strong>
-
-                        <span className="text-sm text-amber-300">
-                          {done
-                            ? "완료 ✓"
-                            : "시작 →"}
-                        </span>
-                      </div>
-
-                      <p className="mt-2 text-sm text-slate-400">
-                        {item.summary}
-                      </p>
-
-                      <p className="mt-2 text-xs text-slate-500">
-                        Version{" "}
-                        {item.version}
-                      </p>
-                    </button>
-                  );
-                }
-              )}
-
-              {episodes.length ===
-                0 && (
-                <p className="text-slate-300">
-                  아직 공개된 에피소드가 없습니다.
-                  관리자의 승인을 기다려 주세요.
-                </p>
-              )}
-            </div>
-          </section>
+        {screen === "practice" && practice && (
+          <PracticeLesson
+            key={practice.practice_id}
+            token={token}
+            practice={practice}
+            onExit={() => void goHome()}
+            onError={(error) => {
+              if (error instanceof ApiError && error.status === 401) clearAuthentication();
+            }}
+            onFinish={(completed) => {
+              setSummary(completed.reward.progress);
+              setDone({
+                reward: completed.reward,
+                title: practice.title,
+                score: { correct: completed.correct_first, total: completed.total },
+              });
+              setPractice(null);
+              setScreen("lesson_done");
+            }}
+          />
         )}
 
-        {/* GAME VIEWER */}
+        {/* LESSON DONE */}
 
-        {screen === "viewer" &&
-          episode &&
-          cut && (
-            <>
-              <button
-                onClick={() => {
-                  setBranch(null);
-                  setScreen(
-                    "episodes"
-                  );
-                }}
-                className="mb-4 text-sm text-slate-300"
-              >
-                ← 에피소드 목록
-              </button>
+        {screen === "lesson_done" && done && (
+          <LessonDone
+            reward={done.reward}
+            title={done.title}
+            score={done.score}
+            busy={busy}
+            onContinue={() => void goHome()}
+          />
+        )}
 
-              <h2 className="mb-5 text-xl font-bold">
-                {episode.title}
-              </h2>
+        {/* GAME VIEWER: full screen, no page scroll; the comic keeps the same size on every cut */}
 
-              {/* PROGRESS */}
+        {screen === "viewer" && episode && cut && (
+          <div className={`fixed inset-0 z-40 ${kidBackground}`}>
+            <div className="mx-auto flex h-full w-full max-w-5xl flex-col px-3 pt-2 pb-3 sm:px-5 sm:pt-3">
+              {/* TOP BAR */}
 
-              <div className="mb-5">
-                <div className="mb-2 flex justify-between text-sm text-slate-400">
-                  <span>
-                    에피소드 진행도
-                  </span>
+              <div className="flex shrink-0 items-center gap-3">
+                <button
+                  onClick={() => void goHome()}
+                  className={`${displayFont} shrink-0 rounded-xl border-2 border-slate-800 bg-white px-2.5 py-0.5 text-sm hover:bg-sky-50`}
+                >
+                  ← 지도
+                </button>
+                <h2 className={`${displayFont} min-w-0 flex-1 truncate text-base sm:text-lg`}>
+                  {episode.title}
+                </h2>
+                <span className="shrink-0 text-xs font-bold text-slate-600">
+                  {currentCut + 1} / {episode.cuts.length}
+                </span>
+              </div>
 
-                  <span>
-                    {currentCut + 1} /{" "}
-                    {episode.cuts.length}
-                  </span>
-                </div>
-
-                <div className="h-3 overflow-hidden rounded-full bg-slate-700">
-                  <div
-                    className="h-full bg-amber-400"
-                    style={{
-                      width: `${
-                        ((currentCut +
-                          1) *
-                          100) /
-                        episode.cuts
-                          .length
-                      }%`,
-                    }}
-                  />
-                </div>
+              <div className="mt-2 h-2 shrink-0 overflow-hidden rounded-full border-2 border-slate-800 bg-white">
+                <div
+                  className="h-full bg-amber-400"
+                  style={{ width: `${((currentCut + 1) * 100) / episode.cuts.length}%` }}
+                />
               </div>
 
               {/* COMIC */}
 
-              <ComicPanel
-                key={panelEntry}
-                cut={cut}
-                answers={answers}
-                updateAnswer={
-                  updateAnswer
-                }
-                resolved={resolved}
-                questions={
-                  episode.questions
-                }
-                feedback={feedback}
-                feedbackKey={feedbackKey}
-                onNavigate={(direction) =>
-                  direction === "next"
-                    ? nextScene()
-                    : previousScene()
-                }
-              />
-
-              {/* QUESTION */}
-
-              {question && (
-                <section
-                  className={`${cardClass} mt-5`}
-                >
-                  <h3 className="text-xl font-bold text-amber-300">
-                    수학 문제{" "}
-                    {question.id.toUpperCase()}
-                  </h3>
-
-                  <p className="my-3 text-xl">
-                    {question.operands
-                      .map(
-                        fractionText
-                      )
-                      .join(
-                        question.operation ===
-                          "add"
-                          ? " + "
-                          : " − "
-                      )}{" "}
-                    = ?
-                  </p>
-
-                  {!isResolved ? (
-                    <button
-                      onClick={() =>
-                        void checkAnswer(
-                          question
-                        )
-                      }
-                      disabled={busy}
-                      className={
-                        buttonClass
-                      }
-                    >
-                      {busy
-                        ? "확인 중..."
-                        : "정답 확인"}
-                    </button>
-                  ) : (
-                    <p className="text-green-300">
-                      문제 해결 완료!
-                    </p>
-                  )}
-                </section>
-              )}
-
-              {/* BRANCH SCENE */}
-
-              {branch && (
-                <p className="mt-4 rounded-xl border border-indigo-400/30 bg-indigo-500/10 p-3 text-center">
-                  {branch.next ===
-                  "retry"
-                    ? "오답 장면"
-                    : branch.next ===
-                        "continue"
-                      ? "정답 장면"
-                      : "풀이 장면"}
-
-                  {` · ${
-                    branch.index +
-                    1
-                  }/${
-                    branch.cuts
-                      .length
-                  }`}
-                </p>
-              )}
-
-              {/* NAVIGATION */}
-
-              <div className="mt-6 flex items-center justify-between gap-3">
-                <button
-                  className="rounded-xl bg-slate-700 px-5 py-3 disabled:opacity-30"
-                  disabled={
-                    busy ||
-                    !!branch ||
-                    currentCut ===
-                      0
+              <div className="relative mt-2 min-h-0 flex-1">
+                <ComicPanel
+                  key={panelEntry}
+                  cut={cut}
+                  answers={answers}
+                  updateAnswer={updateAnswer}
+                  resolved={resolved}
+                  questions={episode.questions}
+                  feedback={feedback}
+                  feedbackKey={feedbackKey}
+                  onNavigate={(direction) =>
+                    direction === "next" ? nextScene() : previousScene()
                   }
+                  why={why}
+                  whyDelay={feedback === "correct" ? 900 : 0}
+                  blankAddon={(id, inputType) => (
+                    <VoiceButton
+                      size="sm"
+                      token={token}
+                      inputType={inputType}
+                      disabled={busy}
+                      onAnswer={(answer) => {
+                        setNotice("");
+                        setAnswers((old) => ({ ...old, [id]: answer }));
+                      }}
+                    />
+                  )}
+                />
+
+                {question && !isResolved && hints[question.id] && hintOpen && (
+                  <div className="absolute inset-x-3 top-3 z-50 max-h-[60%] overflow-y-auto break-keep rounded-2xl border-[3px] border-slate-800 bg-amber-50 p-4 text-slate-900 shadow-[4px_4px_0_#1e293b]">
+                    <div className="mb-1 flex items-center justify-between">
+                      <p className={`${displayFont} text-lg text-amber-700`}>💡 루트의 힌트</p>
+                      <button
+                        onClick={() => setHintOpen(false)}
+                        className="rounded-full px-2 text-xl leading-none text-slate-500 hover:bg-amber-100"
+                        aria-label="힌트 닫기"
+                      >
+                        ✕
+                      </button>
+                    </div>
+                    {hints[question.id].map((line, index) => (
+                      <p className="mb-1 text-base sm:text-lg" key={index}>
+                        <MathText text={line} />
+                      </p>
+                    ))}
+                    {barsFit(question.operation) && (
+                      <div className="mt-2">
+                        <HintBars operands={question.operands} />
+                      </div>
+                    )}
+                  </div>
+                )}
+              </div>
+
+              {/* BOTTOM BAR: always the same height and the same three places: back, middle, forward */}
+
+              <div className="mt-3 flex h-14 shrink-0 items-center gap-1.5 sm:h-16 sm:gap-3">
+                <button
+                  className={`${softButtonBase} shrink-0 px-3 py-2.5 text-base sm:px-4 sm:text-lg`}
+                  disabled={!canGoBack}
                   onClick={previousScene}
+                  aria-label="이전 컷"
                 >
                   ← 이전
                 </button>
 
-                {lastCut &&
-                !branch ? (
+                {question && !isResolved ? (
+                  <div className="flex min-w-0 flex-1 items-center gap-1.5 sm:gap-3">
+                    {notice ? (
+                      <p role="alert" className="min-w-0 flex-1 text-sm font-bold text-rose-600">
+                        {notice}
+                      </p>
+                    ) : (
+                      <p
+                        className="min-w-0 flex-1 truncate text-center text-lg text-slate-800 sm:text-2xl"
+                        aria-label={formula(question)}
+                        data-expression={formula(question)}
+                      >
+                        <MathText text={formula(question)} />
+                      </p>
+                    )}
+
+                    {hints[question.id] && !hintOpen && (
+                      <button
+                        onClick={() => setHintOpen(true)}
+                        className={`${softButtonBase} shrink-0 bg-amber-50 px-2.5 py-2.5 text-base`}
+                        aria-label="힌트 보기"
+                      >
+                        💡<span className="hidden sm:inline"> 힌트</span>
+                      </button>
+                    )}
+                  </div>
+                ) : (
+                  <p
+                    className={`${displayFont} min-w-0 flex-1 text-center text-sm text-slate-700 sm:text-base`}
+                    aria-live="polite"
+                  >
+                    {notice ? (
+                      <span role="alert" className="font-bold text-rose-600">
+                        {notice}
+                      </span>
+                    ) : branch ? (
+                      `${
+                        branch.next === "retry"
+                          ? "앗, 다시 생각해 보자"
+                          : branch.next === "continue"
+                            ? "정답!"
+                            : "같이 풀어 보자"
+                      } · ${branch.index + 1}/${branch.cuts.length}`
+                    ) : (
+                      ""
+                    )}
+                  </p>
+                )}
+
+                {question && !isResolved ? (
                   <button
-                    className={
-                      buttonClass
-                    }
-                    disabled={
-                      busy ||
-                      !allResolved ||
-                      !isResolved
-                    }
-                    onClick={() =>
-                      void finishEpisode()
-                    }
+                    onClick={() => void checkAnswer(question)}
+                    disabled={busy}
+                    className={`${buttonBase} shrink-0 px-4 py-2.5 text-base sm:px-6 sm:text-lg`}
+                  >
+                    {busy ? "확인 중..." : "정답 확인"}
+                  </button>
+                ) : lastCut && !branch ? (
+                  <button
+                    className={`${buttonBase} shrink-0 px-4 py-2.5 text-base sm:px-6 sm:text-lg`}
+                    disabled={busy || !allResolved || !isResolved}
+                    onClick={() => void finishEpisode()}
                   >
                     에피소드 완료
                   </button>
                 ) : (
                   <button
-                    className={
-                      buttonClass
-                    }
-                    disabled={
-                      busy ||
-                      (!branch &&
-                        !isResolved)
-                    }
-                    onClick={
-                      nextScene
-                    }
+                    className={`${buttonBase} shrink-0 px-5 py-2.5 text-base sm:px-7 sm:text-lg`}
+                    disabled={busy || (!branch && !isResolved)}
+                    onClick={nextScene}
                   >
                     다음 →
                   </button>
                 )}
               </div>
-            </>
-          )}
+            </div>
+          </div>
+        )}
 
         {/* COMPLETION */}
 
@@ -1405,50 +1381,42 @@ export default function Home() {
           <section
             className={`${cardClass} text-center`}
           >
-            <div className="mb-4 flex animate-pulse justify-center gap-2 text-5xl">
-              {Array.from(
-                {
-                  length: Math.max(
-                    1,
-                    Math.min(progress.completed_episodes.length, 5)
-                  ),
-                },
-                (_, index) => (
-                  <span
-                    className="inline-block animate-bounce text-amber-300"
-                    style={{ animationDelay: `${index * 100}ms` }}
-                    key={index}
-                  >
-                    ⭐
-                  </span>
-                )
-              )}
+            <div className="mb-2 flex items-end justify-center">
+              <Image
+                src="/assets/chars/hero_happy_stand.png"
+                alt="파이"
+                width={640}
+                height={640}
+                unoptimized
+                className="-mx-3 h-40 w-40 object-contain"
+              />
+              <span
+                aria-hidden
+                className="mb-16 h-14 w-14 animate-bounce bg-[url('/assets/fx/star.png')] bg-contain bg-center bg-no-repeat drop-shadow-[0_0_1px_#78350f]"
+              />
+              <Image
+                src="/assets/chars/buddy_happy_stand.png"
+                alt="루트"
+                width={640}
+                height={640}
+                unoptimized
+                className="-mx-3 h-32 w-32 object-contain"
+              />
             </div>
 
-            <h2 className="text-3xl font-bold text-amber-300">
-              에피소드 완료!
+            <h2 className={`${displayFont} text-4xl text-amber-500 [text-shadow:2px_2px_0_#1e293b]`}>
+              이야기 완료!
             </h2>
 
-            <p className="my-5 text-slate-300">
-              모든 문제를 해결했습니다.
-              축하합니다!
-            </p>
-
-            <p className="mb-5 text-amber-200">
-              지금까지 별 {progress.completed_episodes.length}개를 모았어요!
+            <p className={`${displayFont} my-5 text-xl text-slate-700`}>
+              끝까지 잘 읽었어요!
             </p>
 
             <button
-              className={
-                buttonClass
-              }
-              onClick={() =>
-                setScreen(
-                  "episodes"
-                )
-              }
+              className={buttonClass}
+              onClick={() => void goHome()}
             >
-              에피소드 목록으로
+              지도로 돌아가기
             </button>
           </section>
         )}

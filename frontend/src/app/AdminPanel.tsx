@@ -38,7 +38,50 @@ type EpisodeDetail = {
   } | null;
 };
 
-type Catalog = { genres: { id: string; label: string }[] };
+type Catalog = {
+  units: { id: string; label: string }[];
+  genres: { id: string; label: string }[];
+};
+
+// The genre each unit uses on the learning path (content/path.json); the admin may pick another.
+const UNIT_GENRE: Record<string, string> = {
+  g5s1_frac_equiv: "magic_shop",
+  g5s1_frac_add_sub: "dungeon_adventure",
+  g5s2_frac_mul: "school_mischief",
+  g6s1_frac_div: "dungeon_adventure",
+};
+
+// Problem kinds per unit (engine rules.UNIT_KINDS), with their names for the form.
+const UNIT_KINDS: Record<string, [string, string][]> = {
+  g5s1_frac_equiv: [
+    ["equiv_up", "크기가 같은 분수 (□/큰 분모)"],
+    ["equiv_down", "약분 (□/작은 분모)"],
+    ["common_den", "공통분모 구하기"],
+    ["compare", "크기 비교 (더 큰 분수)"],
+  ],
+  g5s1_frac_add_sub: [
+    ["add_proper", "진분수 + 진분수"],
+    ["sub_proper", "진분수 − 진분수"],
+    ["add_mixed", "대분수 + 대분수"],
+    ["sub_mixed_borrow", "대분수 − 대분수 (받아내림)"],
+  ],
+  g5s2_frac_mul: [
+    ["mul_proper_nat", "진분수 × 자연수"],
+    ["mul_mixed_nat", "대분수 × 자연수"],
+    ["mul_proper_proper", "진분수 × 진분수"],
+    ["mul_mixed_mixed", "대분수 × 대분수"],
+  ],
+  g6s1_frac_div: [
+    ["div_nat_nat", "자연수 ÷ 자연수"],
+    ["div_proper_nat", "진분수 ÷ 자연수"],
+    ["div_mixed_nat", "대분수 ÷ 자연수"],
+  ],
+};
+
+function defaultKinds(unit: string, count: number): string[] {
+  const kinds = UNIT_KINDS[unit] ?? [];
+  return Array.from({ length: count }, (_, index) => kinds[index % Math.max(kinds.length, 1)]?.[0] ?? "");
+}
 
 type Job = {
   status: "running" | "succeeded" | "failed";
@@ -90,8 +133,13 @@ export default function AdminPanel({
 }: {
   token: string;
 }) {
+  const [units, setUnits] = useState<Catalog["units"]>([]);
+  const [unit, setUnit] = useState("");
   const [genres, setGenres] = useState<Catalog["genres"]>([]);
   const [genre, setGenre] = useState("");
+  const [questionCount, setQuestionCount] = useState(2);
+  const [chooseKinds, setChooseKinds] = useState(false);
+  const [kinds, setKinds] = useState<string[]>([]);
   const [detail, setDetail] = useState<EpisodeDetail | null>(null);
   const [episodeJson, setEpisodeJson] = useState("");
   const [notes, setNotes] = useState("");
@@ -106,10 +154,14 @@ export default function AdminPanel({
   useEffect(() => {
     let cancelled = false;
     api<Catalog>("/catalog", token)
-      .then(({ genres }) => {
+      .then(({ units, genres }) => {
         if (cancelled) return;
+        const first = units.find((item) => item.id === "g5s1_frac_add_sub") ?? units[0];
+        setUnits(units);
+        setUnit(first?.id ?? "");
         setGenres(genres);
-        setGenre(genres[0]?.id ?? "");
+        setGenre(UNIT_GENRE[first?.id ?? ""] ?? genres[0]?.id ?? "");
+        setKinds(defaultKinds(first?.id ?? "", 2));
       })
       .catch((error: Error) => {
         if (!cancelled) setMessage(error.message);
@@ -200,7 +252,7 @@ export default function AdminPanel({
   }, [jobId, token]);
 
   async function generateEpisode() {
-    if (busy || jobId || !genre) return;
+    if (busy || jobId || !genre || !unit) return;
 
     setBusy(true);
     setMessage("");
@@ -212,10 +264,11 @@ export default function AdminPanel({
         token,
         "POST",
         {
-          unit: "g5s1_frac_add_sub",
+          unit,
           genre,
-          question_count: 2,
+          question_count: questionCount,
           notes,
+          ...(chooseKinds ? { kinds: kinds.slice(0, questionCount) } : {}),
         }
       );
 
@@ -318,9 +371,24 @@ export default function AdminPanel({
           새 에피소드 생성
         </h3>
 
-        <p className="mb-3 text-slate-300">
-          단원: 5학년 분수의 덧셈과 뺄셈
-        </p>
+        <label className="mb-3 flex items-center gap-3 text-slate-300">
+          단원
+          <select
+            value={unit}
+            onChange={(event) => {
+              const next = event.target.value;
+              setUnit(next);
+              setGenre(UNIT_GENRE[next] ?? genre);
+              setKinds(defaultKinds(next, questionCount));
+            }}
+            disabled={!units.length || busy || Boolean(jobId)}
+            className="rounded-xl border border-slate-600 bg-slate-800 p-2"
+            aria-label="단원"
+          >
+            {!units.length && <option value="">단원을 불러오는 중</option>}
+            {units.map(({ id, label }) => <option key={id} value={id}>{label}</option>)}
+          </select>
+        </label>
 
         <label className="mb-3 flex items-center gap-3 text-slate-300">
           장르
@@ -335,20 +403,72 @@ export default function AdminPanel({
           </select>
         </label>
 
-        <p className="mb-4 text-slate-300">
-          문제 개수: 2개
-        </p>
+        <label className="mb-3 flex items-center gap-3 text-slate-300">
+          문제 개수
+          <select
+            value={questionCount}
+            onChange={(event) => {
+              const count = Number(event.target.value);
+              setQuestionCount(count);
+              setKinds((old) => {
+                const fill = defaultKinds(unit, count);
+                return fill.map((kind, index) => old[index] || kind);
+              });
+            }}
+            disabled={busy || Boolean(jobId)}
+            className="rounded-xl border border-slate-600 bg-slate-800 p-2"
+            aria-label="문제 개수"
+          >
+            {[1, 2, 3].map((count) => <option key={count} value={count}>{count}개</option>)}
+          </select>
+        </label>
+
+        <label className="mb-2 flex items-center gap-2 text-slate-300">
+          <input
+            type="checkbox"
+            checked={chooseKinds}
+            onChange={(event) => setChooseKinds(event.target.checked)}
+            disabled={busy || Boolean(jobId)}
+          />
+          문제 유형 직접 고르기 (끄면 단원 기본 구성)
+        </label>
+
+        {chooseKinds && (
+          <div className="mb-4 grid gap-2 sm:grid-cols-3">
+            {Array.from({ length: questionCount }, (_, index) => (
+              <label key={index} className="text-sm text-slate-300">
+                {index + 1}번 문제
+                <select
+                  value={kinds[index] ?? ""}
+                  onChange={(event) =>
+                    setKinds((old) => {
+                      const next = [...old];
+                      next[index] = event.target.value;
+                      return next;
+                    })
+                  }
+                  disabled={busy || Boolean(jobId)}
+                  className="mt-1 block w-full rounded-xl border border-slate-600 bg-slate-800 p-2"
+                >
+                  {(UNIT_KINDS[unit] ?? []).map(([id, label]) => (
+                    <option key={id} value={id}>{label}</option>
+                  ))}
+                </select>
+              </label>
+            ))}
+          </div>
+        )}
 
         <textarea
           value={notes}
-          maxLength={200}
+          maxLength={600}
           onChange={(e) => setNotes(e.target.value)}
           placeholder="에피소드에 대한 요청사항을 입력하세요."
           className="mb-4 min-h-28 w-full rounded-xl border border-slate-600 bg-slate-800 p-4 text-white"
         />
 
         <button
-          disabled={busy || !!jobId || !genre}
+          disabled={busy || !!jobId || !genre || !unit}
           onClick={() => void generateEpisode()}
           className="rounded-xl bg-amber-400 px-6 py-3 font-bold text-slate-950 disabled:opacity-40"
         >

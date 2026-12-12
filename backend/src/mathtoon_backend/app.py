@@ -1,19 +1,35 @@
 """FastAPI application factory: uvicorn mathtoon_backend.app:create_app --factory."""
 
+import logging
+import random
+import secrets
 from contextlib import asynccontextmanager
+from datetime import UTC, datetime
 from decimal import Decimal
 from typing import Annotated
 
 import jwt
-from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Request
+from fastapi import APIRouter, BackgroundTasks, Depends, FastAPI, Request, Response
 from fastapi.exceptions import RequestValidationError
 from fastapi.responses import JSONResponse
 from fastapi.security import HTTPAuthorizationCredentials, HTTPBearer
 from mathtoon_engine import CheckReport, Episode, GenerationSpec, check_episode, grade
-from mathtoon_engine.schema import GENRE_LABELS, UNIT_LABELS, GenreId, UnitId
-from sqlalchemy import func, select
+from mathtoon_engine.grade import grade_value
+from mathtoon_engine.path import LessonType, load_path
+from mathtoon_engine.practice import make_practice
+from mathtoon_engine.schema import (
+    GENRE_LABELS,
+    UNIT_LABELS,
+    GenreId,
+    PracticeProblem,
+    UnitId,
+    episode_id_prefix,
+)
+from mathtoon_engine.speech import parse_spoken
+from sqlalchemy import delete, func, select
 from starlette.exceptions import HTTPException
 
+from mathtoon_backend import lessons
 from mathtoon_backend import schemas as api
 from mathtoon_backend.auth import DUMMY_HASH, decode_token, issue_token, passwords
 from mathtoon_backend.config import Settings
@@ -24,11 +40,16 @@ from mathtoon_backend.models import (
     EpisodeRow,
     GenerationJob,
     Play,
+    PracticeAttempt,
+    PracticeSession,
     UsageRow,
     User,
     new_id,
     now,
 )
+from mathtoon_backend.progress import kst_day
+
+logger = logging.getLogger(__name__)
 
 
 class APIError(Exception):
@@ -66,12 +87,6 @@ Student = Annotated[User, Depends(require_role("student"))]
 Admin = Annotated[User, Depends(require_role("admin"))]
 CatalogUser = Annotated[User, Depends(require_role("student", "admin"))]
 
-EPISODE_ID_PREFIXES = {
-    GenreId.DUNGEON_ADVENTURE: "g5s1-dungeon-",
-    GenreId.MAGIC_SHOP: "g5s1-shop-",
-    GenreId.SCHOOL_MISCHIEF: "g5s1-school-",
-}
-
 
 def get_episode(session, episode_id, *, published=False):
     row = session.get(EpisodeRow, episode_id)
@@ -105,20 +120,54 @@ def resolved(attempts):
     return bool(attempts) and (attempts[-1].result == "correct" or len(attempts) >= 2)
 
 
+def get_practice(session, practice_id, student_id):
+    practice = session.get(PracticeSession, practice_id)
+    if practice is None:
+        raise APIError(404, "not_found", "Practice not found")
+    if practice.student_id != student_id:
+        raise APIError(403, "forbidden", "This practice belongs to another student")
+    return practice
+
+
+def drop_practices(session, practice_ids) -> None:
+    """Delete practice runs and their attempts (runs left before the end save nothing)."""
+    ids = list(practice_ids)
+    if ids:
+        session.execute(delete(PracticeAttempt).where(PracticeAttempt.practice_id.in_(ids)))
+        session.execute(delete(PracticeSession).where(PracticeSession.id.in_(ids)))
+
+
+def first_try_correct(attempts, item_ids, key: str) -> int:
+    """How many items (questions or problems) were right on the first try."""
+    first = {getattr(a, key): a.result for a in attempts if a.attempt_no == 1}
+    return sum(first.get(item_id) == "correct" for item_id in item_ids)
+
+
 def create_app(settings: Settings | None = None) -> FastAPI:
     settings = settings or Settings.from_env()
     db = Database(settings.database_url)
+
+    path = load_path()
 
     @asynccontextmanager
     async def lifespan(app):
         db.initialize()
         recover_interrupted_jobs(db)
+        with db.transaction() as session:
+            missing = set(path.story_episode_ids()) - set(lessons.published_titles(session, path))
+        for episode_id in sorted(missing):
+            logger.warning("Path comic %s is not published; its lesson stays locked", episode_id)
         yield
         db.engine.dispose()
 
     app = FastAPI(title="MathToon API", version="0.1.0", lifespan=lifespan)
     app.state.settings = settings
     app.state.db = db
+    app.state.path = path
+    app.state.clock = lambda: datetime.now(UTC)
+
+    def today() -> str:
+        return kst_day(app.state.clock())
 
     @app.exception_handler(APIError)
     async def api_error(request, error):
@@ -225,6 +274,12 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     def start_play(episode_id: str, student: Student):
         with db.transaction(write=True) as session:
             episode = get_episode(session, episode_id, published=True)
+            lesson_id = lessons.story_lesson_id(app.state.path, episode.id)
+            if (
+                lesson_id is not None
+                and lessons.lesson_state(session, app.state.path, student.id, lesson_id) == "locked"
+            ):
+                raise APIError(409, "lesson_locked", "Finish the lessons before this one first")
             play = Play(
                 student_id=student.id,
                 episode_id=episode.id,
@@ -310,7 +365,22 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 ):
                     raise APIError(409, "questions_unresolved", "Resolve all questions first")
                 play.completed_at = now()
-            return {"play_id": play.id, "completed_at": play.completed_at}
+            reward = None
+            lesson_id = lessons.story_lesson_id(app.state.path, play.episode_id)
+            if lesson_id is not None:
+                questions = [q["id"] for q in play.episode_snapshot["questions"]]
+                attempts = session.scalars(select(Attempt).where(Attempt.play_id == play.id))
+                completion = lessons.complete_lesson(
+                    session,
+                    app.state.path,
+                    student_id=student.id,
+                    lesson_id=lesson_id,
+                    source_id=play.id,
+                    perfect=first_try_correct(attempts, questions, "question_id") == len(questions),
+                    moment=app.state.clock(),
+                )
+                reward = lessons.reward(session, app.state.path, completion, today())
+            return {"play_id": play.id, "completed_at": play.completed_at, "reward": reward}
 
     @router.get("/me/progress", response_model=api.Progress, tags=["student"])
     def progress(student: Student):
@@ -322,10 +392,166 @@ def create_app(settings: Settings | None = None) -> FastAPI:
                 .order_by(Play.episode_id)
             )
             return {
+                **lessons.summary(session, app.state.path, student.id, today()),
                 "completed_episodes": [
                     {"episode_id": eid, "completed_at": date} for eid, date in rows
-                ]
+                ],
             }
+
+    @router.get("/path", response_model=api.PathView, tags=["student"])
+    def learning_path(student: Student):
+        with db.transaction() as session:
+            return lessons.path_view(session, app.state.path, student.id, today())
+
+    @router.post(
+        "/lessons/{lesson_id}/practice",
+        status_code=201,
+        response_model=api.PracticeStarted,
+        tags=["student"],
+    )
+    def start_practice(lesson_id: str, student: Student):
+        try:
+            _, lesson = app.state.path.lesson(lesson_id)
+        except KeyError:
+            raise APIError(404, "not_found", "Lesson not found") from None
+        if lesson.type == LessonType.STORY:
+            raise APIError(409, "not_a_practice", "Story lessons are played as episodes")
+        with db.transaction(write=True) as session:
+            state = lessons.lesson_state(session, app.state.path, student.id, lesson_id)
+            if state == "locked":
+                raise APIError(409, "lesson_locked", "Finish the lessons before this one first")
+            # One run at a time: an unfinished run left earlier (tab closed) is dropped.
+            drop_practices(
+                session,
+                session.scalars(
+                    select(PracticeSession.id).where(
+                        PracticeSession.student_id == student.id,
+                        PracticeSession.completed_at.is_(None),
+                    )
+                ),
+            )
+            rng = random.Random(secrets.randbits(64))  # a replay gets new numbers
+            problems = make_practice(lesson.kinds, lesson.count, rng)
+            practice = PracticeSession(
+                student_id=student.id,
+                lesson_id=lesson_id,
+                problems=[problem.model_dump(mode="json") for problem in problems],
+            )
+            session.add(practice)
+            session.flush()
+            return {
+                "practice_id": practice.id,
+                "lesson_id": lesson_id,
+                "type": lesson.type,
+                "title": lesson.title,
+                "problems": [problem.to_student() for problem in problems],
+            }
+
+    @router.post(
+        "/practice/{practice_id}/problems/{problem_id}/attempts",
+        response_model=api.PracticeAttemptResponse,
+        tags=["student"],
+    )
+    def practice_attempt(
+        practice_id: str, problem_id: str, body: api.AttemptBody, student: Student
+    ):
+        with db.transaction(write=True) as session:
+            practice = get_practice(session, practice_id, student.id)
+            if practice.completed_at:
+                raise APIError(409, "practice_completed", "The practice is completed")
+            stored = next((p for p in practice.problems if p["id"] == problem_id), None)
+            if stored is None:
+                raise APIError(404, "not_found", "Problem not found")
+            problem = PracticeProblem.model_validate(stored)
+            previous = list(
+                session.scalars(
+                    select(PracticeAttempt)
+                    .where(
+                        PracticeAttempt.practice_id == practice.id,
+                        PracticeAttempt.problem_id == problem_id,
+                    )
+                    .order_by(PracticeAttempt.attempt_no)
+                )
+            )
+            if resolved(previous):
+                raise APIError(409, "problem_already_resolved", "Problem is already resolved")
+            result = grade_value(problem.input_type, problem.answer, body.input)
+            number = len(previous)
+            if result.result == "invalid":
+                return api.PracticeAttemptResponse(
+                    **result.model_dump(), attempt_no=number, next=None, answer=None, steps=None
+                )
+            number += 1
+            session.add(
+                PracticeAttempt(
+                    practice_id=practice.id,
+                    problem_id=problem_id,
+                    attempt_no=number,
+                    raw_input=body.input.model_dump(),
+                    result=result.result,
+                )
+            )
+            finished = result.result == "correct" or number == 2
+            return api.PracticeAttemptResponse(
+                **result.model_dump(),
+                attempt_no=number,
+                next="continue" if finished else "retry_later",
+                answer=problem.answer,
+                steps=problem.steps,
+            )
+
+    @router.delete(
+        "/practice/{practice_id}", status_code=204, response_class=Response, tags=["student"]
+    )
+    def leave_practice(practice_id: str, student: Student):
+        with db.transaction(write=True) as session:
+            practice = get_practice(session, practice_id, student.id)
+            if practice.completed_at:
+                raise APIError(409, "practice_completed", "The practice is completed")
+            drop_practices(session, [practice.id])
+        return Response(status_code=204)
+
+    @router.post(
+        "/practice/{practice_id}/complete",
+        response_model=api.PracticeCompleted,
+        tags=["student"],
+    )
+    def complete_practice(practice_id: str, student: Student):
+        with db.transaction(write=True) as session:
+            practice = get_practice(session, practice_id, student.id)
+            attempts = list(
+                session.scalars(
+                    select(PracticeAttempt)
+                    .where(PracticeAttempt.practice_id == practice.id)
+                    .order_by(PracticeAttempt.attempt_no)
+                )
+            )
+            ids = [p["id"] for p in practice.problems]
+            if any(not resolved([a for a in attempts if a.problem_id == i]) for i in ids):
+                raise APIError(409, "problems_unresolved", "Answer every problem first")
+            correct_first = first_try_correct(attempts, ids, "problem_id")
+            if not practice.completed_at:
+                practice.completed_at = now()
+            completion = lessons.complete_lesson(
+                session,
+                app.state.path,
+                student_id=student.id,
+                lesson_id=practice.lesson_id,
+                source_id=practice.id,
+                perfect=correct_first == len(ids),
+                moment=app.state.clock(),
+            )
+            return {
+                "practice_id": practice.id,
+                "completed_at": practice.completed_at,
+                "correct_first": correct_first,
+                "total": len(ids),
+                "reward": lessons.reward(session, app.state.path, completion, today()),
+            }
+
+    @router.post("/speech/parse", response_model=api.SpokenAnswerResponse, tags=["student"])
+    def speech(body: api.SpeechBody, user: CatalogUser):
+        return parse_spoken(body.texts, body.input_type)
 
     @router.post(
         "/admin/generation-jobs", status_code=202, response_model=api.JobCreated, tags=["admin"]
@@ -335,7 +561,7 @@ def create_app(settings: Settings | None = None) -> FastAPI:
             spent = session.scalar(select(func.sum(UsageRow.cost_usd))) or Decimal("0")
             if spent >= settings.llm_budget_usd:
                 raise APIError(409, "budget_exceeded", "The LLM budget has been reached")
-            episode_id = EPISODE_ID_PREFIXES[body.genre] + new_id()
+            episode_id = episode_id_prefix(body.unit, body.genre) + new_id()
             session.add(
                 EpisodeRow(
                     id=episode_id, unit=body.unit, genre=body.genre, status="generating", version=1

@@ -3,7 +3,8 @@
 Used with LLM_PROVIDER=fake so the backend and admin screens can run the whole generation
 pipeline without a key. The output is valid and passes the checks, but the story is plain.
 Each genre has its own backgrounds and story frame, and the output uses effects, sound
-effects, and bubble styles so the frontend can be tested with them.
+effects, and bubble styles so the frontend can be tested with them. Every sound effect is
+written in its cut's text and every prop is a real object, as the checks require.
 """
 
 from __future__ import annotations
@@ -13,8 +14,15 @@ from typing import Any
 from mathtoon_engine.draft import Outline, dumps, question_ids
 from mathtoon_engine.fraction import format_value
 from mathtoon_engine.llm import LLMRequest, LLMResponse
-from mathtoon_engine.rules import Problem
-from mathtoon_engine.schema import FractionValue, GenreId, MisconceptionRuleId, Operation
+from mathtoon_engine.rules import RULE_OPERATIONS, Problem
+from mathtoon_engine.schema import (
+    MAX_BUBBLE_CHARS,
+    FractionValue,
+    GenreId,
+    MisconceptionRuleId,
+    Operation,
+)
+from mathtoon_engine.steps import solution_steps
 
 _HERO = "hero"
 _BUDDY = "buddy"
@@ -70,7 +78,7 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
         "opening_props": ["🚪"],
         "warning": "파이, 조심해! 조각 규칙을 잘 따져야 해.",
         "arrival": "방 안에 마법 장치가 기다리고 있다.",
-        "found": ("방 깊은 곳에서 별 조각이 반짝였다.", "찾았다! 별 조각!"),
+        "found": ("방 깊은 곳에서 별 조각이 반짝였다.", "짠! 찾았다, 별 조각!"),
         "praise": ("잘했어, 파이! 이번에도 해냈네.", "다음 방도 문제없어!"),
         "title": "조각의 미궁: 마법 장치의 방",
         "summary": "파이와 루트가 분수 장치를 풀고 새로운 별 조각을 찾아 나선다.",
@@ -84,11 +92,11 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "rule": "부은 양을 정확히 외쳐야 문이 열려!",
             "blank": "솥에 부은 물약은 모두 {{{{{qid}}}}}병!",
             "after": "솥이 빛나며 다음 문이 열렸다.",
-            "success": "솥이 환하게 빛났다! 딱 맞는 양이야.",
+            "success": "솥이 반짝 빛났다! 딱 맞는 양이야.",
             "mishap": "펑! 솥에서 보라색 연기가 뭉게뭉게 솟았다.",
             "generic": "솥이 부글부글 끓다가 잠잠해졌다.",
             "props": ["🧪", "🧪"],
-            "mishap_props": ["💨"],
+            "mishap_props": ["🧪"],
             "mishap_effect": "boom",
             "mishap_sfx": ["펑"],
             "generic_sfx": ["부글부글"],
@@ -101,11 +109,11 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "rule": "남은 길이를 외치면 밧줄이 풀려!",
             "blank": "남은 밧줄은 {{{{{qid}}}}}m야!",
             "after": "밧줄이 풀리고 건너편 길이 이어졌다.",
-            "success": "밧줄이 딱 맞는 길이로 풀렸다!",
+            "success": "밧줄이 스르륵 딱 맞는 길이로 풀렸다!",
             "mishap": "밧줄이 엉뚱하게 늘어나다 툭 풀렸다!",
-            "generic": "밧줄이 이리저리 꼬여 버렸다.",
+            "generic": "밧줄이 뱅글뱅글 꼬여 버렸다.",
             "props": ["🪢"],
-            "mishap_props": ["🪢", "💦"],
+            "mishap_props": ["🪢"],
             "mishap_effect": "shake",
             "mishap_sfx": ["툭"],
             "generic_sfx": ["뱅글뱅글"],
@@ -119,7 +127,7 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
         "opening_props": ["🛎️"],
         "warning": "파이, 주문서 숫자를 꼼꼼히 봐야 해.",
         "arrival": "주문을 해결할 마법 도구가 기다리고 있다.",
-        "found": ("손님이 고맙다며 별 조각을 건넸다.", "받았다! 별 조각!"),
+        "found": ("손님이 고맙다며 별 조각을 건넸다.", "짠! 받았다, 별 조각!"),
         "praise": ("잘했어, 파이! 주문 완료야.", "다음 손님도 문제없어!"),
         "title": "신비한 가게: 엉뚱한 주문",
         "summary": "파이와 루트가 마법 가게에서 손님의 엉뚱한 주문을 해결하고 별 조각을 받는다.",
@@ -137,15 +145,15 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "rule": "넣은 양을 정확히 외쳐야 오븐이 켜져!",
             "blank": "반죽에 넣은 우유는 모두 {{{{{qid}}}}}컵!",
             "after": "오븐이 켜지고 케이크가 부풀기 시작했다.",
-            "success": "케이크가 폭신하게 딱 맞게 부풀었다!",
+            "success": "케이크가 몽글몽글 딱 맞게 부풀었다!",
             "mishap": "펑! 케이크가 풍선처럼 부풀어 터졌다.",
             "generic": "반죽이 부글부글 끓다가 가라앉았다.",
             "props": ["🥛", "🥣"],
-            "mishap_props": ["🎂", "💨"],
+            "mishap_props": ["🎂"],
             "mishap_effect": "boom",
             "mishap_sfx": ["펑"],
             "generic_sfx": ["부글부글"],
-            "success_sfx": ["반짝"],
+            "success_sfx": ["몽글몽글"],
         },
         Operation.SUB: {
             "background": "bg_shop_storage",
@@ -154,11 +162,11 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "rule": "남은 길이를 외치면 리본이 감겨!",
             "blank": "남은 리본은 {{{{{qid}}}}}m야!",
             "after": "리본이 스르륵 감기며 선반 문이 열렸다.",
-            "success": "리본이 딱 맞는 길이로 감겼다!",
+            "success": "리본이 스르륵 딱 맞는 길이로 감겼다!",
             "mishap": "리본이 엉뚱하게 늘어나 파이를 칭칭 감았다!",
-            "generic": "리본이 이리저리 엉켜 버렸다.",
+            "generic": "리본이 뱅글뱅글 엉켜 버렸다.",
             "props": ["🎀"],
-            "mishap_props": ["🎀", "🌀"],
+            "mishap_props": ["🎀"],
             "mishap_effect": "shake",
             "mishap_sfx": ["칭칭"],
             "generic_sfx": ["뱅글뱅글"],
@@ -172,7 +180,7 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
         "opening_props": ["🏫"],
         "warning": "쉿! 나는 숨어 있을게. 조심해, 파이.",
         "arrival": "오늘도 학교에 작은 소동이 기다리고 있다.",
-        "found": ("가방 속에서 별 조각이 반짝였다.", "찾았다! 별 조각!"),
+        "found": ("가방 속에서 별 조각이 반짝였다.", "짠! 찾았다, 별 조각!"),
         "praise": ("잘했어, 파이! 들키지도 않았어.", "내일도 문제없어!"),
         "title": "학교 대소동: 체험학습 첫날",
         "summary": "체험학습을 온 파이가 루트를 숨긴 채 학교 행사의 분수 소동을 해결한다.",
@@ -190,11 +198,11 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "rule": "담은 양을 외치면 지팡이가 상자를 닫아 줘!",
             "blank": "상자에 담은 피자는 모두 {{{{{qid}}}}}판!",
             "after": "상자가 착 닫히고 친구들이 박수를 쳤다.",
-            "success": "피자 상자가 딱 맞게 닫혔다!",
+            "success": "피자 상자가 착 하고 딱 맞게 닫혔다!",
             "mishap": "펑! 피자 조각이 천장까지 튀어 올랐다.",
             "generic": "상자 뚜껑이 덜컹거리다 멈췄다.",
             "props": ["🍕", "📦"],
-            "mishap_props": ["🍕", "💨"],
+            "mishap_props": ["🍕"],
             "mishap_effect": "boom",
             "mishap_sfx": ["펑"],
             "generic_sfx": ["덜컹"],
@@ -209,9 +217,9 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
             "after": "줄이 쭉 펴지고 운동회가 시작됐다.",
             "success": "줄이 딱 맞는 길이로 쭉 펴졌다!",
             "mishap": "줄이 엉뚱하게 늘어나 운동장을 빙빙 감았다!",
-            "generic": "줄이 이리저리 꼬여 버렸다.",
+            "generic": "줄이 뱅글뱅글 꼬여 버렸다.",
             "props": ["🪢"],
-            "mishap_props": ["🪢", "🌀"],
+            "mishap_props": ["🪢"],
             "mishap_effect": "shake",
             "mishap_sfx": ["빙빙"],
             "generic_sfx": ["뱅글뱅글"],
@@ -219,6 +227,106 @@ _GENRES: dict[GenreId, dict[str, Any]] = {
         },
     },
 }
+
+
+# Operations without misconception rules share one situation in every genre; the scenes
+# use the genre's addition background (or subtraction background for ÷ and comparing).
+_OTHER_OPERATIONS: dict[Operation, dict[str, Any]] = {
+    Operation.MUL: {
+        "situation": "리본 만들기",
+        "setup": "리본 하나에 {a}m씩, {b}개를 만들 거야.",
+        "setup_fraction": "{a}m 리본의 {b}만큼을 잘라 쓸 거야.",
+        "rule": "필요한 길이를 정확히 외쳐야 마법이 통해!",
+        "blank": "리본은 모두 {{{{{qid}}}}}m!",
+        "after": "리본이 딱 맞게 잘려 나왔다.",
+        "success": "리본이 반짝 빛났다! 딱 맞는 길이야.",
+        "generic": "리본이 뱅글뱅글 엉켜 버렸다.",
+        "props": ["🎀"],
+        "generic_sfx": ["뱅글뱅글"],
+        "success_sfx": ["반짝"],
+        "hint": "분자는 분자끼리, 분모는 분모끼리 곱해 봐!",
+        "hint_natural": "분자에 자연수를 곱해 봐!",
+    },
+    Operation.DIV: {
+        "situation": "주스 나누기",
+        "setup": "주스 {a}L를 {b}명이 똑같이 나눠 마실 거야.",
+        "rule": "한 명 몫을 정확히 외쳐야 컵이 채워져!",
+        "blank": "한 명은 {{{{{qid}}}}}L씩!",
+        "after": "컵마다 주스가 똑같이 담겼다.",
+        "success": "컵마다 주스가 찰랑 딱 맞게 찼다!",
+        "generic": "주스가 컵 밖으로 콸콸 넘쳤다.",
+        "props": ["🧃"],
+        "generic_sfx": ["콸콸"],
+        "success_sfx": ["찰랑"],
+        "hint": "나누는 수를 분모에 곱해 봐!",
+        "hint_natural": "나누는 수가 분모가 돼!",
+    },
+    Operation.TO_DEN: {
+        "situation": "케이크 옮겨 담기",
+        "setup": "케이크 {a}만큼을 {b}조각 접시에 옮길 거야.",
+        "rule": "몇 조각인지 정확히 외쳐야 해!",
+        "blank": "그럼 {b}조각 중 {{{{{qid}}}}}조각이야!",
+        "after": "케이크가 접시에 딱 맞게 담겼다.",
+        "success": "조각이 쏙 딱 맞게 들어갔다!",
+        "generic": "케이크 조각이 와르르 무너졌다.",
+        "props": ["🍰"],
+        "generic_sfx": ["와르르"],
+        "success_sfx": ["쏙"],
+        "hint": "분모에 한 일을 분자에도 똑같이 해 봐!",
+    },
+    Operation.LCD: {
+        "situation": "피자 다시 자르기",
+        "setup": "{a}판과 {b}판을 같은 크기로 다시 자를 거야.",
+        "rule": "가장 작은 공통분모를 외쳐야 해!",
+        "blank": "가장 작은 공통분모는 {{{{{qid}}}}}!",
+        "after": "피자 조각이 같은 크기로 착착 나뉘었다.",
+        "success": "조각이 착착 맞춰졌다!",
+        "generic": "피자 조각이 뒤죽박죽 섞였다.",
+        "props": ["🍕"],
+        "generic_sfx": ["뒤죽박죽"],
+        "success_sfx": ["착착"],
+        "hint": "두 분모의 배수를 차례로 써 봐!",
+    },
+    Operation.MAX: {
+        "situation": "우유 고르기",
+        "setup": "우유 두 병, {a}L와 {b}L가 있어.",
+        "rule": "더 많은 쪽을 골라야 마법이 통해!",
+        "blank": "더 많은 쪽은 {{{{{qid}}}}}L!",
+        "after": "고른 병이 환하게 빛났다.",
+        "success": "물병이 반짝 빛났다! 제대로 골랐어.",
+        "generic": "우유가 철썩 쏟아졌다.",
+        "props": ["🥛"],
+        "generic_sfx": ["철썩"],
+        "success_sfx": ["반짝"],
+        "hint": "분모를 같게 만든 다음 분자를 비교해 봐!",
+    },
+}
+
+
+def _setting(genre: GenreId, operation: Operation) -> dict[str, Any]:
+    frame = _GENRES[genre]
+    if operation in frame:
+        return frame[operation]
+    home = Operation.SUB if operation in (Operation.DIV, Operation.MAX) else Operation.ADD
+    return {**_OTHER_OPERATIONS[operation], "background": frame[home]["background"]}
+
+
+def _setup_line(setting: dict[str, Any], problem: Problem) -> str:
+    a, b = problem.operands
+    template = setting["setup"]
+    if b.num and "setup_fraction" in setting:
+        template = setting["setup_fraction"]
+    return template.format(a=format_value(a), b=format_value(b))
+
+
+def _generic_hint(setting: dict[str, Any], problem: Problem) -> str:
+    if problem.operation in RULE_OPERATIONS:
+        return "두 분모를 똑같이 맞춘 다음 다시 계산해 봐!"
+    a, b = problem.operands
+    if "hint_natural" in setting and (a.num == 0 or b.num == 0):
+        if problem.operation == Operation.MUL or a.num == 0:
+            return setting["hint_natural"]
+    return setting["hint"]
 
 
 _RULE_KEYS = {
@@ -234,11 +342,16 @@ def _hint(rule: MisconceptionRuleId, problem: Problem) -> str:
     return {
         MisconceptionRuleId.COMBINE_NUM_DEN: f"분자끼리, 분모끼리 {verb} 안 돼. 분모부터 맞춰 봐!",
         MisconceptionRuleId.NUM_NOT_SCALED: "분모를 바꾸면 분자에도 같은 수를 곱해야 해!",
-        MisconceptionRuleId.BORROW_AS_TEN: f"받아내린 1은 {big_l}/{big_l}이야. 10이 아니야!",
+        MisconceptionRuleId.BORROW_AS_TEN: f"받아내린 1은 10이 아니라 {big_l}/{big_l}!",
     }[rule]
 
 
 def _explanation_lines(problem: Problem) -> tuple[str, str]:
+    if problem.operation not in RULE_OPERATIONS:
+        texts = [step.text for step in solution_steps(problem.operation, problem.operands)]
+        fitting = [t for t in texts[:-1] if len(t) <= MAX_BUBBLE_CHARS] or ["차근차근 풀어 보자."]
+        second = fitting[1] if len(fitting) > 1 else "이제 차근차근 계산하면 돼."
+        return fitting[0], second
     a, b = problem.operands
     big_l = problem.common_den
     a_num, b_num = a.num * big_l // a.den, b.num * big_l // b.den
@@ -252,8 +365,19 @@ def _explanation_lines(problem: Problem) -> tuple[str, str]:
     return first, "이제 같은 크기 조각끼리 계산하면 돼."
 
 
+def _answer_bar(problem: Problem, label: str) -> dict[str, Any]:
+    a, b = problem.operands
+    if problem.operation == Operation.TO_DEN and b.whole <= 24:
+        shaded = problem.answer.whole
+        return {"type": "fraction_bar", "den": b.whole, "shaded": shaded, "label": label}
+    if problem.operation == Operation.LCD:
+        den = problem.answer.whole
+        return {"type": "fraction_bar", "den": den, "shaded": a.num * den // a.den, "label": label}
+    return _bar(problem.answer, label)
+
+
 def _question_scenes(genre: GenreId, qid: str, problem: Problem) -> dict[str, Any]:
-    setting = _GENRES[genre][problem.operation]
+    setting = _setting(genre, problem.operation)
     bg = setting["background"]
     answer = format_value(problem.answer)
     hero_left = _char(_HERO, "confused", "stand", "left")
@@ -304,7 +428,7 @@ def _question_scenes(genre: GenreId, qid: str, problem: Problem) -> dict[str, An
                         _char(_BUDDY, "happy", "stand", "right"),
                     ],
                     [("narrator", setting["success"]), (_BUDDY, f"정확해! 답은 {answer}!")],
-                    props=["✨"],
+                    props=setting["props"][:1],
                     effect="sparkle",
                     sfx=setting["success_sfx"],
                 )
@@ -327,7 +451,7 @@ def _question_scenes(genre: GenreId, qid: str, problem: Problem) -> dict[str, An
                         _char(_HERO, "neutral", "stand", "left"),
                         _char(_BUDDY, "neutral", "point", "right"),
                     ],
-                    [(_BUDDY, "두 분모를 똑같이 맞춘 다음 다시 계산해 봐!")],
+                    [(_BUDDY, _generic_hint(setting, problem))],
                 ),
             ]
         },
@@ -350,7 +474,7 @@ def _question_scenes(genre: GenreId, qid: str, problem: Problem) -> dict[str, An
                         _char(_BUDDY, "happy", "stand", "right"),
                     ],
                     [(_BUDDY, f"계산하면 {answer}!"), (_HERO, f"알았다! 답은 {answer}!")],
-                    [_bar(problem.answer, f"답 {answer}")],
+                    [_answer_bar(problem, f"답 {answer}")],
                     effect="flash",
                 ),
             ]
@@ -378,17 +502,17 @@ def _draft(genre: GenreId, problems: list[Problem], outline: Outline) -> dict[st
         ),
         _cut(
             "c03",
-            frame[problems[0].operation]["background"],
+            _setting(genre, problems[0].operation)["background"],
             both,
             [("narrator", frame["arrival"])],
         ),
     ]
     for qid, problem in zip(question_ids(problems), problems, strict=True):
-        setting = frame[problem.operation]
+        setting = _setting(genre, problem.operation)
         a, b = problem.operands
         number = len(cuts) + 1
         diagrams = []
-        if a.whole == 0 and b.whole == 0:
+        if a.whole == 0 and b.whole == 0 and a.num and b.num:
             diagrams = [_bar(a, format_value(a)), _bar(b, format_value(b))]
         cuts += [
             _cut(
@@ -399,7 +523,7 @@ def _draft(genre: GenreId, problems: list[Problem], outline: Outline) -> dict[st
                     _char(_BUDDY, "neutral", "point", "right"),
                 ],
                 [
-                    (_BUDDY, setting["setup"].format(a=format_value(a), b=format_value(b))),
+                    (_BUDDY, _setup_line(setting, problem)),
                     (_BUDDY, setting["rule"]),
                 ],
                 diagrams,
@@ -412,7 +536,7 @@ def _draft(genre: GenreId, problems: list[Problem], outline: Outline) -> dict[st
                     _char(_HERO, "happy", "point", "left"),
                     _char(_BUDDY, "neutral", "stand", "right"),
                 ],
-                [(_HERO, setting["blank"].format(qid=qid))],
+                [(_HERO, setting["blank"].format(qid=qid, b=format_value(b)))],
             ),
             _cut(
                 f"c{number + 2:02d}",
@@ -461,7 +585,7 @@ def _outline(genre: GenreId, problems: list[Problem]) -> dict[str, Any]:
         "questions": [
             {
                 "id": qid,
-                "situation": frame[p.operation]["situation"],
+                "situation": _setting(genre, p.operation)["situation"],
                 "correct_result": frame["correct_result"],
                 "mishap": frame["mishap_outline"],
             }

@@ -1,7 +1,8 @@
 import pytest
 
-from mathtoon_engine.grade import grade
+from mathtoon_engine.grade import grade, grade_value
 from mathtoon_engine.schema import (
+    FractionValue,
     GradeResultType,
     InputType,
     InvalidReason,
@@ -75,3 +76,31 @@ def test_grade_integer_question(sample):
     assert grade(question, RawAnswer(whole="2")).result == GENERIC
     invalid = grade(question, RawAnswer(whole="1", num="1", den="2"))
     assert invalid.invalid_reason == InvalidReason.NOT_A_NUMBER
+
+
+# --- practice problems: only right or wrong -------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("input_type", "answer", "boxes", "result"),
+    [
+        (InputType.INTEGER, (8, 0, 1), ("8", "", ""), CORRECT),
+        (InputType.INTEGER, (8, 0, 1), ("12", "", ""), GENERIC),
+        (InputType.FRACTION, (1, 1, 5), ("", "6", "5"), CORRECT),
+        (InputType.FRACTION, (1, 1, 5), ("1", "2", "10"), CORRECT),
+        (InputType.FRACTION, (1, 1, 5), ("", "5", "6"), GENERIC),
+    ],
+)
+def test_grade_value(input_type, answer, boxes, result):
+    whole, num, den = answer
+    graded = grade_value(
+        input_type,
+        FractionValue(whole=whole, num=num, den=den),
+        RawAnswer(whole=boxes[0], num=boxes[1], den=boxes[2]),
+    )
+    assert graded.result == result and graded.rule is None
+
+
+def test_grade_value_reports_invalid_input():
+    graded = grade_value(InputType.INTEGER, FractionValue(whole=8), RawAnswer(num="1", den="2"))
+    assert graded.result == INVALID and graded.invalid_reason == InvalidReason.NOT_A_NUMBER

@@ -1,31 +1,38 @@
 # MathToon frontend
 
 Next.js 16 (App Router), React 19, Tailwind CSS 4. To install and run it, see the
-[root README](../README.md#frontend).
+[root README](../README.md#frontend). API details: [docs/API.md](../docs/API.md).
 
 ## Screens
 
-The student screens and login are in `src/app/page.tsx`; the admin dashboard is
-`src/app/AdminPanel.tsx`. API details: [docs/API.md](../docs/API.md).
-
-| Screen | API (`/api/v1`) |
-|---|---|
-| Login as `demo_student` or `admin` (seed passwords) | `POST /auth/login` |
-| Unit → genre → episode list, with finished episodes marked | `GET /catalog`, `GET /episodes`, `GET /me/progress` |
-| Viewer: one cut at a time, answer boxes in Pi's bubble, scene chosen by `next` | `GET /episodes/{id}`, `POST /episodes/{id}/plays`, `POST /plays/{id}/questions/{qid}/attempts`, `POST /plays/{id}/complete` |
-| Admin: generate and wait for the job, list by status, publish | `POST /admin/generation-jobs`, `GET /admin/generation-jobs/{id}`, `GET /admin/episodes`, `POST /admin/episodes/{id}/publish` |
+| Screen | File | API (`/api/v1`) |
+|---|---|---|
+| Login as `demo_student` or `admin` (seed passwords) | `page.tsx` | `POST /auth/login` |
+| Character intro (Pi and Root), shown until the student presses "모험 시작!" once; the map can reopen it | `IntroScreen.tsx` | — |
+| Learning path (home): units and lessons from `content/path.json`, XP, streak, star pieces, extra stories per unit | `PathMap.tsx` | `GET /path`, `GET /episodes` |
+| Comic lesson: one cut at a time, answer boxes in Pi's bubble, scene chosen by `next` | `page.tsx`, `ComicPanel.tsx` | `GET /episodes/{id}`, `POST /episodes/{id}/plays`, `POST /plays/{id}/questions/{qid}/attempts`, `POST /plays/{id}/complete` |
+| Practice and challenge lessons (problems made by code) | `PracticeLesson.tsx` | `POST /lessons/{id}/practice`, `POST /practice/{id}/problems/{pid}/attempts`, `DELETE /practice/{id}`, `POST /practice/{id}/complete` |
+| Lesson finished: XP, daily goal, streak, star piece when a unit is finished | `LessonDone.tsx` | — |
+| Voice answer: the browser's Korean recognizer fills the answer boxes (no button without a recognizer) | `VoiceButton.tsx` | `POST /speech/parse` |
+| Admin: generate and wait for the job, list by status, edit the JSON with check results, publish or reject | `AdminPanel.tsx` | `POST /admin/generation-jobs`, `GET /admin/generation-jobs/{id}`, `GET /admin/episodes`, `GET` and `PUT /admin/episodes/{id}`, `POST /admin/episodes/{id}/publish`, `POST /admin/episodes/{id}/reject` |
 
 ## Rendering
 
-- Student navigation: ← → keys, previous/next buttons, and horizontal touch swipes. Forward
-  navigation stays blocked while the current cut has an unanswered blank. Arrow keys are ignored
-  while typing in an input.
-- Authentication tokens and roles persist in `sessionStorage` for the current browser tab. A
-  refresh restores the student catalog/progress or the admin screen; logout and student API 401
-  responses clear the stored session.
-- `ComicPanel` is the reusable comic renderer in `src/app/ComicPanel.tsx`. It accepts a
-  schema-shaped `cut`, answer state, resolved values, questions, optional answer feedback, and an
-  optional `onNavigate` callback:
+- The viewer fills the screen without page scroll: top bar, fixed-size comic, fixed-height
+  bottom bar.
+- Navigation: ← and → keys (Space also goes forward), previous/next buttons, and horizontal
+  touch swipes. Forward navigation stays blocked while the current cut has an unanswered blank.
+  Keys are ignored while typing in an input.
+- The login token and role are kept in `sessionStorage` for the current tab. The intro flag
+  (`mathtoon_intro_seen:<username>`) and the mute setting (`mathtoon_muted`) are kept in
+  `localStorage`.
+- Math: fractions are drawn stacked (`MathText.tsx`), fraction bars are aligned on a common grid
+  (`FractionBars.tsx`), the correct-answer picture is `WhyBar.tsx`, and the step-by-step solution
+  is `SolutionSteps.tsx`.
+- Sounds are short WebAudio tones (`sounds.ts`); there are no sound files.
+- `ComicPanel` is the reusable comic renderer. It takes a schema-shaped `cut`, answer state,
+  resolved values, and questions; feedback, navigation, the correct-answer picture (`why`) and an
+  extra control after a blank (`blankAddon`) are optional:
 
   ```tsx
   import ComicPanel, { type ComicCut } from "./ComicPanel";
@@ -41,20 +48,20 @@ The student screens and login are in `src/app/page.tsx`; the admin dashboard is
   ```
 
   `ComicCut`, `ComicQuestion`, `ComicFractionValue`, `ComicFractionInputValue`, and
-  `ComicPanelProps` are exported for other frontend previews. Admin previews can omit feedback and
-  navigation props.
-- All nine schema backgrounds use artwork from `public/assets/bg/{background-id}.png`, with
-  gradients retained as fallbacks. Character sprites scale responsively up to 224 × 224 pixels and
-  render without cards over the scene.
-- Optional character artwork paths are
-  `public/assets/chars/{hero|buddy}_{neutral|happy|surprised|confused}_stand.png`. Point poses use
-  the same stand artwork. Missing images fall back to 🧙 (Pi) and 🏮 (Root).
-- Props float gently; speech bubbles support normal, shout, and thought styles (answer blanks
-  always use a normal bubble). SFX, cut entrances, sequential dialogue, and the five schema effects
-  are animated. Correct and incorrect answers receive brief comic feedback; episode completion
-  shows stars counted from `GET /me/progress`'s `completed_episodes`.
+  `ComicPanelProps` are exported.
+
+## Assets
+
+- Backgrounds: `public/assets/bg/{background-id}.png`, with gradients as fallbacks.
+- Characters: `public/assets/chars/{hero|buddy}_{neutral|happy|surprised|confused}_stand.png`.
+  The point pose uses the stand artwork. Missing images fall back to 🧙 (Pi) and 🏮 (Root).
+- Props: Microsoft Fluent Emoji 3D (MIT) in `public/assets/props/<codepoints>.png`, listed in
+  `src/app/propIcons.ts`. Other emoji are drawn as text.
+- Effects: Kenney Particle Pack (CC0) in `public/assets/fx/`.
+- License texts are next to the files (`LICENSE-fluent-emoji.txt`,
+  `LICENSE-kenney-particle-pack.txt`).
 
 ## Known gaps
 
-- Admin sees only pass/fail for checks, and cannot preview branch scenes, edit the JSON, or
-  reject (§10).
+- The admin reviews the JSON and the check results only; there is no comic preview of the main
+  or branch scenes.

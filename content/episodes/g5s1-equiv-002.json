@@ -1,0 +1,1059 @@
+{
+  "schema_version": "1.0",
+  "id": "g5s1-equiv-002",
+  "unit": "g5s1_frac_equiv",
+  "genre": "magic_shop",
+  "title": "쌍둥이 요정의 생일 케이크 만들기",
+  "summary": "쌍둥이 요정 콩이와 팥이가 엄마 생신 케이크를 만든다. 파이는 공통분모로 눈금을 맞추고, 두 우유병 중 더 많은 쪽을 찾는다.",
+  "meta": {
+    "author": "human",
+    "model": null,
+    "prompt_version": null
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_shop_front",
+      "effect": "shake",
+      "sfx": [
+        "딸랑",
+        "덜덜"
+      ],
+      "props": [
+        "🧚",
+        "🧚",
+        "🔔"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "딸랑! 쌍둥이 요정 콩이와 팥이가 가게로 날아 들어왔다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "덜덜… 똑같이 생긴 손님이 둘이나?!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚",
+        "🎂"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "'엄마 생신 케이크를 만들고 싶어요. 주방 좀 빌려주세요!'",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "좋아! 맛있는 케이크, 같이 만들어 보자고!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚",
+        "📜"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "레시피 첫 줄. 설탕 3/4컵이랑 버터 1/6컵을 넣으래.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "콩이는 설탕, 팥이는 버터를 맡기로 했다.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "설탕 3/4컵"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 6,
+          "shaded": 1,
+          "label": "버터 1/6컵"
+        }
+      ]
+    },
+    {
+      "id": "c04",
+      "background": "bg_shop_kitchen",
+      "effect": "shake",
+      "sfx": [
+        "영차영차"
+      ],
+      "props": [
+        "🧚",
+        "🧚"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "영차영차! 둘이 계량컵 하나를 서로 잡아당겼다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "그만! 마법 계량컵은 하나뿐이야. 같이 써야 해!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c05",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "컵 하나로 3/4컵도 재고 1/6컵도 잴 수 있어?",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "이 컵은 외친 수만큼 똑같은 칸으로 눈금이 생겨.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c06",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "3/4컵도 1/6컵도 눈금에 딱 맞게 재야 해.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "눈금이 너무 많으면 세기 힘드니까, 가장 적은 칸으로!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "설탕 3/4컵"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 6,
+          "shaded": 1,
+          "label": "버터 1/6컵"
+        }
+      ]
+    },
+    {
+      "id": "c07",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "3/4과 1/6의 가장 작은 공통분모는 {{q1}}! 눈금아, 생겨라!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 4,
+          "shaded": 3,
+          "label": "설탕 3/4컵"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 6,
+          "shaded": 1,
+          "label": "버터 1/6컵"
+        }
+      ]
+    },
+    {
+      "id": "c08",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "계량컵에 눈금 12칸이 생겼다. 설탕은 9칸, 버터는 2칸만큼!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "눈금 하나로 둘 다 딱 맞게 쟀어!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 12,
+          "shaded": 9,
+          "label": "설탕 3/4 = 9/12"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 12,
+          "shaded": 2,
+          "label": "버터 1/6 = 2/12"
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚",
+        "🥛"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "레시피 다음 줄은 우유야. 넉넉히 넣어야 촉촉하대.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "콩이와 팥이가 같은 크기 우유병을 하나씩 꺼냈다.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚",
+        "🥛"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "'내 병에 우유가 더 많아!' '아니거든, 내 병이 더 많아!'",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "콩이 병엔 1/2병, 팥이 병엔 3/4병 남았네.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_shop_kitchen",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚",
+        "🥛"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "병 크기는 똑같으니까 남은 양만 비교하면 돼.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "1/2병과 3/4병 중 더 많은 쪽은 {{q2}}병!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_shop_front",
+      "effect": "sparkle",
+      "sfx": [],
+      "props": [
+        "🧚",
+        "🧚",
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "'케이크 완성! 도와줘서 고마워요!' 요정들이 별 조각을 건넸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "별 조각이다! 다음 손님도 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "integer",
+      "operation": "lcd",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 3,
+          "den": 4
+        },
+        {
+          "whole": 0,
+          "num": 1,
+          "den": 6
+        }
+      ],
+      "answer": {
+        "whole": 12,
+        "num": 0,
+        "den": 1
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_shop_kitchen",
+            "effect": "sparkle",
+            "sfx": [
+              "사르륵"
+            ],
+            "props": [
+              "🧚",
+              "🧚"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "사르륵! 계량컵에 가느다란 눈금이 쫙 생겼다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "봤지? 눈금 마법도 문제없다고!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_shop_kitchen",
+            "effect": "shake",
+            "sfx": [
+              "삐뚤빼뚤"
+            ],
+            "props": [
+              "🧚",
+              "🧚"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "삐뚤빼뚤! 눈금이 생겼는데 3/4컵 자리에 선이 없다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "어라? 설탕을 어디까지 부어야 하지?",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🧚",
+              "🧚"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "칸 수가 4로도 6으로도 나누어떨어져야 해.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "4의 배수와 6의 배수를 차례로 적어 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "4의 배수는 4, 8, 12, 16… 6의 배수는 6, 12, 18…",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "둘 다에 있는 가장 작은 수는 12야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "설탕 3/4컵"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 1,
+                "label": "버터 1/6컵"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "12칸으로 나누면 3/4은 9칸, 1/6은 2칸이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "아하! 가장 작은 공통분모는 12구나!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 9,
+                "label": "3/4 = 9/12"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 12,
+                "shaded": 2,
+                "label": "1/6 = 2/12"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "max",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 1,
+          "den": 2
+        },
+        {
+          "whole": 0,
+          "num": 3,
+          "den": 4
+        }
+      ],
+      "answer": {
+        "whole": 0,
+        "num": 3,
+        "den": 4
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_shop_kitchen",
+            "effect": "sparkle",
+            "sfx": [
+              "콸콸"
+            ],
+            "props": [
+              "🧚",
+              "🥛"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "팥이 우유를 반죽에 콸콸 붓자 반죽이 부드러워졌다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1/2은 2/4니까 3/4이 더 많아. 정확해!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 2,
+                "label": "콩이 1/2 = 2/4"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "팥이 3/4"
+              }
+            ]
+          },
+          {
+            "id": "q2_correct_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🧚",
+              "🧚"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "콩이가 입을 삐죽 내밀었다. '다음 케이크는 내 우유로!'",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "좋아, 다음엔 콩이 우유부터 쓰자!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_shop_kitchen",
+            "effect": "shake",
+            "sfx": [
+              "끼익"
+            ],
+            "props": [
+              "🧚",
+              "🧚"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "우유가 모자라 반죽이 돌처럼 굳었다. 거품기가 끼익 멈췄다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "으악, 거품기가 반죽에 꽂혀 버렸어!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/2과 3/4은 조각 크기가 달라서 바로 비교하기 어려워.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "분모를 4로 같게 맞춰서 다시 비교해 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/2을 분모가 4인 분수로 바꾸면 2/4야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "이제 2/4와 3/4을 비교하면 돼.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "1/2"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 2,
+                "label": "2/4"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_shop_kitchen",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🧚",
+              "🧚",
+              "🥛"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2/4보다 3/4이 한 칸 더 많지? 더 많은 쪽은 3/4!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 팥이 우유 3/4병을 넣자!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 2,
+                "label": "콩이 2/4병"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 4,
+                "shaded": 3,
+                "label": "팥이 3/4병"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

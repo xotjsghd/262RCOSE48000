@@ -1,0 +1,1155 @@
+{
+  "schema_version": "1.0",
+  "id": "g5s2-mul-001",
+  "unit": "g5s2_frac_mul",
+  "genre": "school_mischief",
+  "title": "청팀 응원 준비 대작전",
+  "summary": "운동회 전날, 파이네 모둠이 청팀 응원 머리띠 4개를 만들고 만국기 줄 4줄을 건다. 필통 뒤에 숨은 루트와 함께 길이를 구해 준비를 마친다.",
+  "meta": {
+    "author": "llm",
+    "model": "claude-opus-5-5",
+    "prompt_version": "gen-v8"
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_school_classroom",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🎒"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "견습 모험가 파이가 사람들의 초등학교로 체험학습을 왔다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "난 가방 속에 숨어서 따라왔어. 정령인 걸 들키면 큰일이야!",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_school_classroom",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🎒",
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "가방 속 별 조각은 파이가 누군가를 도울 때마다 반짝인다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "오늘도 잔뜩 도와서 반짝반짝하게 만들 거야!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_school_classroom",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "운동회 전날, 선생님이 파이네 모둠에 청팀 응원 준비를 맡기셨다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "머리띠 4개 만들고, 만국기 줄 4줄 걸기! 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c04",
+      "background": "bg_school_classroom",
+      "effect": "shake",
+      "sfx": [
+        "덜덜"
+      ],
+      "props": [
+        "🧒",
+        "✏️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "덜덜… 저 친구가 날 봤어! 들켰나 봐!",
+          "style": "shout"
+        },
+        {
+          "speaker": "hero",
+          "text": "아니야, 루트. 지우개 찾는 중이야.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c05",
+      "background": "bg_school_classroom",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "선생님이 리본 한 뭉치를 주셨다. 머리띠 하나에 2/3m씩 든다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "4개 만들 리본을 한 번에 풀려면 모두 몇 m인지 알아야겠네.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 2,
+          "label": "머리띠 하나 2/3m"
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "background": "bg_school_classroom",
+      "effect": "bounce",
+      "sfx": [
+        "짝짝",
+        "빙글"
+      ],
+      "props": [
+        "🧒",
+        "🪄",
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "친구들이 마술쇼라며 짝짝 박수 치자, 파이가 지팡이를 빙글 돌렸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "이 눈금 지팡이는 외친 길이만큼 리본을 풀어 줘!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_school_classroom",
+      "effect": "shake",
+      "sfx": [
+        "툭",
+        "움찔"
+      ],
+      "props": [
+        "🪄",
+        "✏️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "그러다 지팡이를 놓쳐 루트가 숨은 필통을 툭 쳤다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "움찔! 하마터면 들킬 뻔했잖아…",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_school_classroom",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "근데 2/3m씩 4개면 모두 몇 m인지 어떻게 구해?",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "2/3m를 4번 더하는 거니까 2/3 × 4로 구하면 돼.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 2,
+          "label": "머리띠 하나 2/3m"
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "background": "bg_school_classroom",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪄",
+        "🎀"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "2/3m씩 4개니까 리본은 모두 {{q1}}m!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 2,
+          "label": "머리띠 하나 2/3m"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "머리띠를 다 만들자, 선생님이 큰 상자를 들고 오셨다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "선생님, 그 상자엔 뭐가 들었어요?",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🧑‍🏫",
+        "📦",
+        "🎌"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "상자 안에는 알록달록한 만국기 깃발이 가득했다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "“깃발을 줄에 꿰어 걸자. 한 줄에 1 1/2m씩, 4줄이야.”",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🎌",
+        "🪄"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "지팡이로 뽑을 줄은 1 1/2m씩 4줄이야.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "줄이 모자라면 깃발을 다 못 걸어. 잘 생각해!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 2,
+          "label": "1m"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "1/2m"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "background": "bg_school_playground",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪄",
+        "🎌"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "1 1/2m씩 4줄이니까 줄은 모두 {{q2}}m!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 2,
+          "label": "1m"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "1/2m"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "background": "bg_school_playground",
+      "effect": "sparkle",
+      "sfx": [
+        "펄럭",
+        "반짝"
+      ],
+      "props": [
+        "🧒",
+        "🎌",
+        "🎒"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "만국기가 펄럭! 친구들이 '청팀 응원석 최고다!' 하며 감탄했다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "가방 속 별 조각이 반짝여! 얼른 가방 닫아!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "fraction",
+      "operation": "mul",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 2,
+          "den": 3
+        },
+        {
+          "whole": 4,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 2,
+        "num": 2,
+        "den": 3
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_school_classroom",
+            "effect": "sparkle",
+            "sfx": [
+              "스르륵"
+            ],
+            "props": [
+              "🎀",
+              "🪄"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "리본이 스르륵, 딱 2 2/3m만큼 풀렸다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "좋아, 자르는 건 네가 해. 똑같이 4등분!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_correct_2",
+            "background": "bg_school_classroom",
+            "effect": "bounce",
+            "sfx": [
+              "짝짝"
+            ],
+            "props": [
+              "🧒",
+              "🎀"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "머리띠 4개가 꼭 맞게 완성! 친구들이 짝짝 박수를 쳤다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "봤지? 마술쇼 대성공이라고!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_school_classroom",
+            "effect": "shake",
+            "sfx": [
+              "둘둘"
+            ],
+            "props": [
+              "🎀"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "리본 길이가 맞지 않아 우왕좌왕하다 파이가 리본에 둘둘 감겼다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "어라? 나 지금 선물 상자 된 거야?",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_school_classroom",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2/3m씩 4개는 2/3를 4번 더한 것과 같아.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "분모는 그대로 두고, 분자 2에 4를 곱해 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 2,
+                "label": "머리띠 하나 2/3m"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_school_classroom",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "2/3를 4번 더하면 1/3 조각이 2개씩 4번 모여.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "그래서 2/3 × 4 = 8/3이야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 2,
+                "label": "머리띠 하나 2/3m"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_school_classroom",
+            "effect": "flash",
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "8/3은 3/3이 2개, 2/3가 남으니까 2 2/3야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 리본은 모두 2 2/3m!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 3,
+                "label": "1m"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 3,
+                "label": "1m"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 2,
+                "label": "2/3m"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "mul",
+      "operands": [
+        {
+          "whole": 1,
+          "num": 1,
+          "den": 2
+        },
+        {
+          "whole": 4,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 6,
+        "num": 0,
+        "den": 1
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_school_playground",
+            "effect": "sparkle",
+            "sfx": [
+              "쭉"
+            ],
+            "props": [
+              "🪄",
+              "🎌"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "지팡이가 실타래에서 줄을 쭉, 딱 6m 뽑아 주었다!",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "이제 4줄로 나눠서 깃발을 꿰자.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_correct_2",
+            "background": "bg_school_playground",
+            "effect": "bounce",
+            "sfx": [
+              "펄럭"
+            ],
+            "props": [
+              "🧒",
+              "🎌"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "만국기 4줄이 응원석에 팽팽하게 걸려 펄럭였다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "짠! 이 몸이 만든 청팀 응원석이라고!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_school_playground",
+            "effect": "shake",
+            "sfx": [
+              "쿵"
+            ],
+            "props": [
+              "🎌"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "줄 길이가 맞지 않아 당기다가 파이가 깃발 더미에 쿵 주저앉았다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "그래도 깃발 방석이라 폭신하네…",
+                "style": "thought"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_school_playground",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1 1/2은 1과 1/2이야. 둘 다 4번씩 모아야 해.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1에도, 1/2에도 4를 곱해서 더해 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 2,
+                "label": "1m"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "1/2m"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_school_playground",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1은 2/2니까, 1 1/2을 가분수로 바꾸면 3/2이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "3/2 × 4는 분자에 4를 곱해서 12/2야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 2,
+                "label": "1 = 2/2"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "1/2"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_school_playground",
+            "effect": "flash",
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1m 4개는 4m, 1/2m 4개는 2m. 더하면 6m야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 줄은 모두 6m!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 2,
+                "label": "1/2m 2개 = 1m"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 2,
+                "label": "1/2m 2개 = 1m"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

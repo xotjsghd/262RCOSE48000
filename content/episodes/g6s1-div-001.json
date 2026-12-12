@@ -1,0 +1,1002 @@
+{
+  "schema_version": "1.0",
+  "id": "g6s1-div-001",
+  "unit": "g6s1_frac_div",
+  "genre": "dungeon_adventure",
+  "title": "조각의 미궁: 똑같이 나눠야 열리는 보물 방",
+  "summary": "보물 방 앞에 선 파이와 루트. 별빛 모래를 세 상자에 똑같이 나눠 문을 열고, 기름을 두 등불에 똑같이 나눠 캄캄한 방을 밝힌다.",
+  "meta": {
+    "author": "human",
+    "model": null,
+    "prompt_version": null
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_dungeon_gate",
+      "effect": "bounce",
+      "sfx": [],
+      "props": [
+        "🚪",
+        "🗺️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "조각의 미궁 깊은 곳, 금빛 문이 달린 보물 방 앞.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "이 안에 별 조각이 있대! 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "📦",
+        "📦",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "문 앞에 별빛 모래 4kg 자루와 빈 상자 3개가 놓여 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "벽 글씨야. '모래를 세 상자에 똑같이 나눠 담아라.'",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🥄",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "국자로 대충 퍼 담으면 되지!",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "안 돼! 이 마법 국자는 외친 양만큼만 퍼 담는대.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c04",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🥄",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "4kg을 3상자에 나누면… 4 ÷ 3은 딱 안 떨어지는데?",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "딱 안 떨어져도 똑같이 나눠야 문이 열려.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c05",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🥄",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "4kg을 3상자에 똑같이 나누면, 한 상자에 {{q1}}kg!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c06",
+      "background": "bg_dungeon_gate",
+      "effect": null,
+      "sfx": [
+        "끼이익"
+      ],
+      "props": [
+        "🚪"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "끼이익… 금빛 문이 천천히 열렸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "보물 방이다!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "그런데 방 안이 캄캄해서 아무것도 보이지 않았다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "내 불빛으론 코앞밖에 안 보여…",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🏮",
+        "🏮",
+        "🛢️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "벽에 빈 등불 2개와 기름 1/3통이 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "등불을 켜면 되겠다! 기름을 부어 보자.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 1,
+          "label": "기름 1/3통"
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🏮",
+        "🏮",
+        "🛢️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "잠깐! 두 등불에 똑같이 나눠 부어야 둘 다 오래 켜져.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "한쪽만 적으면 그쪽이 먼저 꺼지겠네.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🏮",
+        "🏮",
+        "🛢️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "기름 1/3통을 등불 2개에 똑같이 나누면, 하나에 {{q2}}통!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 3,
+          "shaded": 1,
+          "label": "기름 1/3통"
+        }
+      ]
+    },
+    {
+      "id": "c11",
+      "background": "bg_dungeon_hall",
+      "effect": "sparkle",
+      "sfx": [
+        "화르륵"
+      ],
+      "props": [
+        "🏮",
+        "🏮"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "화르륵! 두 등불이 환하게 켜졌다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "와, 이제 방이 다 보여!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_dungeon_hall",
+      "effect": "sparkle",
+      "sfx": [
+        "반짝"
+      ],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "불빛 아래, 보물 상자 위에서 별 조각이 반짝였다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "찾았다! 별 조각!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c13",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "내 불빛도 사실 꽤 밝았다고…",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "코앞만 비춘다고 한 건 누구더라?",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "fraction",
+      "operation": "div",
+      "operands": [
+        {
+          "whole": 4,
+          "num": 0,
+          "den": 1
+        },
+        {
+          "whole": 3,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 1,
+        "num": 1,
+        "den": 3
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_dungeon_gate",
+            "effect": "sparkle",
+            "sfx": [],
+            "props": [
+              "📦",
+              "📦",
+              "📦"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "국자가 상자마다 모래를 1 1/3kg씩 똑같이 퍼 담았다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "4 ÷ 3 = 4/3 = 1 1/3. 정확해!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_dungeon_gate",
+            "effect": "shake",
+            "sfx": [
+              "와르르"
+            ],
+            "props": [
+              "🥄",
+              "📦"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "와르르! 국자가 모래를 한 상자에만 몽땅 쏟았다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "한 상자만 모래 산이 됐잖아!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_dungeon_gate",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1kg을 3상자에 나누면 한 상자에 1/3kg이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "4kg이면 1/3kg이 몇 개인지 세어 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 1,
+                "label": "1kg ÷ 3 = 1/3kg"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_dungeon_gate",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1kg을 3으로 나누면 한 상자에 1/3kg씩이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "4kg이니까 1/3kg이 4개, 4/3kg이 돼.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 1,
+                "label": "1kg ÷ 3 = 1/3kg"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_dungeon_gate",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "4/3 = 3/3 + 1/3, 그러니까 1 1/3kg이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 한 상자에 1 1/3kg!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 3,
+                "label": "3/3 = 1"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 1,
+                "label": "1/3"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "div",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 1,
+          "den": 3
+        },
+        {
+          "whole": 2,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 0,
+        "num": 1,
+        "den": 6
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_dungeon_hall",
+            "effect": "sparkle",
+            "sfx": [
+              "쪼르륵"
+            ],
+            "props": [
+              "🏮",
+              "🏮"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "쪼르륵! 두 등불에 기름이 1/6통씩 똑같이 담겼다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1/3 ÷ 2 = 1/6. 정확해!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 1,
+                "label": "등불 하나 1/6통"
+              }
+            ]
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_dungeon_hall",
+            "effect": "shake",
+            "sfx": [
+              "콸콸"
+            ],
+            "props": [
+              "🏮",
+              "🛢️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "콸콸! 기름이 한 등불에만 넘치고 다른 등불은 텅 비었다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "한쪽만 활활, 한쪽은 깜깜하네…",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/3을 2로 나누는 건 한 칸을 다시 반으로 자르는 거야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1/3 = 2/6로 바꾸면 나누기 쉬워!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 1,
+                "label": "1/3"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 2,
+                "label": "2/6"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/3 = 2/6. 2/6를 2로 나누면 1/6이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "나누기 2는 1/2을 곱하는 것과 같아.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 3,
+                "shaded": 1,
+                "label": "1/3"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 2,
+                "label": "1/3 = 2/6"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1/3 ÷ 2 = 1/3 × 1/2 = 1/6.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 등불 하나에 1/6통!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 1,
+                "label": "1/6"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

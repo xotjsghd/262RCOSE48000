@@ -16,7 +16,7 @@ wrong answer before trying again.
 | `engine/` | Episode schema, misconception rules, grading, checks, LLM generation | Taesun |
 | `backend/` | FastAPI API, DB, auth, generation jobs | Sangho |
 | `frontend/` | Next.js student and admin screens | Can |
-| `content/` | Sample episode (full and student view) | Taesun |
+| `content/` | Sample episode (full and student view), demo episodes, learning path (`path.json`) | Taesun |
 | `docs/` | Decisions, API, generated JSON Schema | everyone |
 
 ## Requirements
@@ -59,7 +59,7 @@ Do not commit the resulting `.env`.
 cd backend
 uv sync --locked
 uv run python -m mathtoon_backend init-db       # create the initial SQLite tables
-uv run python -m mathtoon_backend seed          # accounts + checked, published sample; repeatable
+uv run python -m mathtoon_backend seed          # accounts + checked, published sample and demo episodes; repeatable
 uv run uvicorn mathtoon_backend.app:create_app --factory --host 0.0.0.0 --port 8000
 ```
 

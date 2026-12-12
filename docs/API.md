@@ -44,11 +44,17 @@ Student endpoints need role `student`; `/admin/*` needs role `admin`.
 
 ### `GET /catalog`
 
-Units and genres for the selection screens. Both student and admin accounts can access this endpoint.
+Units and genres (labels for screens and the admin generation form). Both student and admin
+accounts can access this endpoint. Students reach episodes through `GET /path`.
 
 ```json
 {
-  "units":  [ { "id": "g5s1_frac_add_sub", "label": "5-1 분수의 덧셈과 뺄셈" } ],
+  "units": [
+    { "id": "g5s1_frac_equiv", "label": "5-1 약분과 통분" },
+    { "id": "g5s1_frac_add_sub", "label": "5-1 분수의 덧셈과 뺄셈" },
+    { "id": "g5s2_frac_mul", "label": "5-2 분수의 곱셈" },
+    { "id": "g6s1_frac_div", "label": "6-1 분수의 나눗셈" }
+  ],
   "genres": [
     { "id": "dungeon_adventure", "label": "던전 어드벤처" },
     { "id": "magic_shop", "label": "신비한 가게" },
@@ -86,6 +92,8 @@ Published episodes only. Both filters optional.
 ```
 
 `episode` is `Episode.to_student()`: no `meta`, no `answer`, no misconception `value`.
+Each question also carries `expression` (the formula with its blank, e.g. `"2/3 = □/12"`) and
+`instruction` (the task line, e.g. `"□ 안에 알맞은 수를 써넣으세요."`), made by code.
 See [`docs/schema/student_episode.schema.json`](schema/student_episode.schema.json).
 404 if the episode is not published.
 
@@ -97,6 +105,9 @@ Starts a play of the current published version. Call it every time the student (
 // 201
 { "play_id": "8f3c...", "episode_id": "g5s1-dungeon-001", "episode_version": 1 }
 ```
+
+409 `lesson_locked` when the episode is a story lesson on the path that is still locked for this
+student. Done lessons and comics outside the path can always be played.
 
 ### `POST /plays/{play_id}/questions/{question_id}/attempts`
 
@@ -134,20 +145,152 @@ Every non-invalid attempt is stored with the raw input, result, rule, and attemp
 
 ```json
 // 200
-{ "play_id": "8f3c...", "completed_at": "2026-11-03T10:15:00Z" }
+{ "play_id": "8f3c...", "completed_at": "2026-11-03T10:15:00Z", "reward": { /* Reward */ } }
 ```
 
 409 `questions_unresolved` if any question has not reached `continue` or `explanation`.
-Repeating completion returns the original timestamp. Grading uses the episode snapshot captured
-when the play started, including when an admin has since edited the episode.
+Repeating completion returns the original timestamp and the same reward. Grading uses the episode
+snapshot captured when the play started, including when an admin has since edited the episode.
+
+`reward` is set when the episode is a story lesson on the path (else `null`); `perfect` means
+every question was right on the first try:
+
+```json
+{
+  "lesson_id": "addsub-1",
+  "xp_earned": 15,                    // lesson_xp, + perfect_bonus_xp when perfect
+  "perfect": true,
+  "star_piece": false,                // this lesson finished its unit for the first time
+  "progress": { /* ProgressSummary, after this lesson */ }
+}
+```
 
 ### `GET /me/progress`
 
 ```json
 {
+  "xp_total": 65,
+  "xp_today": 25,
+  "daily_goal_xp": 30,
+  "streak_days": 3,                   // Korean days (KST) in a row with a finished lesson
+  "star_pieces": 1,                   // finished units; 4 make the whole star
   "completed_episodes": [ { "episode_id": "g5s1-dungeon-001", "completed_at": "2026-11-03T10:15:00Z" } ]
 }
 ```
+
+The first five fields are the `ProgressSummary` used in `/path` and in rewards. The streak counts
+back from today, or from yesterday when nothing is finished yet today.
+
+## Learning path
+
+The path (units, lessons, XP numbers) is [`content/path.json`](../content/path.json), checked at
+startup by the engine (`mathtoon_engine.path`). Rules are in DECISIONS §15.
+
+### `GET /path`
+
+```json
+{
+  "units": [
+    {
+      "id": "g5s1_frac_equiv", "grade": 5, "title": "약분과 통분", "label": "5-1 약분과 통분",
+      "genre": "magic_shop", "standards": ["6수01-06", "6수01-07"], "star_piece": false,
+      "lessons": [
+        { "id": "equiv-1", "type": "story", "title": "골렘 손님과 ...", "episode_id": "g5s1-equiv-001",
+          "count": null, "state": "done" },
+        { "id": "equiv-2", "type": "practice", "title": "크기가 같은 분수와 약분", "episode_id": null,
+          "count": 5, "state": "open" }
+      ]
+    }
+  ],
+  "coming_soon": [ { "grade": 5, "title": "소수의 곱셈" } ],
+  "continue_lesson_id": "equiv-2",
+  "progress": { /* ProgressSummary */ }
+}
+```
+
+- `type`: `story` (a comic; play it with `/episodes/{episode_id}/plays`), `practice`, `challenge`.
+- `state`: `done | open | locked`. The first lesson of every unit is open; the next opens when the
+  one before is done. A story whose comic is not published stays `locked` (title "준비 중인 만화")
+  and does not block the lessons after it.
+- `continue_lesson_id`: the next open lesson in the unit played last, else the first open lesson;
+  `null` when everything is done.
+
+### `POST /lessons/{lesson_id}/practice`
+
+Starts a practice or challenge lesson with new numbers every time. One run at a time: the
+student's unfinished runs (e.g. a closed tab) are deleted first.
+
+```json
+// 201
+{
+  "practice_id": "c41a...",
+  "lesson_id": "equiv-2",
+  "type": "practice",
+  "title": "크기가 같은 분수와 약분",
+  "problems": [
+    { "id": "p1", "kind": "equiv_up", "operation": "to_den",
+      "operands": [ { "whole": 0, "num": 2, "den": 3 }, { "whole": 12, "num": 0, "den": 1 } ],
+      "input_type": "integer", "instruction": "□ 안에 알맞은 수를 써넣으세요.", "expression": "2/3 = □/12" }
+  ]
+}
+```
+
+| HTTP | `code` | When |
+|---|---|---|
+| 404 | `not_found` | unknown lesson |
+| 409 | `not_a_practice` | a story lesson |
+| 409 | `lesson_locked` | the lesson is locked for this student |
+
+### `POST /practice/{practice_id}/problems/{problem_id}/attempts`
+
+Same request body as play attempts. A problem gets at most two counted tries.
+
+```json
+// 200, first try wrong: the answer and steps now, the problem is asked again at the end
+{
+  "result": "generic", "rule": null, "invalid_reason": null, "attempt_no": 1,
+  "next": "retry_later",              // continue | retry_later | null (invalid)
+  "answer": { "whole": 8, "num": 0, "den": 1 },
+  "steps": [ { "text": "분모를 보면 3 × 4 = 12", "diagrams": [] } ]
+}
+```
+
+`next` is `continue` after a right answer or a second wrong one; `answer` and `steps` come with
+every counted try. Invalid input returns `next: null` and is not stored.
+
+| HTTP | `code` | When |
+|---|---|---|
+| 404 | `not_found` | unknown problem |
+| 409 | `problem_already_resolved` | the problem already got `continue` |
+| 409 | `practice_completed` | the practice is completed |
+
+### `DELETE /practice/{practice_id}`
+
+The student leaves before the end: the run and its attempts are deleted (nothing is saved).
+204 with no body. 409 `practice_completed` for a finished run; 404 / 403 as for attempts.
+
+### `POST /practice/{practice_id}/complete`
+
+```json
+// 200
+{ "practice_id": "c41a...", "completed_at": "...", "correct_first": 4, "total": 5, "reward": { /* Reward */ } }
+```
+
+409 `problems_unresolved` until every problem got `continue`. Repeating returns the same reward.
+
+### `POST /speech/parse`
+
+Reads what the browser's speech recognizer heard as answer boxes (student or admin).
+
+```json
+// request: recognizer alternatives, best first (1–10, each ≤ 200 characters)
+{ "texts": ["삼분의 이", "3분의 2"], "input_type": "fraction" }
+// 200
+{ "heard": "삼분의 이", "answer": { "whole": "", "num": "2", "den": "3" } }
+```
+
+`answer` is `null` when no alternative reads as a number; `heard` is then the first alternative.
+The client fills the boxes; the student still presses 확인.
 
 ## Admin
 
@@ -155,15 +298,19 @@ when the play started, including when an admin has since edited the episode.
 
 ```json
 // request
-{ "unit": "g5s1_frac_add_sub", "genre": "dungeon_adventure", "question_count": 2, "notes": "물약 섞기 상황" }
+{ "unit": "g5s2_frac_mul", "genre": "school_mischief", "question_count": 2, "notes": "운동회 상황",
+  "kinds": ["mul_proper_nat", "mul_mixed_nat"] }
 // 202
 { "job_id": "j_01...", "episode_id": "g5s1-dungeon-002", "status": "running" }
 ```
 
-`question_count` (1–3, default 2) and `notes` are optional. The backend assigns `episode_id`,
-creates the episode with status `generating`, and runs `generate_episode` in the background.
-Generated IDs use `g5s1-dungeon-` for dungeon adventure, `g5s1-shop-` for magical shop,
-and `g5s1-school-` for school mischief, followed by a unique suffix.
+`question_count` (1–3, default 2), `notes` (≤ 600 characters) and `kinds` are optional. `kinds` gives one problem kind
+per question (each must belong to the unit, see CURRICULUM.md); without it the unit's default plan
+is used. 422 `validation_error` if a kind is from another unit or the count does not match.
+The backend assigns `episode_id`, creates the episode with status `generating`, and runs
+`generate_episode` in the background. IDs come from `schema.episode_id_prefix` plus a unique
+suffix: `g5s1-equiv-`, `g5s2-mul-`, `g6s1-div-`; 덧셈과 뺄셈 keeps `g5s1-dungeon-`, `g5s1-shop-`,
+`g5s1-school-` by genre.
 
 409 `budget_exceeded` when total LLM cost has reached `LLM_BUDGET_USD`.
 

@@ -30,6 +30,8 @@ note in the group chat.
 
 After the MVP (v1.4): two more genres (§4), cut effects, sound effects, and bubble styles (§5),
 and up to 20 main-story cuts. v1.5: a gag-tone prompt and one demo episode per genre (§10).
+v1.6 (contest plan A): four fraction units for grades 5–6 on a learning path with code-made
+practice lessons, XP, streaks, star pieces, and spoken answers (§15). Rewards are now in scope.
 
 ## 3. Repository and conventions
 
@@ -104,6 +106,7 @@ Episode
 ├─ cuts[]          main story in reading order
 └─ questions[]     in the order their blanks appear
    ├─ id "q1", input_type, operation, operands[2], answer          (answer never sent to students)
+   │  └─ student view adds expression ("2/3 = □/12") and instruction (task line), made by code
    ├─ misconceptions[]  rule, value (never sent to students), cuts[]
    └─ correct / generic / explanation   { cuts[] }
 
@@ -140,13 +143,25 @@ Blanks and placeholders
 - At most one blank per cut. Branch scenes never contain blanks.
 - A `narrator` bubble is a caption box with no tail. Any other speaker must be in the cut's `characters`.
 
+Operations (v1.6). Operands are always two `FractionValue`s; a natural number is `whole = n, num = 0, den = 1`.
+
+| `operation` | Meaning | `input_type` | `expression` |
+|---|---|---|---|
+| `add`, `sub` | a ± b | fraction | `1/2 + 1/3 = □` |
+| `mul`, `div` | a × b, a ÷ b | fraction | `2/5 × 3 = □`, `3 ÷ 4 = □` |
+| `to_den` | a = □/b → a × b (크기가 같은 분수, 약분) | integer | `2/3 = □/12` |
+| `lcd` | smallest common denominator of a, b | integer | `1/4, 1/6` (+ instruction) |
+| `max` | the larger of a, b | fraction | `3/4, 5/6` (+ instruction) |
+
+Check `input_type_mismatch` (error) keeps `input_type` equal to the operation's.
+
 Layout limits
 
 | Limit | Enforced by |
 |---|---|
 | ≤2 bubbles, ≤3 characters, ≤3 diagrams, ≤3 props, ≤2 sfx (≤6 chars each) per cut | schema |
 | ≤40 characters per bubble (placeholders not counted) | checks |
-| 8–20 main-story cuts | checks |
+| 8–20 main-story cuts (the prompt asks for 10–12 since `gen-v7`) | checks |
 
 ## 6. Assets
 
@@ -171,6 +186,9 @@ Layout limits
 
 ## 7. Misconception rules
 
+Rules exist for `add` and `sub` only. Questions of other operations have an empty
+`misconceptions` list (no warning); a wrong answer plays `generic`.
+
 Notation: `a = w1 n1/d1`, `b = w2 n2/d2`, `L = lcm(d1, d2)`, `n1' = n1·L/d1`, `n2' = n2·L/d2`.
 A rule is **not applicable** to a question when its conditions fail; it is then left out of `misconceptions`.
 
@@ -191,8 +209,13 @@ Number generation (code, not the LLM)
 
 - Results are never negative or zero. Denominators from {2, 3, 4, 5, 6, 8, 9, 10, 12}, two different
   ones per problem, operands in lowest terms, `L ≤ 24` (fraction bar limit).
-- Problem kinds per question count (`rules.UNIT_PLANS`): 1 → proper + proper;
+- Problem kinds per question count (`rules.UNIT_PLANS`) for 덧셈과 뺄셈: 1 → proper + proper;
   2 → proper + proper, mixed − mixed with borrowing; 3 → adds mixed + mixed in the middle.
+  Other units: 약분과 통분 `equiv_up` / + `equiv_down` / `equiv_up, common_den, compare`;
+  곱셈 `mul_proper_nat` / + `mul_proper_proper` / + `mul_mixed_mixed`;
+  나눗셈 `div_proper_nat` / `div_nat_nat, div_proper_nat` / + `div_mixed_nat`.
+  An admin may pick the kinds per question instead (`kinds`, API.md). Every kind and its limits:
+  [CURRICULUM.md](CURRICULUM.md). Every denominator shown (operands, answer, bars) is ≤ 24.
 - Discard the numbers if any two values among {answer, applicable rule values} are equal,
   because the student's misconception could not be identified.
 - Each question needs at least one applicable rule, and the rule its kind exists to catch
@@ -212,6 +235,8 @@ Number generation (code, not the LLM)
 5. Value = `whole + num/den`. Equal to the answer → `correct`. Unreduced and improper fractions count (2/4 = 1/2, 7/6 = 1 1/6).
 6. Otherwise the first misconception whose value is equal → `misconception` with its rule.
 7. Otherwise → `generic`.
+
+Practice problems use `grade_value(input_type, answer, raw)`: the same steps 1–5, then `generic`.
 
 ## 9. Learning flow
 
@@ -330,6 +355,7 @@ Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `
 | warning | `explanation_without_diagram` | the explanation has no fraction bar |
 | warning | `operands_not_mentioned` | an operand is not written in the story before its blank |
 | warning | `copied_example_line` | LLM episodes only: a bubble repeats a line from the prompt examples or the sample (spacing and punctuation ignored, 5+ letters) |
+| warning | `fraction_particle` | a particle right after a fraction does not match how it is read: a/b is read "b분의 a", so it follows the last sound of a (1/2을, 2/3를, 5/8야); a unit in between (1/2m를) is not checked |
 
 Engine modules and CLI
 
@@ -360,6 +386,9 @@ uv run python -m mathtoon_engine grade ../content/sample_episode.json q1 --num 2
 | `llm_usage` | job_id, model, calls, input_tokens, output_tokens, cost_usd |
 | `plays` | id, student_id, episode_id, episode_version, episode_snapshot (JSON), started_at, completed_at |
 | `attempts` | id, play_id, question_id, attempt_no, raw_input (JSON), result, rule, created_at |
+| `practice_sessions` | id, student_id, lesson_id, problems (JSON, with answers and steps), started_at, completed_at |
+| `practice_attempts` | id, practice_id, problem_id, attempt_no (1–2), raw_input (JSON), result |
+| `lesson_completions` | id, student_id, lesson_id, source_id (play or practice id, unique), xp, perfect, star_piece, day (KST date), completed_at |
 
 - MVP accounts: one demo student and one admin, created by the seed script. Later, students
   sign in with nickname + PIN only; no other personal data.
@@ -430,7 +459,63 @@ uv run python -m mathtoon_engine compare --models claude-opus-5-5,gemini-3.1-pro
 It writes every episode and a `summary.md` table (pass rate, first-try passes, calls, tokens,
 cost, warnings, time) to `engine/output/compare-<timestamp>/`.
 
-## 15. Change log
+## 15. Learning path (v1.6)
+
+Direction: "Duolingo for grade 5–6 fractions". Short lessons on one path; comics carry the story
+and the misconceptions, practice lessons carry the repetition. Numbers, answers, and steps are made
+by code; no LLM call while learning (§1 holds).
+
+**Path.** [`content/path.json`](../content/path.json), loaded and checked by
+`mathtoon_engine.path` (also `docs/schema/path.schema.json`). Four units in curriculum order,
+five lessons each: story → practice → practice → story → challenge (10 problems). Units that are
+planned but not built are listed as `coming_soon` and shown locked ("곧 열려요").
+
+| Unit | Genre | Comics |
+|---|---|---|
+| `g5s1_frac_equiv` 약분과 통분 | `magic_shop` | `g5s1-equiv-001`, `g5s1-equiv-002` |
+| `g5s1_frac_add_sub` 분수의 덧셈과 뺄셈 | `dungeon_adventure` | `g5s1-dungeon-001`, `g5s1-dungeon-002` |
+| `g5s2_frac_mul` 분수의 곱셈 | `school_mischief` | `g5s2-mul-001`, `g5s2-mul-002` |
+| `g6s1_frac_div` 분수의 나눗셈 | `dungeon_adventure` | `g6s1-div-001`, `g6s1-div-002` |
+
+Episode IDs for new units are `g5s1-equiv-`, `g5s2-mul-`, `g6s1-div-` + suffix (`schema.episode_id_prefix`);
+덧셈과 뺄셈 keeps its genre-based IDs.
+
+**Unlocking.** The first lesson of every unit is open (a grade-6 student starts at grade 6).
+Inside a unit, a lesson opens when the one before is done. A story whose comic is not published
+stays locked and does not block the next lesson. Done lessons can be replayed.
+"이어서 하기" opens the next open lesson in the unit played last, else the first open lesson.
+
+**Practice lessons.** New numbers on every start (`practice.make_practice`: cycles the lesson's
+kinds, no repeated problem). One problem at a time with its instruction and expression; integer
+answers use one box. A wrong first try shows the answer and Root's steps (`steps.solution_steps`,
+fraction bars when ≤ 3 bars fit), and the problem comes back once at the end. A second wrong try
+shows the answer and steps and moves on. Leaving a lesson early saves nothing: the run is deleted
+(`DELETE /practice/{id}`), and starting a practice also deletes the student's unfinished runs.
+Story lessons that are still locked cannot be played (`409 lesson_locked`).
+
+**Rewards.**
+
+| Item | Rule |
+|---|---|
+| XP | lesson done +10 (`lesson_xp`); no wrong answer +5 (`perfect_bonus_xp`). A replay earns XP again. One play or practice run is rewarded once. |
+| Daily goal | 30 XP (`daily_goal_xp`), per Korean day (KST, UTC+9) |
+| Streak | Korean days in a row with at least one finished lesson; today not played yet keeps yesterday's streak |
+| Star pieces | one per unit whose available lessons are all done, given once; four make the Whole Star (온전한 별) |
+
+Story lessons are rewarded through `POST /plays/{id}/complete` (`reward`); "perfect" means every
+question right on the first try.
+
+**Spoken answers.** The browser's speech recognizer (Korean, up to 5 alternatives) hears the
+student; `POST /speech/parse` reads the alternatives into answer boxes (`speech.parse_spoken`:
+Sino-Korean and native numbers, digits, "분의", 과/와/하고, slashes, trailing particles). The boxes
+are filled and the student still presses 확인. No recognizer → no microphone button.
+
+**Sounds.** Correct, wrong, lesson-done, and star sounds are synthesized with WebAudio (no files);
+the mute switch is stored on the device.
+
+**Not built:** hearts, leagues, gems, notifications, reminders.
+
+## 16. Change log
 
 - **v1.0** (shared in the group chat): principles, scope, layout, episode structure, assets, pipeline, roles.
 - **v1.1** (this document): unit/genre IDs; positions `left/center/right`; `narrator` speaker;
@@ -448,3 +533,20 @@ cost, warnings, time) to `engine/output/compare-<timestamp>/`.
 - **v1.5**: prompt `gen-v5` with a tone guide and gag example scenes (§10); warning
   `copied_example_line`; sample dialogue rewritten in that tone (same cuts, numbers, and blanks);
   demo episodes in `content/episodes/`; curriculum map in [CURRICULUM.md](CURRICULUM.md).
+- **v1.6** (contest plan A): units `g5s1_frac_equiv`, `g5s2_frac_mul`, `g6s1_frac_div`;
+  operations `mul`, `div`, `to_den`, `lcd`, `max` (§5) and 15 problem kinds; student questions get
+  `expression` and `instruction`; check `input_type_mismatch`; prompt `gen-v7` (10–12 main cuts,
+  per-unit topics); learning path, practice lessons, XP, streak, star pieces, spoken answers (§15);
+  API `GET /path`, practice, `/speech/parse`, rewards on completion, generation `kinds`.
+- **v1.7**: prompt `gen-v8`: story design rules (one goal per episode, the second problem follows
+  from the first, a reason for every number), problem presentation (state the problem right before
+  the blank, no gag in between, the blank line restates the numbers, bars of the given amounts, no
+  "그건 바로… 두둥!" for methods), natural Korean, and an emoji prop for every guest who appears
+  (🧚 🗿 🐈 🧑‍🏫 🧒); `notes` up to 600 characters; fraction bars in a cut stack in one column with
+  equal length so equal amounts line up; demo comics regenerated with hand-designed plots.
+- **v1.8**: prompt `gen-v9`: no calculation method before the blank (only what to find and what
+  goes wrong if the answer is wrong; methods come in the hint and explanation scenes), a one-line
+  setting in the first cut, and the fraction particle rule; warning `fraction_particle`; the first
+  comic of a unit introduces its world (the shattered star and the shop in unit 1, Root hiding at
+  school in unit 3); the map shows each genre's one-line setting on its unit card; the outline
+  format states its 200-character field limits (a test run went over them and needed a retry).

@@ -25,6 +25,7 @@ from mathtoon_engine.llm import (
 )
 from mathtoon_engine.rules import UNIT_PLANS, generate_problems, make_problem
 from mathtoon_engine.schema import (
+    EFFECT_EMOJI,
     GENRE_BACKGROUNDS,
     MAX_BUBBLE_CHARS,
     MAX_MAIN_CUTS,
@@ -374,7 +375,8 @@ def test_episode_prompt_explains_the_new_cut_fields():
     text = prompts.episode_prompt(spec(), problems, outline)
     for value in [*Effect, *BubbleStyle, "sfx"]:
         assert value in text, value
-    assert f"{MAX_MAIN_CUTS}컷" in text
+    low, high = prompts.TARGET_MAIN_CUTS
+    assert f"{low}~{high}컷" in text
 
 
 def test_outline_may_have_a_beat_per_main_cut():
@@ -418,7 +420,7 @@ def test_gag_examples_cover_the_techniques():
     assert {cut.effect for cut in cuts} >= set(Effect)
     assert {bubble.style for cut in cuts for bubble in cut.bubbles} == set(BubbleStyle)
     assert any(not cut.bubbles for cut in cuts)  # a silent sound-effect cut
-    assert sum(bool(cut.sfx) for cut in cuts) >= len(cuts) * 3 // 4
+    assert sum(bool(cut.sfx) for cut in cuts) >= len(cuts) // 2
 
 
 def test_gag_examples_follow_the_content_rules():
@@ -430,6 +432,32 @@ def test_gag_examples_follow_the_content_rules():
             assert banned_words(text) == [], text
             # Numbers come from the problem only, so the examples show none to copy.
             assert not any(ch.isdigit() for ch in text), text
+
+
+def test_gag_examples_say_every_sound_effect():
+    for cut in _gag_cuts():
+        text = " ".join(bubble.text for bubble in cut.bubbles)
+        for word in cut.sfx:
+            assert not cut.bubbles or word in text, (cut.id, word)
+
+
+def test_gag_hint_cut_has_no_sound_effect():
+    mishap = [cuts for title, cuts in prompts.GAG_EXAMPLES if title.startswith("실패 장면")]
+    assert mishap and mishap[0][-1].sfx == []
+
+
+def test_episode_prompt_states_the_staging_rules():
+    problems = generate_problems(UnitId.G5S1_FRAC_ADD_SUB, 2, random.Random(5))
+    outline_request = LLMRequest(
+        task="outline", system="", messages=(), json_schema={}, context={"problems": problems}
+    )
+    outline = Outline.model_validate_json(fake(outline_request))
+    text = prompts.episode_prompt(spec(), problems, outline)
+    rules = text.split("## 형식 규칙")[1].split("## 출력 형식")[0]
+    assert all(emoji in rules for emoji in EFFECT_EMOJI)  # listed as "not props"
+    assert "나레이션이나 대사" in rules
+    assert "힌트" in rules.split("- sfx:")[1]
+    assert prompts.PROMPT_VERSION == "gen-v9"
 
 
 def test_sample_draft_reassembles(sample):

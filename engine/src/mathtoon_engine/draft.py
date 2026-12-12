@@ -10,14 +10,13 @@ import json
 
 from pydantic import BaseModel, ConfigDict, Field
 
-from mathtoon_engine.rules import Problem
+from mathtoon_engine.rules import Problem, input_type_for
 from mathtoon_engine.schema import (
     MAX_MAIN_CUTS,
     SCHEMA_VERSION,
     Cut,
     Episode,
     GenerationSpec,
-    InputType,
     MisconceptionRuleId,
     Scene,
 )
@@ -106,7 +105,7 @@ def assemble_episode(
         questions.append(
             {
                 "id": drafted.id,
-                "input_type": InputType.FRACTION,
+                "input_type": input_type_for(problem.operation),
                 "operation": problem.operation,
                 "operands": [o.model_dump() for o in problem.operands],
                 "answer": problem.answer.model_dump(),

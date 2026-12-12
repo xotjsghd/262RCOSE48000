@@ -1,0 +1,1255 @@
+{
+  "schema_version": "1.0",
+  "id": "g5s1-equiv-001",
+  "unit": "g5s1_frac_equiv",
+  "genre": "magic_shop",
+  "title": "골렘 손님과 다시 자르는 케이크·피자",
+  "summary": "바위 골렘 손님이 파티에 쓸 남은 케이크와 피자를 가져온다. 파이와 루트는 마법 칼 썰썰이로 골렘 마을 크기에 맞게 조각을 다시 자르고 붙인다.",
+  "meta": {
+    "author": "llm",
+    "model": "claude-opus-5-5",
+    "prompt_version": "gen-v8"
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_shop_front",
+      "effect": "sparkle",
+      "sfx": [],
+      "props": [
+        "🌟"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "대마법사가 깨뜨린 '온전한 별'. 그 조각이 세상 곳곳에 흩어졌다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "별 조각을 다 모아서 온전한 별을 되살릴 거야!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "파이는 별 조각을 모으려고 신비한 가게에서 아르바이트를 시작했다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "이상한 손님들이 보수로 별 조각을 준대. 무섭지만 않으면 좋겠는데…",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c03",
+      "background": "bg_shop_front",
+      "effect": "shake",
+      "sfx": [
+        "쿵쿵",
+        "덜덜"
+      ],
+      "props": [],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "가게 밖에서 쿵쿵 커다란 발소리가 울렸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "덜덜… 지진이야! 계산대 밑으로 숨어!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c04",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🗿",
+        "🎂"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "루트, 지진 아니야. 손님 발소리야.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "바위 골렘이 파티에 쓸 케이크 반 판(1/2)을 계산대에 올렸다.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c05",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🗿",
+        "🎂"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "“우리 마을은 한 판을 6조각으로 나눈 크기로 먹어. 잘라 줘!”",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "골렘 친구들은 다 같은 크기로 나눠 먹는구나.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c06",
+      "background": "bg_shop_front",
+      "effect": "bounce",
+      "sfx": [
+        "휙휙"
+      ],
+      "props": [
+        "🗿",
+        "🔪"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "파이가 마법 칼 '썰썰이'를 꺼냈다. 자르기도 붙이기도 하는 칼이다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "휙휙! 썰썰이, 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_shop_front",
+      "effect": "shake",
+      "sfx": [
+        "쏙"
+      ],
+      "props": [
+        "🗿",
+        "🔪"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "썰썰이가 파이 손에서 쏙 빠져나가 칼꽂이로 돌아갔다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "썰썰이는 조각 수를 외쳐야 움직여.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🗿",
+        "🎂"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "케이크 1/2을 6조각짜리 크기로 바꾸면 몇 조각이야?",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "케이크 양은 그대로여야 해. 막대를 봐!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "케이크 1/2판"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 6,
+          "shaded": 0,
+          "label": "6조각짜리 한 판"
+        }
+      ]
+    },
+    {
+      "id": "c09",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🔪",
+        "🎂"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "썰썰이! 케이크 1/2은 6조각 중 {{q1}}조각이야!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 2,
+          "shaded": 1,
+          "label": "케이크 1/2판"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 6,
+          "shaded": 0,
+          "label": "6조각짜리 한 판"
+        }
+      ]
+    },
+    {
+      "id": "c10",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [
+        "킁킁"
+      ],
+      "props": [
+        "🗿",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "골렘 손님이 상자 하나를 더 내밀었다. “피자도 부탁해!”",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "킁킁… 고소한 냄새! 피자다!",
+          "style": "thought"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🗿",
+        "🍕",
+        "📦"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "한 판을 16조각으로 나눈 피자 중 10조각(10/16)이 남아 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "조각이 엄청 작네. 손톱만 해!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 16,
+          "shaded": 10,
+          "label": "남은 피자 10/16"
+        }
+      ]
+    },
+    {
+      "id": "c12",
+      "background": "bg_shop_front",
+      "effect": "shake",
+      "sfx": [
+        "쏙쏙"
+      ],
+      "props": [
+        "🗿",
+        "🍕"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "작은 피자 조각이 골렘 손가락 사이로 쏙쏙 빠져 굴러갔다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "narrator",
+          "text": "“한 판을 8조각으로 나눈 크기면 집을 수 있을 텐데…”",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 16,
+          "shaded": 10,
+          "label": "남은 피자 10/16"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 8,
+          "shaded": 0,
+          "label": "8조각짜리 한 판"
+        }
+      ]
+    },
+    {
+      "id": "c13",
+      "background": "bg_shop_front",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🔪",
+        "🍕"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "이번엔 반대로, 작은 조각을 붙여 크게! 양은 그대로야.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "썰썰이! 피자 10/16은 8조각 중 {{q2}}조각이야!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 16,
+          "shaded": 10,
+          "label": "남은 피자 10/16"
+        },
+        {
+          "type": "fraction_bar",
+          "den": 8,
+          "shaded": 0,
+          "label": "8조각짜리 한 판"
+        }
+      ]
+    },
+    {
+      "id": "c14",
+      "background": "bg_shop_front",
+      "effect": "sparkle",
+      "sfx": [
+        "짠"
+      ],
+      "props": [
+        "🗿",
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "짠! 보수로 별 조각 받았다! 다음 손님도 가 보자고!",
+          "style": "shout"
+        },
+        {
+          "speaker": "buddy",
+          "text": "또 쿵쿵 소리 나면 나 먼저 숨는다.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "integer",
+      "operation": "to_den",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 1,
+          "den": 2
+        },
+        {
+          "whole": 6,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 3,
+        "num": 0,
+        "den": 1
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_shop_front",
+            "effect": "sparkle",
+            "sfx": [
+              "착착"
+            ],
+            "props": [
+              "🗿",
+              "🔪",
+              "🍰"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "썰썰이가 반 판을 착착 잘라 골렘 마을 크기 3조각을 만들었다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "narrator",
+                "text": "골렘이 한 조각을 맛보고 바위 엄지를 척 들었다.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_correct_2",
+            "background": "bg_shop_front",
+            "effect": "bounce",
+            "sfx": [],
+            "props": [
+              "🗿",
+              "🍰"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "hero",
+                "text": "봤지? 썰썰이도 내 말은 딱 듣는다고!",
+                "style": "shout"
+              },
+              {
+                "speaker": "buddy",
+                "text": "아까 칼이 도망간 건 비밀로 해 줄게.",
+                "style": "thought"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_shop_front",
+            "effect": "shake",
+            "sfx": [
+              "휘리릭",
+              "철퍽"
+            ],
+            "props": [
+              "🗿",
+              "🔪",
+              "🎂"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "썰썰이가 휘리릭 돌며 케이크를 엉뚱한 크기로 잘랐다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "철퍽! 생크림이 얼굴에… 앞이 안 보여!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_shop_front",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🗿"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "조각 크기가 골렘 마을 크기랑 안 맞아.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "1/2 막대 아래 6칸 막대에서 몇 칸까지인지 세어 봐.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "케이크 1/2판"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 0,
+                "label": "6조각짜리 한 판"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_shop_front",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "분모 2에 3을 곱하면 6이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "분자 1에도 똑같이 3을 곱해야 크기가 같아.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "1/2"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 0,
+                "label": "6조각짜리 한 판"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_shop_front",
+            "effect": "flash",
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "1 × 3 = 3, 그래서 1/2 = 3/6이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 케이크 1/2은 6조각 중 3조각!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 2,
+                "shaded": 1,
+                "label": "1/2"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 3,
+                "label": "3/6"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_3",
+            "background": "bg_shop_front",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🗿",
+              "🔪",
+              "🍰"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "썰썰이가 반 판을 착착 잘라 골렘 마을 크기로 만들었다.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "integer",
+      "operation": "to_den",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 10,
+          "den": 16
+        },
+        {
+          "whole": 8,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 5,
+        "num": 0,
+        "den": 1
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_shop_front",
+            "effect": "sparkle",
+            "sfx": [
+              "착착"
+            ],
+            "props": [
+              "🔪",
+              "🍕"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "썰썰이가 작은 조각을 두 개씩 착착 붙여 큰 조각 5개를 만들었다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "딱 맞아! 10/16 = 5/8, 양은 그대로야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_correct_2",
+            "background": "bg_shop_front",
+            "effect": "bounce",
+            "sfx": [
+              "번쩍"
+            ],
+            "props": [
+              "🗿",
+              "🍕"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "골렘이 큰 피자 조각을 번쩍 집어 들었다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "narrator",
+                "text": "“양은 그대로인데 집기는 딱 좋아! 고마워!”",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_shop_front",
+            "effect": "shake",
+            "sfx": [
+              "우르르",
+              "쿵"
+            ],
+            "props": [
+              "🗿",
+              "🍕"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "붙인 조각 크기가 제각각이라 우르르 무너져 쏟아졌다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "쿵! 치즈에 미끄러져서 엉덩방아 찧었어!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_shop_front",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🗿"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "작은 조각 2개가 큰 조각 1개야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "작은 조각 10개를 2개씩 묶으면 몇 묶음인지 세어 봐.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 16,
+                "shaded": 10,
+                "label": "남은 피자 10/16"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 8,
+                "shaded": 0,
+                "label": "8조각짜리 한 판"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_shop_front",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "분모 16을 2로 나누면 8이야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "분자 10도 똑같이 2로 나눠야 양이 그대로야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 16,
+                "shaded": 10,
+                "label": "10/16"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 8,
+                "shaded": 0,
+                "label": "8조각짜리 한 판"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_shop_front",
+            "effect": "flash",
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "10 ÷ 2 = 5. 그러니까 10/16 = 5/8!",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 피자 10/16은 8조각 중 5조각!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 16,
+                "shaded": 10,
+                "label": "10/16"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 8,
+                "shaded": 5,
+                "label": "5/8"
+              }
+            ]
+          },
+          {
+            "id": "q2_explain_3",
+            "background": "bg_shop_front",
+            "effect": null,
+            "sfx": [],
+            "props": [
+              "🗿",
+              "🍕"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "썰썰이가 조각을 두 개씩 붙이자 골렘이 피자를 쉽게 집었다.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      }
+    }
+  ]
+}

@@ -1,0 +1,998 @@
+{
+  "schema_version": "1.0",
+  "id": "g6s1-div-002",
+  "unit": "g6s1_frac_div",
+  "genre": "dungeon_adventure",
+  "title": "조각의 미궁: 덩굴 문과 반짝 물약 저울",
+  "summary": "물약 방 앞에 선 파이와 루트. 마법 물을 화분 세 개에 똑같이 나눠 덩굴 문을 열고, 물약을 두 병에 나눠 저울 승강대를 올린다.",
+  "meta": {
+    "author": "human",
+    "model": null,
+    "prompt_version": null
+  },
+  "cuts": [
+    {
+      "id": "c01",
+      "background": "bg_dungeon_hall",
+      "effect": "bounce",
+      "sfx": [],
+      "props": [
+        "🚪",
+        "🗺️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "다음 별 조각을 찾아 도착한 곳은 물약 방 앞.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "이번 별 조각도 내가 찾을 거야! 가 보자고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c02",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🚪",
+        "🌿",
+        "🪴"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "그런데 굵은 덩굴이 문을 칭칭 감고 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "문 앞에 화분 3개랑 마법 물 3/5컵이 있어.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 5,
+          "shaded": 3,
+          "label": "마법 물 3/5컵"
+        }
+      ]
+    },
+    {
+      "id": "c03",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪧",
+        "🪴"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "팻말이야. '물을 화분 3개에 똑같이 나눠 주면 덩굴이 비켜 준다.'",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "똑같이만 주면 되는 거지? 쉽네!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c04",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪴",
+        "🪴",
+        "🪴"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "3/5컵을 3개로 나누면… 얼마씩이지?",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "한 화분이라도 물이 다르면 덩굴이 안 비켜 줘.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 5,
+          "shaded": 3,
+          "label": "마법 물 3/5컵"
+        }
+      ]
+    },
+    {
+      "id": "c05",
+      "background": "bg_dungeon_hall",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🪴",
+        "🪴",
+        "🪴"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "3/5컵을 화분 3개에 똑같이 나누면, 하나에 {{q1}}컵!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": [
+        {
+          "type": "fraction_bar",
+          "den": 5,
+          "shaded": 3,
+          "label": "마법 물 3/5컵"
+        }
+      ]
+    },
+    {
+      "id": "c06",
+      "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [
+        "스르르"
+      ],
+      "props": [
+        "🚪",
+        "🌿",
+        "🧪"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "스르르… 덩굴이 비켜나고 물약 방 문이 열렸다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "와, 물약이 엄청 많아!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c07",
+      "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "confused",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "그런데 별 조각은 천장 가까운 높은 선반 위에 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "너무 높아… 사다리도 없는데.",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c08",
+      "background": "bg_potion_room",
+      "effect": "shake",
+      "sfx": [],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "surprised",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "hero",
+          "text": "루트, 날아가서 가져오면 되잖아!",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "나 손바닥만 한 거 알지? 별 조각이 나보다 크다고!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c09",
+      "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "⚖️"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "바닥에 접시 두 개가 달린 저울 승강대가 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "buddy",
+          "text": "양쪽 접시에 올린 무게가 똑같으면 위로 올라간대!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c10",
+      "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🏺",
+        "🧪",
+        "🧪"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "옆 단지에는 반짝 물약 3 2/3L, 그 옆에 빈 병 2개가 있었다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "물약을 두 병에 똑같이 나눠 양쪽 접시에 올리면 되겠다!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c11",
+      "background": "bg_potion_room",
+      "effect": null,
+      "sfx": [],
+      "props": [
+        "🏺",
+        "🧪",
+        "🧪"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "neutral",
+          "pose": "point",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "buddy",
+          "text": "양쪽 무게가 조금만 달라도 승강대가 기울어!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "3 2/3L를 병 2개에 똑같이 나누면, 한 병에 {{q2}}L!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c12",
+      "background": "bg_potion_room",
+      "effect": "bounce",
+      "sfx": [
+        "슈우웅"
+      ],
+      "props": [
+        "⚖️",
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "point",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "슈우웅! 승강대가 선반 높이까지 쑥 올라갔다.",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "별 조각, 잡았다!",
+          "style": "shout"
+        }
+      ],
+      "diagrams": []
+    },
+    {
+      "id": "c13",
+      "background": "bg_potion_room",
+      "effect": "sparkle",
+      "sfx": [],
+      "props": [
+        "⭐"
+      ],
+      "characters": [
+        {
+          "id": "hero",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "left"
+        },
+        {
+          "id": "buddy",
+          "expression": "happy",
+          "pose": "stand",
+          "position": "right"
+        }
+      ],
+      "bubbles": [
+        {
+          "speaker": "narrator",
+          "text": "조각이 하나 더 모였다. 온전한 별까지 한 걸음 더!",
+          "style": "normal"
+        },
+        {
+          "speaker": "hero",
+          "text": "다음 방도 가 보자고!",
+          "style": "normal"
+        }
+      ],
+      "diagrams": []
+    }
+  ],
+  "questions": [
+    {
+      "id": "q1",
+      "input_type": "fraction",
+      "operation": "div",
+      "operands": [
+        {
+          "whole": 0,
+          "num": 3,
+          "den": 5
+        },
+        {
+          "whole": 3,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 0,
+        "num": 1,
+        "den": 5
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q1_correct_1",
+            "background": "bg_dungeon_hall",
+            "effect": "sparkle",
+            "sfx": [
+              "졸졸"
+            ],
+            "props": [
+              "🪴",
+              "🪴",
+              "🪴"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "졸졸, 화분마다 물이 1/5컵씩 똑같이 담겼다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "3/5 ÷ 3 = 1/5. 3칸을 셋이 한 칸씩!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 1,
+                "label": "화분 하나 1/5컵"
+              }
+            ]
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q1_generic_1",
+            "background": "bg_dungeon_hall",
+            "effect": "shake",
+            "sfx": [
+              "쑥쑥"
+            ],
+            "props": [
+              "🌿",
+              "🪴"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "물이 한 화분에만 쏠리자 덩굴이 쑥쑥 자라 파이를 감았다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "으악, 덩굴 그네가 됐잖아!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q1_generic_2",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "3/5은 1/5이 3개야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "그 3개를 화분 3개에 하나씩 나눠 봐!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 3,
+                "label": "마법 물 3/5컵"
+              }
+            ]
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q1_explain_1",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "3/5 ÷ 3은 분자 3을 3으로 나누면 돼.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "3 ÷ 3 = 1이니까 1/5이야.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 3,
+                "label": "3/5"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 1,
+                "label": "3/5 ÷ 3 = 1/5"
+              }
+            ]
+          },
+          {
+            "id": "q1_explain_2",
+            "background": "bg_dungeon_hall",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "분자가 나누어떨어지면 분자만 나누면 돼.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 화분 하나에 1/5컵!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 5,
+                "shaded": 1,
+                "label": "1/5"
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "id": "q2",
+      "input_type": "fraction",
+      "operation": "div",
+      "operands": [
+        {
+          "whole": 3,
+          "num": 2,
+          "den": 3
+        },
+        {
+          "whole": 2,
+          "num": 0,
+          "den": 1
+        }
+      ],
+      "answer": {
+        "whole": 1,
+        "num": 5,
+        "den": 6
+      },
+      "misconceptions": [],
+      "correct": {
+        "cuts": [
+          {
+            "id": "q2_correct_1",
+            "background": "bg_potion_room",
+            "effect": "sparkle",
+            "sfx": [
+              "쪼르르"
+            ],
+            "props": [
+              "⚖️",
+              "🧪",
+              "🧪"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "쪼르르! 두 병에 1 5/6L씩 담기자 저울이 딱 수평이 됐다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "11/3 ÷ 2 = 11/6 = 1 5/6. 정확해!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "generic": {
+        "cuts": [
+          {
+            "id": "q2_generic_1",
+            "background": "bg_potion_room",
+            "effect": "shake",
+            "sfx": [
+              "기우뚱"
+            ],
+            "props": [
+              "⚖️"
+            ],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "surprised",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "narrator",
+                "text": "기우뚱! 저울이 한쪽으로 기울어 파이가 미끄러졌다.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "으악, 저울이 미끄럼틀이 됐어!",
+                "style": "shout"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_generic_2",
+            "background": "bg_potion_room",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "confused",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "3 2/3를 먼저 가분수로 바꿔 봐.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "그다음 2로 나누면 돼!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          }
+        ]
+      },
+      "explanation": {
+        "cuts": [
+          {
+            "id": "q2_explain_1",
+            "background": "bg_potion_room",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "neutral",
+                "pose": "stand",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "neutral",
+                "pose": "point",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "3 2/3 = 11/3. 가분수로 바꿨어.",
+                "style": "normal"
+              },
+              {
+                "speaker": "buddy",
+                "text": "11/3 ÷ 2 = 11/3 × 1/2 = 11/6.",
+                "style": "normal"
+              }
+            ],
+            "diagrams": []
+          },
+          {
+            "id": "q2_explain_2",
+            "background": "bg_potion_room",
+            "effect": null,
+            "sfx": [],
+            "props": [],
+            "characters": [
+              {
+                "id": "hero",
+                "expression": "happy",
+                "pose": "point",
+                "position": "left"
+              },
+              {
+                "id": "buddy",
+                "expression": "happy",
+                "pose": "stand",
+                "position": "right"
+              }
+            ],
+            "bubbles": [
+              {
+                "speaker": "buddy",
+                "text": "11/6 = 6/6 + 5/6, 그러니까 1 5/6L야.",
+                "style": "normal"
+              },
+              {
+                "speaker": "hero",
+                "text": "알았다! 한 병에 1 5/6L!",
+                "style": "normal"
+              }
+            ],
+            "diagrams": [
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 6,
+                "label": "6/6 = 1"
+              },
+              {
+                "type": "fraction_bar",
+                "den": 6,
+                "shaded": 5,
+                "label": "5/6"
+              }
+            ]
+          }
+        ]
+      }
+    }
+  ]
+}

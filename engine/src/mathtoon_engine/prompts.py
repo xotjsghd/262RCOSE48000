@@ -9,9 +9,11 @@ from functools import cache
 from pathlib import Path
 
 from mathtoon_engine.draft import Outline, dumps, episode_to_draft
+from mathtoon_engine.expressions import BLANK
 from mathtoon_engine.fraction import format_value
 from mathtoon_engine.rules import RULE_DESCRIPTIONS, Problem
 from mathtoon_engine.schema import (
+    EFFECT_EMOJI,
     GENRE_BACKGROUNDS,
     GENRE_LABELS,
     MAX_BUBBLE_CHARS,
@@ -22,7 +24,6 @@ from mathtoon_engine.schema import (
     MAX_PROPS_PER_CUT,
     MAX_SFX_CHARS,
     MAX_SFX_PER_CUT,
-    MIN_MAIN_CUTS,
     UNIT_LABELS,
     BackgroundId,
     Cut,
@@ -33,11 +34,30 @@ from mathtoon_engine.schema import (
     Operation,
     Pose,
     Position,
+    UnitId,
 )
 
-PROMPT_VERSION = "gen-v5"
+PROMPT_VERSION = "gen-v9"
 
 SAMPLE_EPISODE_PATH = Path(__file__).resolve().parents[3] / "content" / "sample_episode.json"
+
+# Main-story length asked of the model (the checks still accept MIN_MAIN_CUTS..MAX_MAIN_CUTS).
+TARGET_MAIN_CUTS = (10, 12)
+
+# Story material that fits each unit's meaning of the operation.
+UNIT_TOPICS: dict[UnitId, str] = {
+    UnitId.G5S1_FRAC_EQUIV: (
+        "같은 양을 더 잘게 또는 더 크게 다시 나누기(케이크·피자 다시 자르기, 조각 수 맞추기), "
+        "두 양을 같은 크기 조각으로 맞춰 비교하기"
+    ),
+    UnitId.G5S1_FRAC_ADD_SUB: "두 양을 합치거나 덜어 내기(물약 섞기, 밧줄 자르기, 남은 양 구하기)",
+    UnitId.G5S2_FRAC_MUL: (
+        "같은 양을 여러 번 모으기(몇 배), 어떤 양의 일부만큼(리본의 3/4만큼 자르기), 넓이 구하기"
+    ),
+    UnitId.G6S1_FRAC_DIV: (
+        "똑같이 나누어 주기(주스를 몇 명이 나눠 마시기, 리본을 똑같이 자르기), 한 명이 받는 양"
+    ),
+}
 
 GENRE_WORLDS: dict[GenreId, str] = {
     GenreId.DUNGEON_ADVENTURE: """\
@@ -75,7 +95,44 @@ CHARACTERS = """\
   말투: 걱정 많은 반말. 예) "파이, 또 그냥 막 하려고?", "잠깐! 조각 크기부터 맞춰야지!"
   역할: 상황 설명, 오답 뒤 힌트, 해설.
 - 나레이션 (speaker: narrator): 장면 설명용 사각형 박스. characters에 넣지 않는다.
-- 그 밖의 인물(손님, 친구, 선생님 등)은 그림이 없다. characters에 넣지 않고 나레이션이나 파이·루트의 대사로만 등장시킨다."""
+- 그 밖의 인물(손님, 친구, 선생님 등)은 캐릭터 그림이 없다. characters에 넣지 않고 나레이션이나 파이·루트의 대사로 등장시킨다.
+  대신 그 인물이 나오거나 말하는 컷에는 그 인물을 나타내는 이모지를 props 맨 앞에 넣는다. 그래야 화면에 보인다.
+  예) 요정 🧚, 골렘 🗿, 고양이 손님 🐈, 선생님 🧑‍🏫, 친구 🧒. 둘이 함께 있으면 두 번 넣는다 (쌍둥이 요정 ["🧚", "🧚"])."""
+
+STORY_DESIGN = """\
+## 이야기 구성 (가장 중요)
+- 한 화는 목표 하나(주문 하나, 방 하나, 행사 하나)를 따라가는 한 줄기 이야기다. 목표는 첫 두세 컷 안에 한 문장으로 분명하게 보여 준다.
+- 이 화를 처음 읽는 학생도 알 수 있게, 첫 컷에서 파이와 루트가 어디에 왜 있는지 세계관을 한 줄로 보여 준다.
+- 문항들은 그 목표를 이루는 단계다. 다음 문항의 상황은 앞 문항의 결과에서 이어진다 (같은 인물, 같은 물건, 원인과 결과).
+  앞 일과 상관없는 물건이나 다툼을 갑자기 꺼내지 않는다.
+- 숫자가 필요한 이유가 이야기 안에 있어야 한다. 학생이 "왜 이걸 구해?"라고 묻지 않게, 그 수를 모르면 무엇을 못 하는지 먼저 보여 준다.
+- 새 인물이나 물건은 처음 나올 때 무엇이고 왜 여기 있는지 한 줄로 알려 준다. 이름 붙은 도구는 이름과 하는 일을 함께 말한다.
+- 모든 반응은 바로 앞에서 실제로 나온 말이나 일에 대한 것이다. 예) 도구 이름이 나오지 않았는데 "이름부터 멋있다"고 하지 않는다.
+- 빈칸 앞 본편에서는 계산 방법(분모를 몇으로 맞춰라, 받아내림, 가분수로 바꿔라, 공배수를 찾아라)을 알려 주지 않는다.
+  무엇을 구하는지, 틀리면 무슨 일이 생기는지만 말한다. 어떤 셈인지(모두 → 더하기, 남은 → 빼기, ~의 1/3 → 곱하기)는 말해도 된다.
+  방법은 학생이 먼저 풀어 본 뒤, 오개념·generic 장면의 힌트와 해설에서 루트가 쉬운 말과 분수 막대로 알려 준다.
+- 개그는 상황과 인물에서 나온다. 문제와 상관없는 말장난이나 갑작스러운 소동으로 흐름을 끊지 않는다.
+
+## 문제 제시
+- 빈칸 직전 1~2컷에서 문제를 한 번에 분명하게 말한다: 무엇이 얼마나 있는지(수와 단위), 무엇을 구하는지.
+- 문제를 말한 컷과 빈칸 컷 사이에는 다른 이야기나 개그를 끼우지 않는다.
+- 빈칸 대사는 물음에 그대로 답하는 문장이고, 문항의 수를 다시 넣어 그 컷만 봐도 무엇을 답하는지 알 수 있게 한다.
+  예) "케이크 1/2은 6조각 중 {{q1}}조각이야!", "2/3m씩 4개니까 리본은 모두 {{q1}}m!"
+- 비유와 마법 장치는 수학 관계와 맞아야 한다. 조각을 다시 나누는 문제는 '한 조각을 몇 조각으로 자르는지' 또는
+  '작은 조각 몇 개를 큰 조각 하나로 붙이는지'를 수로 말한다. 수학과 어긋나는 비유(접시가 6칸)는 쓰지 않는다.
+- 물건이나 계산 방법을 "그건 바로… 두둥!"처럼 뜸 들여 공개하지 않는다.
+- 문제 컷과 빈칸 컷에는 주어진 양의 분수 막대를 넣는다 (진분수일 때). 정답을 그대로 칠한 막대는 넣지 않는다.
+  크기가 같은 분수·약분 문항은 주어진 분수 막대 아래에 바꿀 분모의 빈 막대(shaded 0)를 함께 넣어 길이를 견주게 한다.
+- 분수 막대는 위아래로 쌓여 같은 길이로 그려진다. 같은 양임을 보여 줄 때는 두 막대를 한 컷에 함께 넣는다.
+- 막대 label은 그 막대가 나타내는 분수(shaded/den)나 물건 이름과 맞게 쓴다. 다른 분수를 적지 않는다.
+
+## 자연스러운 한국어
+- 한국 초등학생이 읽는 학습만화처럼 자연스러운 구어체로 쓴다. 번역투, 억지 합성어, 뜻이 흐린 말은 쓰지 않는다.
+  예) "싸움 손님이다!" → "손님들이 싸우면서 들어와!" / "4와 6으로 나뉘는 수" → "4로도 6으로도 나누어떨어지는 수"
+- 수학 낱말은 교과서 말 그대로 쓴다 (분모, 분자, 약분, 통분, 공통분모, 공배수, 가분수, 대분수, 몫).
+- 주어와 목적어를 빼먹어 무엇을 말하는지 헷갈리게 하지 않는다. 한 말풍선에는 한 가지 말만 짧게.
+- 분수 바로 뒤 조사는 읽는 소리를 따른다. a/b는 'b분의 a'로 읽으므로 분자 a의 끝소리로 정한다.
+  예) 1/2을(이분의 일을), 2/3를(삼분의 이를), 3/4이야(사분의 삼이야), 5/8야(팔분의 오야). 헷갈리면 단위를 붙이거나 조사 없이 쓴다."""
 
 STORY_RULES = """\
 ## 연출 원칙
@@ -86,17 +143,24 @@ STORY_RULES = """\
 - 같은 문항의 실패 장면(각 오개념 장면, generic)은 사건이 서로 겹치지 않게 다르게 만든다.
   예: 하나가 '슬라임에 퐁당'이면 다른 하나는 '다리가 휘어 미끄럼틀이 됨'처럼.
 - 힌트는 정답을 직접 말하지 않고, 왜 틀렸는지 깨닫게 한다.
+- 오개념 규칙이 없는 문항은 실패 장면이 generic 하나뿐이다. 그 장면도 외친 값이 크면 '너무 많아서',
+  작으면 '모자라서' 생기는 일로 연출한다.
 - 해설은 루트가 분수 막대로 계산 과정을 보여 주고, 마지막에 정답을 말한다.
 - 초등 5학년이 읽기 쉬운 짧은 문장으로 쓴다."""
 
 TONE_GUIDE = """\
 ## 개그 톤 (초등 학습만화 연출 기법)
 - 리듬: 설명 한 컷 → 반응 한 컷. 설명만 두 컷 넘게 이어지지 않게, 사이사이 표정·효과음·한마디로 웃음을 넣는다.
-- 효과음: 사건·감정·움직임이 있는 컷에는 sfx를 넣는다 (펑, 쿵, 다다다, 부들부들, 덜덜, 두근두근, 슬금슬금).
+  단, 문제를 말한 컷과 빈칸 컷 사이에는 끼우지 않는다.
+- 효과음: 무언가 일어나는 컷(부딪힘, 터짐, 떨림, 깜짝 놀람)에만 sfx를 넣는다 (펑, 쿵, 다다다, 덜덜, 슬금슬금).
+  sfx 낱말은 그 컷의 대사나 나레이션에 그대로 쓴다. 그래야 누가, 무엇이 낸 소리인지 보인다.
+  캐릭터가 내는 소리는 그 캐릭터 대사 맨 앞에: "덜덜… 너무 깊어!" / 물건이 내는 소리는 그 물건과 함께 나레이션에: "솥이 펑 터졌다."
+  힌트·해설 컷과 차분한 대화 컷에는 sfx를 넣지 않는다. 출처가 없는 소리(아무도 자지 않는데 드르렁)는 쓰지 않는다.
   대사 없이 효과음만 있는 컷은 긴장이나 반전을 만들 때 쓴다.
 - 허세 → 몸개그 → 한마디: 파이가 자신만만하게 나섰다가 엉뚱하게 실패하고, 루트가 짧고 무심한 한마디로 받는다.
 - 호들갑 → 태연: 루트가 별일 아닌 것에 크게 겁먹으면 파이가 태연하게 정정한다.
 - 뜸 들이기: "그건 바로…"에서 컷을 끊고, 다음 컷에서 두둥(flash)으로 공개한다. 학생이 다음 컷을 넘기고 싶게 만든다.
+  공개하는 것은 이야기 속 사건이나 정체(상자 안의 물건, 손님의 정체)다. 문제나 계산 방법은 뜸 들여 공개하지 않는다.
 - 사물의 반응: 문이 삐지고, 상자가 슬금슬금 따라오고, 그릇이 트림한다. 나레이션과 효과음으로 보여 준다.
 - 실패 장면: 다치지 않는 몸개그(거품 범벅, 머리 위 냄비, 엉덩방아, 둘둘 감김)와 웃긴 대사 한 줄.
   실패한 사람을 놀리지 않는다. 다시 풀기 전에 루트가 방법을 한 단계만 짚어 준다.
@@ -143,7 +207,7 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 "boast_1",
                 {"hero": "happy", "buddy": "confused"},
                 [
-                    ("hero", "shout", "이런 문쯤은 한 번에 열지! 내가 누구야?"),
+                    ("hero", "shout", "척! 이런 문쯤은 한 번에 열지!"),
                     ("buddy", "thought", "또 시작이네…"),
                 ],
                 effect="bounce",
@@ -153,17 +217,16 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 "boast_2",
                 {"hero": "surprised"},
                 [
-                    ("narrator", "normal", "파이가 힘껏 민 문은 꿈쩍도 하지 않았다."),
+                    ("narrator", "normal", "파이가 문을 쿵 밀었지만 꿈쩍도 하지 않았다."),
                     ("hero", "normal", "…오늘은 문이 좀 수줍은가 봐."),
                 ],
                 effect="shake",
-                sfx=("쿵", "띠용"),
+                sfx=("쿵",),
             ),
             _gag_cut(
                 "boast_3",
                 {"hero": "confused", "buddy": "neutral"},
                 [("buddy", "normal", "이 문은 힘이 아니라 숫자로 여는 거야.")],
-                sfx=("휘잉",),
             ),
         ),
     ),
@@ -174,7 +237,7 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 "fuss_1",
                 {"hero": "neutral", "buddy": "surprised"},
                 [
-                    ("buddy", "shout", "으아아! 저기 괴물이 숨어 있어!"),
+                    ("buddy", "shout", "덜덜… 저기 괴물이 숨어 있어!"),
                     ("hero", "normal", "루트, 저건 내 배낭 그림자야."),
                 ],
                 effect="shake",
@@ -184,7 +247,7 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 "fuss_2",
                 {"hero": "happy", "buddy": "confused"},
                 [
-                    ("buddy", "normal", "…알아. 네가 겁먹나 시험해 본 거야."),
+                    ("buddy", "normal", "흠흠… 알아. 네가 겁먹나 시험해 본 거야."),
                     ("hero", "thought", "목소리가 아직 떨리는데…"),
                 ],
                 sfx=("흠흠",),
@@ -197,15 +260,18 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
             _gag_cut(
                 "reveal_1",
                 {"hero": "surprised", "buddy": "happy"},
-                [("buddy", "normal", "이 문을 여는 방법은 딱 하나. 그건 바로…")],
+                [
+                    ("buddy", "normal", "이 방에 사는 무시무시한 괴물의 정체는 바로…"),
+                    ("hero", "thought", "두근두근…"),
+                ],
                 sfx=("두근두근",),
             ),
             _gag_cut(
                 "reveal_2",
                 {"hero": "confused", "buddy": "happy"},
                 [
-                    ("buddy", "shout", "정확한 수를 외치는 거야!"),
-                    ("hero", "thought", "그거 아까도 들은 것 같은데…"),
+                    ("buddy", "shout", "두둥! 코 고는 아기 박쥐야!"),
+                    ("hero", "thought", "괴물치고 너무 귀여운데…"),
                 ],
                 effect="flash",
                 sfx=("두둥",),
@@ -219,7 +285,7 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 "mishap_1",
                 {"hero": "surprised"},
                 [
-                    ("narrator", "normal", "펑! 무지갯빛 거품이 사방으로 쏟아졌다."),
+                    ("narrator", "normal", "펑! 무지갯빛 거품이 퐁퐁 쏟아졌다."),
                     ("hero", "shout", "푸흡! 거품이 입에… 어, 딸기 맛이네?"),
                 ],
                 effect="boom",
@@ -232,7 +298,6 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                     ("buddy", "normal", "맛은 나중에! 조각 크기부터 같은지 봐."),
                     ("hero", "thought", "조각 크기… 그걸 깜빡했네."),
                 ],
-                sfx=("뽀득",),
             ),
         ),
     ),
@@ -245,7 +310,7 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 {"hero": "surprised", "buddy": "surprised"},
                 [
                     ("narrator", "normal", "보물 상자가 몰래 파이를 따라오고 있었다."),
-                    ("hero", "shout", "방금… 상자가 걸어온 거야?!"),
+                    ("hero", "shout", "움찔! 방금… 상자가 걸어온 거야?!"),
                 ],
                 effect="shake",
                 sfx=("움찔",),
@@ -259,11 +324,11 @@ GAG_EXAMPLES: tuple[tuple[str, tuple[Cut, ...]], ...] = (
                 "cheer_1",
                 {"hero": "happy", "buddy": "happy"},
                 [
-                    ("hero", "shout", "봤지? 역시 나야, 나!"),
+                    ("hero", "shout", "짠! 봤지? 역시 나야, 나!"),
                     ("buddy", "thought", "아까 손 떨던 건 못 본 걸로 할게."),
                 ],
                 effect="sparkle",
-                sfx=("짠", "반짝"),
+                sfx=("짠",),
             ),
         ),
     ),
@@ -306,7 +371,8 @@ MATH_RULES = """\
 ## 숫자 규칙
 - 숫자는 주어진 문항의 값만 쓴다. 새로운 수를 만들거나 계산 결과를 바꾸지 않는다.
 - 문항의 두 수는 빈칸이 나오기 전 본편 대사에 그대로 적는다 (예: "3 1/6m", "1/2병").
-- 표기: 대분수는 "3 1/6", 진분수는 "1/2". 빼기 기호는 "−"."""
+- 표기: 대분수는 "3 1/6", 진분수는 "1/2". 기호는 "+", "−", "×", "÷".
+- 빈칸에는 문항의 '빈칸 답'만 들어간다. 빈칸 앞뒤 대사가 그 답과 뜻이 맞게 쓴다."""
 
 
 def system_prompt(genre: GenreId) -> str:
@@ -316,6 +382,7 @@ def system_prompt(genre: GenreId) -> str:
             "출력은 요청한 형식의 JSON 객체 하나뿐이야. 설명, 마크다운, 코드 블록 없이 JSON만 출력해.",
             GENRE_WORLDS[genre],
             CHARACTERS,
+            STORY_DESIGN,
             STORY_RULES,
             TONE_GUIDE,
             _gag_examples(),
@@ -324,16 +391,57 @@ def system_prompt(genre: GenreId) -> str:
     )
 
 
+_OPERATION_NAMES = {
+    Operation.ADD: "덧셈",
+    Operation.SUB: "뺄셈",
+    Operation.MUL: "분수의 곱셈",
+    Operation.DIV: "분수의 나눗셈",
+    Operation.LCD: "통분",
+    Operation.MAX: "크기 비교",
+}
+_SIGNS = {Operation.ADD: "+", Operation.SUB: "−", Operation.MUL: "×", Operation.DIV: "÷"}
+
+
+def _problem_line(index: int, problem: Problem) -> list[str]:
+    a, b = (format_value(o) for o in problem.operands)
+    answer = format_value(problem.answer)
+    operation = problem.operation
+    if operation in _SIGNS:
+        line = f"q{index} ({_OPERATION_NAMES[operation]}): {a} {_SIGNS[operation]} {b} = {answer}"
+        if operation in (Operation.ADD, Operation.SUB):
+            line += f" (공통분모 {problem.common_den})"
+        return [f"{line} → 빈칸 답: {answer}"]
+    if operation == Operation.TO_DEN:
+        target = problem.operands[1].whole
+        if target > problem.operands[0].den:
+            name, meaning = "크기가 같은 분수", "분모와 분자에 같은 수를 곱한 분자"
+        else:
+            name, meaning = "약분", "분모와 분자를 같은 수로 나눈 분자"
+        return [
+            f"q{index} ({name}): {a} = {BLANK}/{b} → 빈칸 답: {answer} ({meaning})",
+            f'  빈칸 대사 예) "그럼 {b}조각 중 {{{{q{index}}}}}조각이야!"',
+        ]
+    if operation == Operation.LCD:
+        return [
+            f"q{index} (통분): {a}, {b}의 가장 작은 공통분모 → 빈칸 답: {answer}",
+            f'  빈칸 대사 예) "가장 작은 공통분모는 {{{{q{index}}}}}!"',
+        ]
+    return [
+        f"q{index} (크기 비교): {a}, {b} 중 더 큰 분수 → 빈칸 답: {answer}",
+        f'  빈칸 대사 예) "더 큰 쪽은 {{{{q{index}}}}}!"',
+    ]
+
+
 def _problem_lines(problems: list[Problem]) -> str:
     lines = []
     for index, problem in enumerate(problems, start=1):
-        a, b = (format_value(o) for o in problem.operands)
-        sign, name = ("+", "덧셈") if problem.operation == Operation.ADD else ("−", "뺄셈")
+        lines.extend(_problem_line(index, problem))
+        if not problem.rule_answers:
+            lines.append(
+                "  오개념 장면 없음: misconceptions는 빈 배열 []. 틀린 답은 generic 장면으로 보여 준다."
+            )
+            continue
         answer = problem.answer.to_fraction()
-        lines.append(
-            f"q{index} ({name}): {a} {sign} {b} = {format_value(problem.answer)} "
-            f"(공통분모 {problem.common_den})"
-        )
         lines.append("  오개념 장면이 필요한 규칙:")
         for rule, wrong in problem.rule_answers.items():
             direction = "정답보다 큼" if wrong.to_fraction() > answer else "정답보다 작음"
@@ -348,6 +456,7 @@ def _conditions(spec: GenerationSpec) -> str:
     lines = [
         f"- 단원: {UNIT_LABELS[spec.unit]}",
         f"- 장르: {GENRE_LABELS[spec.genre]}",
+        f"- 이야기 소재 예: {UNIT_TOPICS[spec.unit]}",
     ]
     if spec.notes:
         lines.append(f"- 운영자 요청: {spec.notes}")
@@ -369,17 +478,18 @@ def outline_prompt(spec: GenerationSpec, problems: list[Problem]) -> str:
 {{
   "title": "에피소드 제목 (40자 이하)",
   "summary": "한두 문장 줄거리 (100자 이하)",
-  "beats": ["본편 흐름을 순서대로 한 줄씩 (3~{MAX_MAIN_CUTS}개)"],
+  "beats": ["본편 흐름을 순서대로 한 줄씩 (3~{MAX_MAIN_CUTS}개). 첫 줄은 이 화의 목표"],
   "questions": [
     {{
       "id": "q1",
-      "situation": "이 문항의 숫자가 이야기 속 어떤 물건·장치로 등장하는지",
-      "correct_result": "파이가 정답을 외쳤을 때 일어나는 일",
-      "mishap": "틀린 값을 외쳤을 때 일어나는 엉뚱하고 안전한 일 (값이 크거나 작은 경우 모두)"
+      "situation": "이 문항의 숫자가 이야기 속 어떤 물건·장치로 등장하는지, 왜 그 수를 구해야 하는지, 앞 문항의 결과에서 어떻게 이어지는지 (200자 이하)",
+      "correct_result": "파이가 정답을 외쳤을 때 일어나는 일 (200자 이하)",
+      "mishap": "틀린 값을 외쳤을 때 일어나는 엉뚱하고 안전한 일 (값이 크거나 작은 경우 모두, 200자 이하)"
     }}
   ]
 }}
 questions의 id는 {ids} 순서 그대로 쓴다.
+beats는 앞 장면의 결과로 다음 장면이 일어나게 짠다 (이야기 구성 규칙).
 beats에는 장면마다 웃음 포인트(위 개그 기법 중 하나)를 함께 적는다. 예) "파이가 허세 부리며 문을 밀지만 꿈쩍도 안 함"
 샘플과 같은 상황(물약 섞기, 밧줄)은 운영자 요청이 없으면 피한다."""
 
@@ -395,11 +505,14 @@ def _id_lists(genre: GenreId) -> str:
 - bubbles[].speaker: hero, buddy, narrator"""
 
 
+_EFFECT_EMOJI_TEXT = "".join(sorted(EFFECT_EMOJI))
+
+
 def _format_rules(problems: list[Problem], genre: GenreId) -> str:
     ids = ", ".join(f"{{{{q{i}}}}}" for i in range(1, len(problems) + 1))
     return f"""\
 ## 형식 규칙
-- 본편(cuts)은 {MIN_MAIN_CUTS}~{MAX_MAIN_CUTS}컷. 본편 컷 id는 c01, c02, ... 순서.
+- 본편(cuts)은 {TARGET_MAIN_CUTS[0]}~{TARGET_MAIN_CUTS[1]}컷. 짧고 빠르게 읽히게 쓴다. 본편 컷 id는 c01, c02, ... 순서.
 - 분기 컷 id: q1_correct_1, q1_combine_1, q1_notscaled_1, q1_borrow_1, q1_generic_1, q1_explain_1 처럼
   "문항_장면_번호". 에피소드 전체에서 컷 id는 겹치면 안 된다.
 - 한 컷: 캐릭터 최대 {MAX_CHARACTERS_PER_CUT}명(같은 position 금지), 말풍선 최대 {MAX_BUBBLES_PER_CUT}개, 분수 막대 최대 {MAX_DIAGRAMS_PER_CUT}개.
@@ -409,19 +522,24 @@ def _format_rules(problems: list[Problem], genre: GenreId) -> str:
   예) "좋아, 솥에 부은 물약은 모두 {{{{q1}}}}병!"
 - 분기 장면에는 빈칸을 넣지 않는다.
 - 문항마다 분기 장면:
-  correct(정답, 1~2컷), misconceptions(위에 적힌 규칙마다 정확히 하나씩, 각 2컷 안팎),
+  correct(정답, 1~2컷), misconceptions(문항에 적힌 규칙마다 정확히 하나씩, 각 2컷 안팎),
   generic(규칙에 없는 오답, 2컷), explanation(재도전도 틀렸을 때의 해설, 2~3컷).
 - misconceptions와 generic의 마지막 컷에는 루트(buddy)의 힌트 대사가 있어야 한다.
 - explanation에는 분수 막대(diagrams)를 넣는다.
 - 빈칸 다음 본편 컷은 정답을 맞힌 경우와 해설을 본 경우 모두에 자연스럽게 이어져야 한다.
 - diagrams: {{"type": "fraction_bar", "den": 1~24, "shaded": den 이하, "label": 20자 이하 또는 null}}
-- props: 컷에 보이는 사물·동물·효과를 이모지로 0~{MAX_PROPS_PER_CUT}개. 예) ["🧪", "✨"]
+- props: 그 컷에 실제로 있는 인물(파이·루트 제외)·물건·동물을 이모지로 0~{MAX_PROPS_PER_CUT}개. 예) ["🧚", "🧪", "🚪"]
+  파이·루트 말고 다른 인물이 나오거나 말하는 컷에는 그 인물 이모지를 맨 앞에 넣는다.
+  비유("눈사람이 됐어")나 말로만 나온 것은 넣지 않는다.
+  {_EFFECT_EMOJI_TEXT} 같은 효과 이모지는 props가 아니다. 반짝임·연기·폭발은 effect로 보여 준다.
   항목 하나에 이모지 하나만 (글자, 숫자, 이모지 여러 개 금지). 파이와 루트는 props로 넣지 않는다.
 - effect: 컷이 나타날 때 한 번 나오는 화면 연출. 없으면 null.
   shake(놀람·실수·충격), boom(폭발·펑), sparkle(마법·성공), flash(주문·깨달음), bounce(기쁨·신남).
   강조할 컷에만 쓴다 (예: 실패 장면의 첫 컷, 정답 컷). 모든 컷에 넣지 않는다.
 - sfx: 컷에 크게 쓰는 효과음 글자 0~{MAX_SFX_PER_CUT}개, 하나에 {MAX_SFX_CHARS}자 이하. 예) ["펑", "와장창"]
-  숫자나 문장은 쓰지 않는다.
+  sfx 낱말은 그 컷의 나레이션이나 대사에 그대로 들어 있어야 한다 (대사 없는 컷은 예외).
+  예) 나레이션 "선반이 와장창 무너졌다." + sfx ["와장창"]
+  misconceptions·generic의 마지막 컷(힌트)과 explanation 컷에는 sfx를 넣지 않는다. 숫자나 문장은 쓰지 않는다.
 - bubbles[].style: normal(기본), shout(외침, 뾰족한 말풍선), thought(속마음, 구름 말풍선).
   빈칸이 있는 말풍선은 thought를 쓰지 않는다. narrator는 normal만.
 - 쓸 수 있는 ID
@@ -488,7 +606,14 @@ Cut = {{"id": "c01", "background": "...", "effect": null, "sfx": ["효과음", .
        "characters": [{{"id": "hero", "expression": "...", "pose": "...", "position": "..."}}],
        "bubbles": [{{"speaker": "...", "text": "...", "style": "normal"}}],
        "diagrams": [...]}}
-문항 숫자(operands, answer)는 쓰지 않는다. 코드가 채운다.{_example()}"""
+문항 숫자(operands, answer)는 쓰지 않는다. 코드가 채운다.
+
+## 다 쓴 뒤 점검
+- 처음 읽는 초등 5학년이 컷만 넘겨 봐도 목표, 문제, 빈칸의 물음을 바로 알 수 있는가?
+- 두 번째 문항의 상황이 첫 번째 문항의 결과에서 이어지는가? 갑자기 나온 물건이나 다툼은 없는가?
+- 모든 반응이 바로 앞 말과 맞는가? 번역투나 어색한 낱말은 없는가?
+- 손님·친구·선생님이 나오는 컷에 그 인물 이모지를 넣었는가?
+- 빈칸 앞에서 계산 방법을 미리 알려 주지 않았는가? 분수 뒤 조사가 읽는 소리와 맞는가?{_example()}"""
 
 
 def retry_prompt(errors: list[str]) -> str:
