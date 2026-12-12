@@ -327,12 +327,12 @@ Prompt and tone (`prompts.py`, `gen-v5`)
 
 Demo episodes (`content/episodes/<id>.json`)
 
-- One per genre, made with the real LLM, reviewed and edited by Taesun:
-  `g5s1-dungeon-002`, `g5s1-shop-001`, `g5s1-school-001`.
-- An engine test keeps each file valid, named after its ID with the genre prefix
-  (`g5s1-dungeon-`, `g5s1-shop-`, `g5s1-school-`), and free of check issues (no errors, no warnings).
-- The backend seed loads them as `published`, only if the checks pass, and skips IDs that
-  already exist.
+- The comics on the learning path (§15) and the extra stories, reviewed and edited by Taesun.
+- An engine test keeps each file valid, named after its ID with the unit and genre prefix
+  (`episode_id_prefix`, e.g. `g5s1-shop-`), and free of check issues (no errors, no warnings).
+- The backend seed loads them as `published`, only if the checks pass. It also runs at server
+  startup when the seed passwords are set. A row still at version 1 (never edited by the admin)
+  follows its file, so `git pull` and a restart bring in changed comics; edited rows are kept.
 
 Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `path` such as
 `questions[1].misconceptions[0].cuts[1].bubbles[0]` for highlighting in the admin editor.
@@ -550,3 +550,5 @@ the mute switch is stored on the device.
   comic of a unit introduces its world (the shattered star and the shop in unit 1, Root hiding at
   school in unit 3); the map shows each genre's one-line setting on its unit card; the outline
   format states its 200-character field limits (a test run went over them and needed a retry).
+- **v1.9**: the backend seed runs at server startup when the seed passwords are set, and demo
+  comics the admin never edited (version 1) follow their files (§10); README in Korean and English.

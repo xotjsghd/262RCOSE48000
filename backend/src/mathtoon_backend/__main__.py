@@ -1,7 +1,6 @@
 """Run `python -m mathtoon_backend init-db` or `seed` from backend/."""
 
 import argparse
-import os
 
 from mathtoon_backend.config import Settings
 from mathtoon_backend.db import Database
@@ -17,8 +16,10 @@ def main():
     try:
         db.initialize()
         if args.command == "seed":
-            seed(db, os.getenv("SEED_STUDENT_PASSWORD", ""), os.getenv("SEED_ADMIN_PASSWORD", ""))
-        print(f"{args.command}: complete")
+            result = seed(db, settings.seed_student_password, settings.seed_admin_password)
+            print(f"seed: complete ({result.added} added, {result.refreshed} refreshed)")
+        else:
+            print(f"{args.command}: complete")
     finally:
         db.engine.dispose()
 

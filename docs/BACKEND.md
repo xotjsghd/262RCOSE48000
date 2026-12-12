@@ -15,17 +15,21 @@ the default is an absolute path to `mathtoon.db` at the repo root.
 | `AUTH_SECRET` | Required random signing secret, at least 32 characters. Changing it invalidates tokens. |
 | `AUTH_TOKEN_MINUTES` | Positive token lifetime in minutes; default 480. |
 | `DATABASE_URL` | SQLite URL. For a consistent location across working directories, use an absolute path. |
-| `SEED_STUDENT_PASSWORD` | Password used when first creating `demo_student`. |
-| `SEED_ADMIN_PASSWORD` | Password used when first creating `admin`. |
+| `SEED_STUDENT_PASSWORD` | Password used when first creating `demo_student`. With both set, startup runs the seed. |
+| `SEED_ADMIN_PASSWORD` | Password used when first creating `admin`. With both set, startup runs the seed. |
 | `LLM_PROVIDER` | Use `fake` for local development; real gateway configuration belongs to the engine. |
 | `LLM_BUDGET_USD` | Non-negative cumulative recorded-cost threshold, default 20. Zero disables new jobs. |
 
 Passwords are Argon2 hashes. Tokens use HS256 with issuer, audience, subject, issued-at,
 and expiration checks. Role and account existence are checked against the DB on every request.
-The demo seed is not an account-management interface: rerunning it preserves existing passwords,
-episode edits, and records. Configure initial passwords before the first seed.
+The demo seed is not an account-management interface: rerunning it preserves existing passwords
+and records. Configure initial passwords before the first seed.
 The seed registers the sample and valid, engine-checked JSON files under `content/episodes/`
-as published. It skips invalid demos and IDs already in the database.
+as published, and skips invalid demos. An episode already in the database follows its file
+while it is still at version 1 (never edited by the admin); edited episodes and the status the
+admin chose are kept, and plays keep their own snapshot.
+When both seed passwords are set, server startup runs the seed, so after `git pull` a restart
+brings in new and changed demo comics without deleting the database.
 
 ## Storage and transactions
 
@@ -91,7 +95,8 @@ charges. A prepaid reservation system and durable billing reconciliation are out
 correct answers; misconception then success; generic wrong answers then explanation; invalid
 input; publish visibility; and persistent records. It also covers auth, ownership, status
 transitions, generation failures, budget limits, concurrent submissions, version snapshots,
-restart recovery, seed repeatability, and generated OpenAPI contracts. `test_progress.py` covers
+restart recovery, seed repeatability, and generated OpenAPI contracts. `test_seed.py` covers
+seeding at startup and refreshing unedited demo episodes from their files. `test_progress.py` covers
 the path rules (unlocking, streak across KST midnight, star pieces, continue); `test_path_api.py`
 covers `/path`, practice, rewards, replays, and `/speech/parse`.
 

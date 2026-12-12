@@ -16,6 +16,9 @@ class Settings:
     auth_secret: str
     llm_budget_usd: Decimal = Decimal("20")
     token_minutes: int = 480
+    # When both are set, server startup runs the demo seed (accounts and content files).
+    seed_student_password: str = ""
+    seed_admin_password: str = ""
 
     def __post_init__(self):
         if len(self.auth_secret) < 32 or self.auth_secret == "change-me":
@@ -33,4 +36,6 @@ class Settings:
             auth_secret=os.getenv("AUTH_SECRET", ""),
             llm_budget_usd=Decimal(os.getenv("LLM_BUDGET_USD", "20")),
             token_minutes=int(os.getenv("AUTH_TOKEN_MINUTES", "480")),
+            seed_student_password=os.getenv("SEED_STUDENT_PASSWORD", ""),
+            seed_admin_password=os.getenv("SEED_ADMIN_PASSWORD", ""),
         )

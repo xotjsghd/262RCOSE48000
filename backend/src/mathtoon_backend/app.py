@@ -48,6 +48,7 @@ from mathtoon_backend.models import (
     now,
 )
 from mathtoon_backend.progress import kst_day
+from mathtoon_backend.seed import seed
 
 logger = logging.getLogger(__name__)
 
@@ -153,6 +154,9 @@ def create_app(settings: Settings | None = None) -> FastAPI:
     async def lifespan(app):
         db.initialize()
         recover_interrupted_jobs(db)
+        if settings.seed_student_password and settings.seed_admin_password:
+            result = seed(db, settings.seed_student_password, settings.seed_admin_password)
+            logger.info("Seed: %d added, %d refreshed", result.added, result.refreshed)
         with db.transaction() as session:
             missing = set(path.story_episode_ids()) - set(lessons.published_titles(session, path))
         for episode_id in sorted(missing):
