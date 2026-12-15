@@ -2,10 +2,45 @@
 
 import type { EpisodeListItem, PathLesson, PathUnit, PathView } from "./api";
 import { genreInfo } from "./genres";
-import { buttonClass, cardClass, displayFont, softButtonClass } from "./ui";
+import { MathText } from "./MathText";
+import { propIcon } from "./propIcons";
+import { buttonBase, cardBase, displayFont, softButtonClass } from "./ui";
+import { storyProp, unitCover } from "./unitCovers";
 
-// The student's home: today's goal, "이어서 하기", then every unit as a winding path of
-// lessons (comic, practice, challenge). Locked lessons stay visible so the road ahead shows.
+// The student's home: today's goal and "이어서 하기", then every unit as one card: a cover with
+// the adventure's name, the unit and a worked example in math symbols, then its five lessons
+// (comic, practice, challenge) in a row. Two cards per row on a computer, so all units and
+// lessons show at a glance; locked lessons stay visible so the road ahead shows.
+
+// A dark outline around light display text on a picture.
+const outline = [
+  "0 2px 0 #1e293b",
+  "2px 0 0 #1e293b",
+  "-2px 0 0 #1e293b",
+  "0 -2px 0 #1e293b",
+  "2px 2px 0 #1e293b",
+  "-2px 2px 0 #1e293b",
+  "2px -2px 0 #1e293b",
+  "-2px -2px 0 #1e293b",
+  "0 4px 0 #1e293b",
+].join(", ");
+
+// A prop drawn as its Fluent Emoji 3D icon (emoji text when the icon is not bundled). Used as an
+// absolute or grid child, so it is a block box without a display class of its own.
+function Sticker({ emoji, className }: { emoji: string; className: string }) {
+  const icon = propIcon(emoji);
+  return icon ? (
+    <span
+      aria-hidden="true"
+      className={`bg-contain bg-center bg-no-repeat ${className}`}
+      style={{ backgroundImage: `url("${icon}")` }}
+    />
+  ) : (
+    <span aria-hidden="true" className={className}>
+      {emoji}
+    </span>
+  );
+}
 
 const lessonIcon: Record<PathLesson["type"], string> = {
   story: "📖",
@@ -18,9 +53,6 @@ const lessonKind: Record<PathLesson["type"], string> = {
   practice: "연습",
   challenge: "도전",
 };
-
-// Sideways offset (rem) of each node, mirrored on every other unit: a gentle S-curve.
-const curve = [0, 2.6, 3.6, 2.6, 0];
 
 function semester(label: string): string {
   const match = /^(\d)-(\d)/.exec(label);
@@ -46,13 +78,11 @@ export function StarPieces({ count, size = "md" }: { count: number; size?: "sm" 
 
 function LessonNode({
   lesson,
-  offset,
   current,
   busy,
   onOpen,
 }: {
   lesson: PathLesson;
-  offset: number;
   current: boolean;
   busy: boolean;
   onOpen: (lesson: PathLesson) => void;
@@ -63,11 +93,13 @@ function LessonNode({
       : lesson.state === "open"
         ? "bg-sky-300"
         : "bg-slate-200 text-slate-400";
+  const locked = lesson.state === "locked";
+  const prop = lesson.type === "story" ? storyProp(lesson.episode_id) : undefined;
   return (
-    <li className="flex flex-col items-center" style={{ transform: `translateX(${offset}rem)` }}>
+    <li className="relative flex min-w-0 flex-col items-center text-center">
       {current && (
         <span
-          className={`${displayFont} mb-1 animate-bounce rounded-xl border-2 border-slate-800 bg-white px-2 py-0.5 text-sm`}
+          className={`${displayFont} absolute -top-6 z-20 animate-bounce whitespace-nowrap rounded-lg border-2 border-slate-800 bg-white px-1.5 text-xs`}
         >
           여기부터!
         </span>
@@ -76,50 +108,57 @@ function LessonNode({
         type="button"
         disabled={busy}
         onClick={() => onOpen(lesson)}
+        title={lesson.title}
         aria-label={`${lessonKind[lesson.type]}: ${lesson.title}${
-          lesson.state === "done" ? " (완료)" : lesson.state === "locked" ? " (잠김)" : ""
+          lesson.state === "done" ? " (완료)" : locked ? " (잠김)" : ""
         }`}
         data-lesson={lesson.id}
         data-state={lesson.state}
-        className={`relative grid h-[4.5rem] w-[4.5rem] place-items-center rounded-full border-[3px] border-slate-800 text-3xl shadow-[0_5px_0_#1e293b] transition active:translate-y-1 active:shadow-none disabled:opacity-60 ${look} ${
+        className={`relative z-10 grid h-12 w-12 place-items-center rounded-full border-[3px] border-slate-800 text-2xl shadow-[0_4px_0_#1e293b] transition active:translate-y-1 active:shadow-none disabled:opacity-60 sm:h-14 sm:w-14 ${look} ${
           current ? "ring-4 ring-amber-400 ring-offset-2" : ""
         }`}
       >
-        <span aria-hidden="true" className={lesson.state === "locked" ? "opacity-40 grayscale" : ""}>
-          {lessonIcon[lesson.type]}
-        </span>
+        {prop ? (
+          <Sticker
+            emoji={prop}
+            className={`h-8 w-8 sm:h-9 sm:w-9 ${locked ? "opacity-40 grayscale" : ""}`}
+          />
+        ) : (
+          <span aria-hidden="true" className={locked ? "opacity-40 grayscale" : ""}>
+            {lessonIcon[lesson.type]}
+          </span>
+        )}
         {lesson.state === "done" && (
           <span
             aria-hidden="true"
-            className="absolute -right-1 -bottom-1 grid h-7 w-7 place-items-center rounded-full border-2 border-slate-800 bg-emerald-400 text-sm font-black text-white"
+            className="absolute -right-1.5 -bottom-1 grid h-5 w-5 place-items-center rounded-full border-2 border-slate-800 bg-emerald-400 text-[10px] font-black text-white"
           >
             ✓
           </span>
         )}
-        {lesson.state === "locked" && (
-          <span aria-hidden="true" className="absolute -right-1 -bottom-1 text-lg">
+        {locked && (
+          <span aria-hidden="true" className="absolute -right-1.5 -bottom-1 text-sm">
             🔒
           </span>
         )}
       </button>
+      <span className="mt-1.5 text-[11px] leading-none text-slate-500">
+        {lessonKind[lesson.type]}
+        {lesson.count ? ` ${lesson.count}` : ""}
+      </span>
       <span
-        className={`mt-2 max-w-[9.5rem] text-center text-sm leading-tight break-keep ${
-          lesson.state === "locked" ? "text-slate-400" : "font-bold text-slate-700"
+        className={`mt-0.5 line-clamp-2 w-full text-[11px] leading-tight break-keep sm:text-xs ${
+          locked ? "text-slate-400" : "font-bold text-slate-700"
         }`}
       >
-        <span className="block text-xs font-normal text-slate-500">
-          {lessonKind[lesson.type]}
-          {lesson.count ? ` · ${lesson.count}문제` : ""}
-        </span>
         {lesson.title}
       </span>
     </li>
   );
 }
 
-function UnitBlock({
+function UnitCard({
   unit,
-  index,
   currentId,
   extras,
   busy,
@@ -127,7 +166,6 @@ function UnitBlock({
   onRead,
 }: {
   unit: PathUnit;
-  index: number;
   currentId: string | null;
   extras: EpisodeListItem[];
   busy: boolean;
@@ -135,82 +173,138 @@ function UnitBlock({
   onRead: (episodeId: string) => void;
 }) {
   const genre = genreInfo(unit.genre);
-  const side = index % 2 ? -1 : 1;
+  const cover = unitCover(unit.id);
+  const picture = cover?.background ?? genre?.background;
   const done = unit.lessons.filter((lesson) => lesson.state === "done").length;
+  // The track fills up to the last lesson of the unbroken run of finished ones.
+  let run = 0;
+  while (run < unit.lessons.length && unit.lessons[run].state === "done") run += 1;
+  const columns = unit.lessons.length;
+  const fill = columns > 1 ? (Math.max(run - 1, 0) / (columns - 1)) * (100 - 100 / columns) : 0;
+
   return (
-    <section aria-label={unit.label} className="mb-8" data-unit={unit.id}>
+    <section
+      aria-label={unit.label}
+      className={`${cardBase} flex flex-col p-2.5 sm:p-3`}
+      data-unit={unit.id}
+    >
+      {/* Cover: the adventure's picture and name, the unit, and a worked example. */}
       <div
-        className="relative overflow-hidden rounded-3xl border-[3px] border-slate-800 bg-slate-800 bg-cover bg-center p-4 text-white shadow-[5px_5px_0_#1e293b] sm:p-5"
+        className="relative h-36 shrink-0 overflow-hidden rounded-2xl border-2 border-slate-800 bg-slate-700 bg-cover bg-center"
         style={
-          genre
+          picture
             ? {
-                backgroundImage: `linear-gradient(90deg, rgba(15,23,42,.88), rgba(15,23,42,.45)), url("/assets/bg/${genre.background}.png")`,
+                backgroundImage: `linear-gradient(90deg, rgba(15,23,42,.92) 0%, rgba(15,23,42,.72) 42%, rgba(15,23,42,.08) 74%), url("/assets/bg/${picture}.png")`,
               }
             : undefined
         }
       >
-        <div className="flex items-start justify-between gap-3">
-          <div className="min-w-0">
-            <p className="text-xs font-bold text-amber-200 sm:text-sm">
-              {semester(unit.label)} · {genre?.name ?? unit.genre}
-            </p>
-            <h3 className={`${displayFont} mt-0.5 text-2xl break-keep sm:text-3xl`}>{unit.title}</h3>
-            {genre && <p className="mt-1 text-sm break-keep text-slate-100">{genre.blurb}</p>}
-            <p className="mt-1 flex flex-wrap gap-1 text-[11px] text-slate-200 sm:text-xs">
-              {unit.standards.map((code) => (
-                <span key={code} className="rounded-full bg-white/15 px-2 py-0.5">
-                  [{code}]
-                </span>
-              ))}
-            </p>
-          </div>
-          <div className="shrink-0 text-center">
+        {cover && (
+          <div aria-hidden="true" className="pointer-events-none absolute inset-y-0 right-0 w-[40%]">
             <span
-              aria-label={unit.star_piece ? "별 조각 획득" : "별 조각 미획득"}
-              className={`block text-3xl ${unit.star_piece ? "" : "opacity-30 grayscale"}`}
-            >
-              ⭐
-            </span>
-            <span className="text-xs font-bold text-slate-200">
-              {done}/{unit.lessons.length}
-            </span>
+              className="absolute top-1 left-[2%] aspect-square h-[52%] bg-contain bg-center bg-no-repeat"
+              style={{ backgroundImage: `url("/assets/chars/buddy_${cover.buddy}_stand.png")` }}
+            />
+            <span
+              className="absolute -right-4 -bottom-4 aspect-square h-[122%] bg-contain bg-bottom bg-no-repeat"
+              style={{ backgroundImage: `url("/assets/chars/hero_${cover.hero}_stand.png")` }}
+            />
+            <Sticker
+              emoji={cover.props[0]}
+              className="absolute bottom-1.5 left-[2%] h-10 w-10 -rotate-12 drop-shadow-[0_2px_0_rgba(15,23,42,.55)] sm:h-12 sm:w-12"
+            />
+            <Sticker
+              emoji={cover.props[1]}
+              className="absolute top-[44%] left-[26%] hidden h-10 w-10 rotate-12 drop-shadow-[0_2px_0_rgba(15,23,42,.55)] sm:block"
+            />
           </div>
+        )}
+
+        <div className="relative z-10 flex h-full max-w-[68%] flex-col justify-center px-3 text-white sm:px-4">
+          <p className="truncate text-[11px] font-bold text-sky-100 sm:text-xs">
+            {semester(unit.label)}
+          </p>
+          <p
+            className={`${displayFont} mt-0.5 truncate text-[1.65rem] leading-tight text-amber-300 sm:text-[2rem]`}
+            style={{ textShadow: outline }}
+          >
+            {genre?.name ?? unit.genre}
+            {cover?.part && (
+              <span className="ml-1.5 text-xl text-white sm:text-2xl">{cover.part}</span>
+            )}
+          </p>
+          <div className="mt-1 flex flex-wrap items-center gap-x-2 gap-y-1">
+            <h3 className={`${displayFont} text-lg leading-tight sm:text-xl`}>{unit.title}</h3>
+            {cover && (
+              <span className="rounded-lg border-2 border-slate-800 bg-white px-1.5 text-base font-black whitespace-nowrap text-slate-900 shadow-[2px_2px_0_#1e293b] sm:text-lg">
+                <MathText text={cover.example} />
+              </span>
+            )}
+          </div>
+          {genre && (
+            <p className="mt-1 hidden truncate text-xs text-slate-200 sm:block">{genre.blurb}</p>
+          )}
+        </div>
+
+        <div className="absolute top-1.5 right-1.5 z-20 flex items-center gap-0.5 rounded-full border-2 border-slate-800 bg-white px-1.5 text-xs font-black text-slate-800">
+          <span
+            aria-label={unit.star_piece ? "별 조각 획득" : "별 조각 미획득"}
+            className={unit.star_piece ? "" : "opacity-30 grayscale"}
+          >
+            ⭐
+          </span>
+          {done}/{unit.lessons.length}
         </div>
       </div>
 
-      <ol className="mt-5 flex flex-col items-center gap-5">
-        {unit.lessons.map((lesson, lessonIndex) => (
-          <LessonNode
-            key={lesson.id}
-            lesson={lesson}
-            offset={curve[lessonIndex % curve.length] * side}
-            current={lesson.id === currentId}
-            busy={busy}
-            onOpen={onOpen}
+      <div className="flex flex-1 flex-col justify-center">
+        <div className="relative pt-7">
+          {/* The road between the lessons, filled as far as the student has come. */}
+          <span
+            aria-hidden="true"
+            className="absolute top-[3.25rem] h-1.5 -translate-y-1/2 rounded-full bg-slate-200 sm:top-[3.5rem]"
+            style={{ left: `${50 / columns}%`, right: `${50 / columns}%` }}
           />
-        ))}
-      </ol>
-
-      {extras.length > 0 && (
-        <div className="mt-6" data-extras={unit.id}>
-          <p className={`${displayFont} mb-2 text-base text-slate-600`}>📚 더 읽을 이야기</p>
-          <ul className="grid gap-2 sm:grid-cols-2">
-            {extras.map((item) => (
-              <li key={item.id}>
-                <button
-                  type="button"
-                  disabled={busy}
-                  onClick={() => onRead(item.id)}
-                  className="flex w-full items-center justify-between gap-2 rounded-2xl border-[3px] border-slate-800 bg-white px-3 py-2 text-left shadow-[3px_3px_0_#1e293b] transition hover:bg-amber-50 active:translate-y-0.5 active:shadow-none disabled:opacity-50"
-                >
-                  <span className="min-w-0 text-sm font-bold break-keep">{item.title}</span>
-                  <span className="shrink-0 text-sm">{item.completed ? "⭐" : "📖"}</span>
-                </button>
-              </li>
+          <span
+            aria-hidden="true"
+            className="absolute top-[3.25rem] h-1.5 -translate-y-1/2 rounded-full bg-amber-400 transition-[width] duration-700 sm:top-[3.5rem]"
+            style={{ left: `${50 / columns}%`, width: `${fill}%` }}
+          />
+          <ol
+            className="relative grid gap-1"
+            style={{ gridTemplateColumns: `repeat(${columns}, minmax(0, 1fr))` }}
+          >
+            {unit.lessons.map((lesson) => (
+              <LessonNode
+                key={lesson.id}
+                lesson={lesson}
+                current={lesson.id === currentId}
+                busy={busy}
+                onOpen={onOpen}
+              />
             ))}
-          </ul>
+          </ol>
         </div>
-      )}
+
+        {extras.length > 0 && (
+          <div className="mt-2.5 flex flex-wrap items-center gap-1.5" data-extras={unit.id}>
+            <span className="text-xs font-bold text-slate-500">📚 더 읽을 이야기</span>
+            {extras.map((item) => (
+              <button
+                key={item.id}
+                type="button"
+                disabled={busy}
+                onClick={() => onRead(item.id)}
+                title={item.title}
+                className="flex max-w-[13rem] items-center gap-1 rounded-full border-2 border-slate-800 bg-white px-2.5 py-0.5 text-xs font-bold transition hover:bg-amber-50 active:translate-y-0.5 disabled:opacity-50"
+              >
+                <span aria-hidden="true">{item.completed ? "⭐" : "📖"}</span>
+                <span className="truncate">{item.title}</span>
+              </button>
+            ))}
+          </div>
+        )}
+      </div>
     </section>
   );
 }
@@ -239,14 +333,18 @@ export default function PathMap({
 
   return (
     <div>
-      <section className={`${cardClass} mb-8`}>
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="min-w-0 flex-1">
-            <p className={`${displayFont} text-lg`}>
+      {/* Today: goal, star pieces, and the one big button. */}
+      <section className={`${cardBase} mb-4 p-3 sm:p-4`}>
+        <div className="flex flex-wrap items-center gap-x-5 gap-y-3">
+          <div className="min-w-[9rem] flex-1">
+            <p className={`${displayFont} text-base`}>
               {reached ? "오늘 목표 달성! 🎉" : "오늘의 목표"}
+              <span className="ml-2 font-sans text-sm font-normal text-slate-600">
+                {progress.xp_today} / {goal} XP
+              </span>
             </p>
             <div
-              className="mt-1 h-4 overflow-hidden rounded-full border-2 border-slate-800 bg-slate-100"
+              className="mt-1 h-3.5 overflow-hidden rounded-full border-2 border-slate-800 bg-slate-100"
               role="progressbar"
               aria-label="오늘의 목표"
               aria-valuemin={0}
@@ -258,74 +356,63 @@ export default function PathMap({
                 style={{ width: `${Math.min(100, (progress.xp_today * 100) / goal)}%` }}
               />
             </div>
-            <p className="mt-1 text-sm text-slate-600">
-              {progress.xp_today} / {goal} XP
-            </p>
           </div>
           <div className="text-center">
-            <StarPieces count={progress.star_pieces} />
+            <StarPieces count={progress.star_pieces} size="sm" />
             <p className="text-xs text-slate-600">
               {progress.star_pieces >= 4 ? "온전한 별 완성!" : `별 조각 ${progress.star_pieces}/4`}
             </p>
           </div>
+          {next ? (
+            <button
+              type="button"
+              disabled={busy}
+              onClick={() => onOpen(next)}
+              className={`${buttonBase} flex w-full min-w-0 items-center justify-center gap-1 px-4 py-2.5 text-lg md:w-auto md:max-w-[26rem] md:flex-1`}
+            >
+              <span className="shrink-0">이어서 하기 →</span>
+              <span className="truncate">{next.title}</span>
+            </button>
+          ) : (
+            <p className={`${displayFont} w-full text-center text-lg text-emerald-700 md:w-auto`}>
+              모든 레슨을 끝냈어요! 좋아하는 레슨을 다시 해 봐요.
+            </p>
+          )}
         </div>
-
-        {next ? (
-          <button
-            type="button"
-            disabled={busy}
-            onClick={() => onOpen(next)}
-            className={`${buttonClass} mt-4 w-full text-xl`}
-          >
-            이어서 하기 → <span className="break-keep">{next.title}</span>
-          </button>
-        ) : (
-          <p className={`${displayFont} mt-4 text-center text-lg text-emerald-700`}>
-            모든 레슨을 끝냈어요! 좋아하는 레슨을 다시 해 봐요.
-          </p>
-        )}
       </section>
 
-      {path.units.map((unit, index) => (
-        <UnitBlock
-          key={unit.id}
-          unit={unit}
-          index={index}
-          currentId={path.continue_lesson_id}
-          extras={extras.filter((item) => item.unit === unit.id)}
-          busy={busy}
-          onOpen={onOpen}
-          onRead={onRead}
-        />
-      ))}
+      <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+        {path.units.map((unit) => (
+          <UnitCard
+            key={unit.id}
+            unit={unit}
+            currentId={path.continue_lesson_id}
+            extras={extras.filter((item) => item.unit === unit.id)}
+            busy={busy}
+            onOpen={onOpen}
+            onRead={onRead}
+          />
+        ))}
+      </div>
 
-      {path.coming_soon.length > 0 && (
-        <section aria-label="곧 열리는 단원" className="mb-6">
-          <h3 className={`${displayFont} mb-3 text-xl text-slate-600`}>곧 열려요</h3>
-          <ul className="grid gap-3 sm:grid-cols-2">
+      <div className="mt-3 flex flex-wrap items-center justify-between gap-2">
+        {path.coming_soon.length > 0 && (
+          <section aria-label="곧 열리는 단원" className="flex flex-wrap items-center gap-1.5">
+            <h3 className={`${displayFont} text-sm text-slate-600`}>🔒 곧 열려요</h3>
             {path.coming_soon.map((item) => (
-              <li
+              <span
                 key={`${item.grade}-${item.title}`}
-                className="flex items-center gap-3 rounded-2xl border-[3px] border-dashed border-slate-400 bg-white/70 p-3 text-slate-500"
+                className="rounded-full border-2 border-dashed border-slate-400 bg-white/70 px-2.5 py-0.5 text-xs text-slate-500"
               >
-                <span aria-hidden="true" className="text-2xl">
-                  🔒
-                </span>
-                <span>
-                  <span className="block text-xs">{item.grade}학년</span>
-                  <span className={`${displayFont} text-lg`}>{item.title}</span>
-                </span>
-              </li>
+                {item.grade}학년 {item.title}
+              </span>
             ))}
-          </ul>
-        </section>
-      )}
-
-      <p className="mb-4 text-center">
+          </section>
+        )}
         <button type="button" onClick={onIntro} className={`${softButtonClass} text-sm`}>
           👋 파이와 루트 다시 보기
         </button>
-      </p>
+      </div>
     </div>
   );
 }

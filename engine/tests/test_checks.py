@@ -301,3 +301,47 @@ def test_issue_paths_point_at_the_problem(sample_data):
     report = check_episode(Episode.model_validate(sample_data))
     (issue,) = report.issues
     assert issue.path == "questions[1].misconceptions[0].cuts[1].bubbles[0]"
+
+
+# The app gives a star piece when a unit's lessons are all done, so a comic must not hand one out.
+@pytest.mark.parametrize(
+    "text",
+    [
+        "짠! 별 조각 획득!",
+        "짠! 보수로 별 조각 받았다!",
+        "요정들이 별 조각을 건넸다.",
+        "별 조각, 잡았다!",
+        "드디어 별 조각을 얻었어!",
+        "짠! 받았다, 별 조각!",
+        "짠! 찾았다, 별 조각!",
+        "찾았다! 미궁의 첫 번째 별 조각!",
+    ],
+)
+def test_comic_giving_a_star_piece_is_a_warning(sample_data, text):
+    main_cut(sample_data, "c06")["bubbles"][0]["text"] = text
+    passed, codes = run(sample_data)
+    assert passed and codes == {"star_piece_claim": CheckSeverity.WARNING}
+
+
+def test_summary_giving_a_star_piece_is_a_warning(sample_data):
+    sample_data["summary"] = "파이가 손님의 주문을 해결하고 별 조각을 받는다."
+    passed, codes = run(sample_data)
+    assert passed and codes == {"star_piece_claim": CheckSeverity.WARNING}
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "별 조각을 다 모아서 온전한 별을 되살릴 거야!",
+        "주문을 끝까지 다 해내면 별 조각을 준대.",
+        "별 조각은 이 문 너머에 있어!",
+        "가방 속 별 지도가 반짝여!",
+        "선물을 받았다!",
+        "별 조각을 찾아 나서자!",
+        "지도를 찾았어! 별 조각은 저쪽이야!",
+    ],
+)
+def test_comic_heading_for_a_star_piece_is_fine(sample_data, text):
+    main_cut(sample_data, "c06")["bubbles"][0]["text"] = text
+    passed, codes = run(sample_data)
+    assert passed and codes == {}

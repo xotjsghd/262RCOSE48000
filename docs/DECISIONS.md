@@ -66,12 +66,14 @@ collect fragments and complete the Whole Star (= 1). One episode = getting throu
 
 Fraction situations: mixing potions, bridge or rope length, torch fuel time, splitting treasure, lock dials.
 
-Other genres (v1.4). Same Pi and Root, same "shout the number" rule, and each episode still
-ends with a star fragment. Each genre has its own three backgrounds (§6).
+Other genres (v1.4). Same Pi and Root, same "shout the number" rule. Each genre has its own
+three backgrounds (§6). A star piece is earned in the app when all lessons of a unit are done (§15),
+so a comic ends one step short of it (starlight, a star map, a piece locked until the last test);
+Pi never gets one inside a comic (v1.10).
 
 | Genre | Setting | Fraction situations |
 |---|---|---|
-| `magic_shop` 신비한 가게 | Pi works part-time at a magic shop inside the labyrinth. Odd customers (fairies, golems, a talking cat) bring odd orders; the shop's tools move by the number Pi shouts. One episode = one order, paid with a star fragment. | recipe measuring, cutting cakes, ribbon length |
+| `magic_shop` 신비한 가게 | Pi works part-time at a magic shop inside the labyrinth. Odd customers (fairies, golems, a talking cat) bring odd orders; the shop's tools move by the number Pi shouts. One episode = one order; the customer thanks Pi. | recipe measuring, cutting cakes, ribbon length |
 | `school_mischief` 학교 대소동 | Pi visits a human elementary school on a field trip and hides Root, a spirit, in a bag. Pi's ruler staff moves by the shouted number; classmates think it is a magic show. One episode = one school event. | school lunch, pizza party, sports day |
 
 People other than Pi and Root (customers, classmates, teachers) have no images. They appear only
@@ -251,7 +253,8 @@ Retries are decided by the backend and returned as `next`. The frontend only fol
 | 2 | `misconception` / `generic` | `explanation` | `explanation` scene → main story |
 
 - When `next` is `continue` or `explanation`, the response includes the answer so the blank can show it.
-- Viewer: one cut at a time (buttons, ← → keys, swipe). Students can move back and forth through
+- Viewer: one cut at a time (buttons, ← → keys, swipe, a tap on the picture: the left third goes
+  back, the rest goes on; taps on the answer boxes and buttons do not). Students can move back and forth through
   main-story cuts already seen; typed input is kept. Moving past an unresolved blank is blocked.
   Branch scenes are not part of the back/forward history.
 - Restarting an episode creates a new play; attempt counts start over.
@@ -355,6 +358,7 @@ Check codes (`checks.py`). Each issue has `code`, `severity`, `message`, and a `
 | warning | `explanation_without_diagram` | the explanation has no fraction bar |
 | warning | `operands_not_mentioned` | an operand is not written in the story before its blank |
 | warning | `copied_example_line` | LLM episodes only: a bubble repeats a line from the prompt examples or the sample (spacing and punctuation ignored, 5+ letters) |
+| warning | `star_piece_claim` | Pi gets a star piece in a bubble or the summary (a star piece next to 획득·받았·건넸·잡았·얻었·찾았 in one sentence); the app hands it out when the unit is done |
 | warning | `fraction_particle` | a particle right after a fraction does not match how it is read: a/b is read "b분의 a", so it follows the last sound of a (1/2을, 2/3를, 5/8야); a unit in between (1/2m를) is not checked |
 
 Engine modules and CLI
@@ -468,7 +472,11 @@ by code; no LLM call while learning (§1 holds).
 **Path.** [`content/path.json`](../content/path.json), loaded and checked by
 `mathtoon_engine.path` (also `docs/schema/path.schema.json`). Four units in curriculum order,
 five lessons each: story → practice → practice → story → challenge (10 problems). Units that are
-planned but not built are listed as `coming_soon` and shown locked ("곧 열려요").
+planned but not built are listed as `coming_soon` and shown locked ("곧 열려요"). The map shows
+each unit as one card, two per row on a computer: a cover (a picture from its comics, Pi and Root,
+the adventure's name in large letters, the unit with one worked example in math symbols such as
+6/8 = 3/4) and its five lessons in a row; a comic lesson shows its story's main prop
+(`frontend/src/app/unitCovers.ts`). The two dungeon units read 던전 어드벤처 1부 and 2부.
 
 | Unit | Genre | Comics |
 |---|---|---|
@@ -500,7 +508,7 @@ Story lessons that are still locked cannot be played (`409 lesson_locked`).
 | XP | lesson done +10 (`lesson_xp`); no wrong answer +5 (`perfect_bonus_xp`). A replay earns XP again. One play or practice run is rewarded once. |
 | Daily goal | 30 XP (`daily_goal_xp`), per Korean day (KST, UTC+9) |
 | Streak | Korean days in a row with at least one finished lesson; today not played yet keeps yesterday's streak |
-| Star pieces | one per unit whose available lessons are all done, given once; four make the Whole Star (온전한 별) |
+| Star pieces | one per unit whose available lessons are all done, given once; four make the Whole Star (온전한 별). The challenge lessons are named for it (마지막 주문, 마지막 시험, 마지막 도전) |
 
 Story lessons are rewarded through `POST /plays/{id}/complete` (`reward`); "perfect" means every
 question right on the first try.
@@ -552,3 +560,12 @@ the mute switch is stored on the device.
   format states its 200-character field limits (a test run went over them and needed a retry).
 - **v1.9**: the backend seed runs at server startup when the seed passwords are set, and demo
   comics the admin never edited (version 1) follow their files (§10); README in Korean and English.
+- **v1.10**: prompt `gen-v10`: a star piece is earned by finishing the unit, so no comic hands one
+  out (a playtester saw Pi get a piece the map did not show); warning `star_piece_claim`; demo
+  comics end at starlight, a star map, or a piece locked until the last test; challenge lessons
+  renamed 마지막 주문/시험/도전; the practice counter numbers the end-of-lesson retries apart
+  ("다시 1/2"); a practice run replaced from another tab says so and leads back to the map; comic
+  answer boxes take 6 characters like the API; a failed generation job tells the admin why; the
+  map is one card per unit with a picture cover, the adventure's name and a worked example in
+  math symbols (about 1.2 computer screens and 2–2.6 phone screens, was 5 to 7); a tap on the
+  comic picture turns the page.

@@ -329,6 +329,10 @@ Poll every 2 seconds until `status` is not `running`.
 }
 ```
 
+`error` when `failed`: "Generation failed automatic checks; inspect the check report" when a comic
+came out but failed the checks, otherwise why no comic came out (e.g. "LLM call failed: ...").
+The admin screen shows it in Korean.
+
 ### `GET /admin/episodes?status=`
 
 ```json

@@ -457,7 +457,7 @@ def test_episode_prompt_states_the_staging_rules():
     assert all(emoji in rules for emoji in EFFECT_EMOJI)  # listed as "not props"
     assert "나레이션이나 대사" in rules
     assert "힌트" in rules.split("- sfx:")[1]
-    assert prompts.PROMPT_VERSION == "gen-v9"
+    assert prompts.PROMPT_VERSION == "gen-v10"
 
 
 def test_sample_draft_reassembles(sample):

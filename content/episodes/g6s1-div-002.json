@@ -37,12 +37,12 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "다음 별 조각을 찾아 도착한 곳은 물약 방 앞.",
+          "text": "지도가 가리킨 곳, 별 조각이 있다는 물약 방 앞.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "이번 별 조각도 내가 찾을 거야! 가 보자고!",
+          "text": "별 조각은 내가 꼭 찾을 거야! 가 보자고!",
           "style": "shout"
         }
       ],
@@ -448,7 +448,8 @@
       ],
       "props": [
         "⚖️",
-        "⭐"
+        "⭐",
+        "🔒"
       ],
       "characters": [
         {
@@ -472,7 +473,7 @@
         },
         {
           "speaker": "hero",
-          "text": "별 조각, 잡았다!",
+          "text": "별 조각이다! 그런데 자물쇠가 걸려 있어!",
           "style": "shout"
         }
       ],
@@ -484,7 +485,8 @@
       "effect": "sparkle",
       "sfx": [],
       "props": [
-        "⭐"
+        "⭐",
+        "🔒"
       ],
       "characters": [
         {
@@ -503,12 +505,12 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "조각이 하나 더 모였다. 온전한 별까지 한 걸음 더!",
+          "text": "자물쇠엔 '마지막 시험을 통과하면 열린다'라고 쓰여 있었다.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "다음 방도 가 보자고!",
+          "text": "마지막 시험? 좋아, 가 보자고!",
           "style": "normal"
         }
       ],

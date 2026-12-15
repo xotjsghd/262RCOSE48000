@@ -14,6 +14,18 @@ def failure_report(message: str):
     }
 
 
+CHECKS_FAILED = "Generation failed automatic checks; inspect the check report"
+
+
+def _failure_reason(result) -> str:
+    # No comic came out (LLM unreachable, out of credit, bad output): the engine's message says why.
+    if result.episode is None:
+        for issue in result.report.issues:
+            if issue.code == "generation_failed":
+                return issue.message
+    return CHECKS_FAILED
+
+
 def recover_interrupted_jobs(db: Database):
     # Run once at startup with a single Uvicorn worker; there is no durable queue in the MVP.
     with db.transaction(write=True) as session:
@@ -48,7 +60,5 @@ def run_generation(db: Database, job_id: str, spec: GenerationSpec):
         episode.check_report = result.report.model_dump(mode="json")
         episode.status = "in_review" if passed else "check_failed"
         job.status = "succeeded" if passed else "failed"
-        job.error = (
-            None if passed else "Generation failed automatic checks; inspect the check report"
-        )
+        job.error = None if passed else _failure_reason(result)
         session.add(UsageRow(job_id=job.id, **result.usage.model_dump()))

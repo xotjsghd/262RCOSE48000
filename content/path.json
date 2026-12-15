@@ -14,7 +14,7 @@
         {"id": "equiv-2", "type": "practice", "title": "크기가 같은 분수와 약분", "kinds": ["equiv_up", "equiv_down"], "count": 5},
         {"id": "equiv-3", "type": "practice", "title": "통분과 크기 비교", "kinds": ["common_den", "compare"], "count": 5},
         {"id": "equiv-4", "type": "story", "episode_id": "g5s1-equiv-002"},
-        {"id": "equiv-5", "type": "challenge", "title": "단원 도전", "kinds": ["equiv_up", "equiv_down", "common_den", "compare"], "count": 10}
+        {"id": "equiv-5", "type": "challenge", "title": "마지막 주문", "kinds": ["equiv_up", "equiv_down", "common_den", "compare"], "count": 10}
       ]
     },
     {
@@ -28,7 +28,7 @@
         {"id": "addsub-2", "type": "practice", "title": "진분수의 덧셈과 뺄셈", "kinds": ["add_proper", "sub_proper"], "count": 5},
         {"id": "addsub-3", "type": "practice", "title": "대분수의 덧셈과 뺄셈", "kinds": ["add_mixed", "sub_mixed_borrow"], "count": 5},
         {"id": "addsub-4", "type": "story", "episode_id": "g5s1-dungeon-002"},
-        {"id": "addsub-5", "type": "challenge", "title": "단원 도전", "kinds": ["add_proper", "sub_proper", "add_mixed", "sub_mixed_borrow"], "count": 10}
+        {"id": "addsub-5", "type": "challenge", "title": "마지막 시험", "kinds": ["add_proper", "sub_proper", "add_mixed", "sub_mixed_borrow"], "count": 10}
       ]
     },
     {
@@ -42,7 +42,7 @@
         {"id": "mul-2", "type": "practice", "title": "분수 × 자연수", "kinds": ["mul_proper_nat", "mul_mixed_nat"], "count": 5},
         {"id": "mul-3", "type": "practice", "title": "분수 × 분수", "kinds": ["mul_proper_proper", "mul_mixed_mixed"], "count": 5},
         {"id": "mul-4", "type": "story", "episode_id": "g5s2-mul-002"},
-        {"id": "mul-5", "type": "challenge", "title": "단원 도전", "kinds": ["mul_proper_nat", "mul_mixed_nat", "mul_proper_proper", "mul_mixed_mixed"], "count": 10}
+        {"id": "mul-5", "type": "challenge", "title": "마지막 도전", "kinds": ["mul_proper_nat", "mul_mixed_nat", "mul_proper_proper", "mul_mixed_mixed"], "count": 10}
       ]
     },
     {
@@ -56,7 +56,7 @@
         {"id": "div-2", "type": "practice", "title": "몫을 분수로 나타내기", "kinds": ["div_nat_nat", "div_proper_nat"], "count": 5},
         {"id": "div-3", "type": "practice", "title": "분수 ÷ 자연수", "kinds": ["div_proper_nat", "div_mixed_nat"], "count": 5},
         {"id": "div-4", "type": "story", "episode_id": "g6s1-div-002"},
-        {"id": "div-5", "type": "challenge", "title": "단원 도전", "kinds": ["div_nat_nat", "div_proper_nat", "div_mixed_nat"], "count": 10}
+        {"id": "div-5", "type": "challenge", "title": "마지막 시험", "kinds": ["div_nat_nat", "div_proper_nat", "div_mixed_nat"], "count": 10}
       ]
     }
   ],

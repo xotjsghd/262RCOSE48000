@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   api,
+  ApiError,
   emptyAnswer,
   fractionText,
   invalidReasons,
@@ -107,6 +108,7 @@ export default function PracticeLesson({
   const [busy, setBusy] = useState(false);
   const [leaving, setLeaving] = useState(false);
   const [fineFocus, setFineFocus] = useState(false);
+  const [gone, setGone] = useState(false); // the run was replaced (the lesson started again elsewhere)
   const continueButton = useRef<HTMLButtonElement>(null);
 
   const problemId = queue[position];
@@ -165,6 +167,10 @@ export default function PracticeLesson({
       setShowSteps(!correct);
       setFeedback({ correct, later, answer: result.answer, steps: result.steps ?? [] });
     } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        setGone(true);
+        return;
+      }
       onError(error);
       setMessage(error instanceof Error ? error.message : "채점하지 못했어요.");
     } finally {
@@ -201,6 +207,10 @@ export default function PracticeLesson({
       );
       onFinish(completed);
     } catch (error) {
+      if (error instanceof ApiError && error.status === 404) {
+        setGone(true);
+        return;
+      }
       onError(error);
       setMessage(error instanceof Error ? error.message : "레슨을 끝내지 못했어요.");
     } finally {
@@ -236,8 +246,11 @@ export default function PracticeLesson({
               style={{ width: `${(resolvedCount * 100) / total}%` }}
             />
           </div>
-          <span className="shrink-0 text-sm font-bold text-slate-600">
-            {Math.min(resolvedCount + (feedback && !feedback.later ? 0 : 1), total)}/{total}
+          {/* Problems missed on the first try come back after the main five, numbered apart. */}
+          <span className="shrink-0 text-sm font-bold text-slate-600" data-counter>
+            {position < total
+              ? `${position + 1}/${total}`
+              : `다시 ${position - total + 1}/${queue.length - total}`}
           </span>
         </div>
 
@@ -318,7 +331,15 @@ export default function PracticeLesson({
             )}
           </div>
 
-          {!feedback && (
+          {gone && (
+            <div role="alert" className="shrink-0 rounded-2xl border-[3px] border-slate-800 bg-white p-3 text-center">
+              <p className="font-bold break-keep">이 레슨을 다른 화면에서 새로 시작했어요.</p>
+              <button type="button" onClick={onExit} className={`${buttonBase} mt-2 w-full py-3 text-lg`}>
+                지도로 돌아가기
+              </button>
+            </div>
+          )}
+          {!feedback && !gone && (
             <button
               type="submit"
               disabled={busy}
@@ -330,7 +351,7 @@ export default function PracticeLesson({
         </form>
 
         {/* FEEDBACK SHEET */}
-        {feedback && (
+        {feedback && !gone && (
           <div
             className={`-mx-4 -mb-4 shrink-0 border-t-[3px] border-slate-800 px-4 pt-3 pb-4 ${
               feedback.correct ? "bg-emerald-100" : "bg-rose-100"

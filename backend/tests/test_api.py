@@ -316,6 +316,8 @@ def test_generation_failure_and_usage(client, headers, monkeypatch):
     assert result["status"] == "failed"
     assert result["episode_status"] == "check_failed"
     assert result["usage"]["cost_usd"] == 0.1
+    # No comic came out, so the admin sees the cause (e.g. the LLM could not be reached).
+    assert result["error"] == "Simulated provider failure"
 
 
 def test_unexpected_failure_is_terminal(client, headers, monkeypatch):

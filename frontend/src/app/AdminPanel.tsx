@@ -19,9 +19,21 @@ const JOB_LABELS = {
 
 type EpisodeStatus = keyof typeof STATUS_LABELS;
 
+// The backend's job error: the checks failed (a comic exists), or no comic came out and why.
+function failureMessage(error: string | null | undefined): string {
+  if (!error) return "에피소드 생성 실패";
+  if (error.startsWith("Generation failed automatic checks")) {
+    return "자동 검사를 통과하지 못했습니다. '상세 보기'에서 검사 결과를 확인하세요.";
+  }
+  if (error.startsWith("LLM call failed") || error.startsWith("LLM settings")) {
+    return `AI 서버 호출에 실패했습니다. API 키·크레딧·네트워크를 확인하세요. (${error})`;
+  }
+  return `에피소드를 만들지 못했습니다. (${error})`;
+}
+
 type Episode = {
   id: string;
-  title: string;
+  title: string | null; // null when generation produced no comic
   status: EpisodeStatus;
   version: number;
   check_passed: boolean;
@@ -225,7 +237,7 @@ export default function AdminPanel({
             setFilter("in_review");
             setReloadKey((key) => key + 1);
           } else {
-            setMessage(result.error ?? "에피소드 생성 실패");
+            setMessage(failureMessage(result.error));
             setFilter(result.episode_status === "check_failed" ? "check_failed" : "in_review");
             setReloadKey((key) => key + 1);
           }
@@ -514,7 +526,7 @@ export default function AdminPanel({
               key={episode.id}
               className="rounded-xl border border-slate-600 p-4"
             >
-              <h4 className="font-bold">{episode.title}</h4>
+              <h4 className="font-bold">{episode.title ?? `${episode.id} (만화 없음)`}</h4>
 
               <p className="mt-2 text-sm text-slate-400">
                 상태: {STATUS_LABELS[episode.status]} · 버전 {episode.version}

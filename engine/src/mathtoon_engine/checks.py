@@ -67,6 +67,10 @@ FRACTION_WORD = re.compile(r"(\d+)/(\d+)([가-힣]+)")
 VOWEL_END_DIGITS = frozenset("2459")  # 이, 사, 오, 구
 RIEUL_END_DIGITS = frozenset("178")  # 일, 칠, 팔 (로, not 으로)
 PARTICLE_PAIRS = (("은", "는"), ("이", "가"), ("을", "를"), ("과", "와"))
+# The app gives a star piece when all lessons of a unit are done (§15), so a comic stops before
+# Pi gets one: a star piece next to a getting verb in the same sentence is flagged.
+_GOT = r"(획득|받았|받는다|건넸|건네|잡았|얻었|얻는다|손에 넣|찾았)"
+STAR_PIECE_CLAIM = re.compile(rf"별 ?조각[^.!?]*{_GOT}|{_GOT}[^.?]{{0,14}}별 ?조각(!|$|이다|이야)")
 
 ERROR = CheckSeverity.ERROR
 WARNING = CheckSeverity.WARNING
@@ -168,6 +172,15 @@ def _check_text(episode: Episode) -> list[CheckIssue]:
     for path, text in texts:
         for word in banned_words(text):
             issues.append(_issue("banned_expression", ERROR, f"'{word}' in: {text}", path))
+        if STAR_PIECE_CLAIM.search(text) and (path == "summary" or ".bubbles[" in path):
+            issues.append(
+                _issue(
+                    "star_piece_claim",
+                    WARNING,
+                    f"a star piece is earned by finishing the unit, not inside a comic: {text}",
+                    path,
+                )
+            )
     return issues
 
 

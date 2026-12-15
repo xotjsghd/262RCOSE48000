@@ -946,7 +946,8 @@ export default function Home() {
         admin ? "bg-slate-950 text-white" : kidBackground
       }`}
     >
-      <div className="mx-auto max-w-4xl">
+      {/* The map is wider on a computer so its unit cards sit two to a row. */}
+      <div className={`mx-auto ${screen === "path" ? "max-w-6xl" : "max-w-4xl"}`}>
 
         {/* HEADER (the login card shows its own logo) */}
 
@@ -1239,9 +1240,11 @@ export default function Home() {
                   questions={episode.questions}
                   feedback={feedback}
                   feedbackKey={feedbackKey}
-                  onNavigate={(direction) =>
-                    direction === "next" ? nextScene() : previousScene()
-                  }
+                  onNavigate={(direction) => {
+                    if (busy) return; // an answer is being checked
+                    if (direction === "next") nextScene();
+                    else previousScene();
+                  }}
                   why={why}
                   whyDelay={feedback === "correct" ? 900 : 0}
                   blankAddon={(id, inputType) => (

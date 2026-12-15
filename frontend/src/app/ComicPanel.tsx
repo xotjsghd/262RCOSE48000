@@ -254,6 +254,8 @@ function FractionFields({
       <input
         aria-label={label}
         inputMode="numeric"
+        autoComplete="off"
+        maxLength={6} // the server takes at most 6 characters a box
         value={value[name]}
         disabled={disabled}
         onChange={(event) => onChange(name, event.target.value)}
@@ -361,6 +363,21 @@ export default function ComicPanel({
     onNavigate?.(deltaX < 0 ? "next" : "previous");
   }
 
+  // A tap on the picture turns the page: the left third goes back, the rest goes on.
+  // Taps on the answer boxes, the microphone, and other controls are left alone.
+  function tapPanel(event: React.MouseEvent<HTMLElement>) {
+    if (!onNavigate) return;
+    const target = event.target;
+    if (
+      target instanceof HTMLElement &&
+      target.closest("input, button, textarea, select, label, a, [contenteditable='true']")
+    ) {
+      return;
+    }
+    const box = event.currentTarget.getBoundingClientRect();
+    onNavigate(event.clientX - box.left < box.width / 3 ? "previous" : "next");
+  }
+
   const backgroundImage =
     `url("/assets/bg/${cut.background}.png"), ${backgrounds[cut.background]}`;
   const layout = sceneLayout(cut);
@@ -393,10 +410,11 @@ export default function ComicPanel({
     <section
       className={`comic-panel relative isolate flex h-full flex-col overflow-hidden break-keep rounded-3xl border border-indigo-400/30 p-3 shadow-2xl sm:p-5 ${
         cut.effect ? `comic-effect-${cut.effect}` : ""
-      } ${feedback === "wrong" ? "comic-panel-wrong" : ""}`}
+      } ${feedback === "wrong" ? "comic-panel-wrong" : ""} ${onNavigate ? "cursor-pointer select-none" : ""}`}
       style={{ backgroundImage }}
       onTouchStart={startTouch}
       onTouchEnd={finishTouch}
+      onClick={tapPanel}
     >
       <div aria-hidden="true" className="comic-background-overlay" />
       <div className="comic-content relative z-10 flex min-h-0 flex-1 flex-col">

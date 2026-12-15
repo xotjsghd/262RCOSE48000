@@ -463,7 +463,7 @@
       "sfx": [],
       "props": [
         "🐈",
-        "⭐"
+        "🔔"
       ],
       "characters": [
         {
@@ -482,12 +482,12 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "고양이 손님이 보수로 반짝이는 별 조각을 건넸다.",
+          "text": "고양이 손님이 고맙다며 금빛 방울을 선물했다.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "별 조각 받았다! 생일 축하해요!",
+          "text": "와, 예쁜 방울! 생일 축하해요!",
           "style": "shout"
         }
       ],

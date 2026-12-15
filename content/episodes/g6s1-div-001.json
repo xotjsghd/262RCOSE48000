@@ -42,7 +42,7 @@
         },
         {
           "speaker": "hero",
-          "text": "이 안에 별 조각이 있대! 가 보자고!",
+          "text": "이 안에 별 조각이 있을지도 몰라! 가 보자고!",
           "style": "shout"
         }
       ],
@@ -434,7 +434,7 @@
         "반짝"
       ],
       "props": [
-        "⭐"
+        "🗺️"
       ],
       "characters": [
         {
@@ -453,12 +453,12 @@
       "bubbles": [
         {
           "speaker": "narrator",
-          "text": "불빛 아래, 보물 상자 위에서 별 조각이 반짝였다.",
+          "text": "불빛 아래, 보물 상자 속에서 낡은 지도가 반짝였다.",
           "style": "normal"
         },
         {
           "speaker": "hero",
-          "text": "찾았다! 별 조각!",
+          "text": "별 조각 지도다! 물약 방에 있대!",
           "style": "shout"
         }
       ],
@@ -470,7 +470,7 @@
       "effect": null,
       "sfx": [],
       "props": [
-        "⭐"
+        "🗺️"
       ],
       "characters": [
         {

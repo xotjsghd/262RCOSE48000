@@ -106,7 +106,7 @@ def test_product_denominator_over_the_bar_limit_is_flagged():
 
 
 def test_prompt_version():
-    assert prompts.PROMPT_VERSION == "gen-v9"
+    assert prompts.PROMPT_VERSION == "gen-v10"
 
 
 @pytest.mark.parametrize(
