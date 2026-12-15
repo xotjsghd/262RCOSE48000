@@ -60,6 +60,8 @@ the path and 2 extra stories.
 - [uv](https://docs.astral.sh/uv/getting-started/installation/), which installs Python 3.13 by itself.
 - Node 22 and pnpm (`corepack enable`). Without pnpm, run each command as
   `npx --yes pnpm@10.34.9 <command>`.
+- On Windows, clone into a path without Korean characters (for example `C:\mathtoon`). Node can
+  crash on a Korean path.
 
 ### 2. First time only
 
@@ -109,7 +111,25 @@ pnpm start
 - If packages changed, run `pnpm install --frozen-lockfile`. On the Python side, `uv run` keeps
   packages in sync by itself.
 
-### 5. Notes
+### 5. For a demo
+
+- Open http://localhost:3000 in Chrome or Edge. Answering by voice (the microphone) works only at
+  this address.
+- Learning records and comics the admin made or edited stay in each computer's DB; git does not
+  share them.
+- To start from a clean state, stop the backend, delete `backend/mathtoon.db`, and start it again.
+  The demo accounts and the 10 comics are registered again.
+- To show it on a phone:
+  - Connect the phone to the same Wi-Fi as the laptop and open `http://<laptop IP>:3000`.
+    On Windows the IP is the IPv4 address from `ipconfig`; on a Mac it is in System Settings →
+    Wi-Fi → Details.
+  - If it does not open, allow Node.js through the Windows firewall ("Allow access" in the window
+    that appears on first start).
+  - Wi-Fi that blocks devices from reaching each other (such as school Wi-Fi) may not work. Then
+    connect the laptop to the phone's hotspot.
+  - The microphone does not work on the phone: browsers block it on addresses that are not https.
+
+### 6. Notes
 
 - Run the backend with one worker: AI generation runs inside the server. Avoid `--reload` during
   generation; a restart marks unfinished generation jobs as failed.
